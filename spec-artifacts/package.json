@@ -1,7 +1,7 @@
 {
   "name": "@openwop/spec-artifacts",
-  "version": "2.49.16",
-  "description": "The OpenWOP machine-readable contract: api/ (OpenAPI, AsyncAPI, the seams profile), schemas/ (v1 and v2 JSON Schemas), the spec/v1 and spec/v2 registries (errors, event codemap, declaration, deprecations, migrations, gaps) and CORPUS-STAMP.json — published from the openwop/openwop corpus tag; the peer dependency @openwop/openwop-conformance digest-checks at start (RFC 0168 §D.2).",
+  "version": "2.50.0",
+  "description": "The OpenWOP v2 machine-readable contract: api/v2 (OpenAPI, AsyncAPI) and the seams profile, schemas/v2 (JSON Schemas), spec/v2 (registries and normative prose) and CORPUS-STAMP.json — published from the openwop/openwop corpus tag; the peer dependency @openwop/openwop-conformance digest-checks at start (RFC 0168 §D.2). Ships no v1 file since 2.50.0; 2.49.16 is the last release that does (RFC 0266 §D).",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

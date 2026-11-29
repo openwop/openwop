@@ -1,3 +1,11 @@
+## [2.50.0] — 2026-11-29 — The suite measures major 2 only
+
+- **Major-1 scenarios removed (RFC 0266 §D).** 439 major-1-only files (of 679) and 34 helper modules only they used; `major-1-retired.json` lists them. `registry-public` probes packs.openwop.dev, not a host, so it stays. 240 files remain, all at major 2; `OPENWOP_TARGET_MAJOR` unset now means 2.
+- **The CLI refuses major 1.** `--target-major 1`, a host that advertises only 1.x, and `--bundle-version 2` (its schema was a flat v1 file) exit 2 naming 2.49.16, the last suite that measures major 1. A dual-stack host whose `preferredVersion` is 1.x is measured at major 2.
+- **No suite file reads a flat v1 schema.** `fixtures-valid`, `audit-log-integrity`, `audit-anomaly-shape`, `tool-descriptor-shape`, `tool-catalog-projection`, `tool-catalog-compact-projection`, `v2-webhook-delivery-shape` and the dead-letter judge read `schemas/v2/` through the new `SCHEMAS_V2_DIR`.
+- **`fixtures-valid` judges by v2, and found 18 fixtures v2 refused.** Three trigger events took the v2 id grammar and a pack manifest took `kind`. Fourteen workflows carry five suite annotation keys in `metadata`; the keys are named, any new one is refused, and they are stripped before validation.
+- **Requirement ids retire with major 1.** The registry generator accepts an id minted only by a file in `major-1-retired.json` (or a listed `legs` id); `scenario-majors.json` checks each listed file targeted only major 1 at `v2.49.16`. Five alias rows into removed files move to `major1RetiredAliases`.
+
 ## [2.49.16] — 2026-11-25 — coverage.md names the v2 audit path
 
 - **Docs only.** `coverage.md`'s audit-log integrity rows name `GET /audit/verify` (major 2), with `/v1/audit/verify` kept as the major-1 path. No scenario changed.

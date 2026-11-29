@@ -31,6 +31,25 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.0] — 2026-11-29 — The package and suite ship v2 only
+
+### Removed
+
+- **`@openwop/spec-artifacts` ships v2 only (RFC 0266 §D).** No flat `schemas/*.schema.json`, `schemas/envelopes/`, `api/openapi.yaml`, `api/asyncapi.yaml`, `api/grpc/openwop.proto` or `spec/v1/*.json`: 111 files leave the tarball (370 to 259). Its description no longer says "v1 and v2".
+- **The suite measures major 2 only.** The 439 major-1-only scenario files and the 34 helper modules only they used are removed (`conformance/major-1-retired.json`). `--target-major 1`, a host that advertises only 1.x, and `--bundle-version 2` are refused, each naming 2.49.16.
+- **Major-1 legs of the 15 former both-major files.** They run at major 2 only; the `v2-webhook-delivery-shape` leg that judged a 1.x subscriber's delivery against the flat v1 schema is removed.
+
+### Upgrading
+
+- **2.49.16 is the last release that ships the v1 files and measures major 1.** To read a v1 file or measure a v1 host, pin `@openwop/spec-artifacts@2.49.16` and `@openwop/openwop-conformance@2.49.16`; otherwise move to the `api/v2/`, `schemas/v2/` or `spec/v2/` file. Earlier releases stay installable.
+
+### Changed
+
+- **Major-2 scenarios read `schemas/v2/` only.** `fixtures-valid`, `audit-log-integrity`, `audit-anomaly-shape`, the three tool-catalog files and the trigger dead-letter judge read flat v1 schemas by mistake; they now read v2, and `v2-capability-maturity-bounded` reads `spec/v2/deprecations.json`.
+- **Fixtures judged by v2.** Three trigger-event fixtures take the v2 id grammar and the private-scope pack manifest names `kind`. Five suite annotation keys in 14 workflow fixtures' `metadata` are named and stripped before the v2 judgment; moving them waits on hosts (gap 0266 G7).
+- **Lost coverage is recorded, not re-pointed.** 96 protocol-tier security invariants (37 critical) name their test at `v2.49.16` and are listed in `SECURITY/invariant-witness-retired.json` (shrink-only); RFCs 0183, 0207 and 0209 note the removed files; KNOWN-LIMITS says so.
+- **New witness: `check-v2-self-contained --package`.** `npm pack` of `@openwop/spec-artifacts` must list only v2 contract paths. It runs in `openwop-check.sh` and is sabotage-witnessed. RFC 0266 §D.1 now reads "the release that ships §D"; the §A, §B, §B.2 and §D boxes are ticked.
+
 ## [2.49.16] — 2026-11-25 — The coverage doc names the v2 audit path
 
 - **`conformance/coverage.md` names `GET /audit/verify`.** The audit-log integrity rows said `/v1/audit/verify`; they now give the major-2 path first, with the v1 path as history. Docs only. The frozen `spec/v1/production-profile.md` keeps its dated 2026-05-11 citation.

@@ -1,7 +1,7 @@
 {
   "$schema": "./gaps.schema.json",
   "version": 1,
-  "updated": "2026-11-25",
+  "updated": "2026-11-29",
   "witnessClasses": [
     "witnessable-unaided",
     "witnessable-gated",
@@ -16703,6 +16703,40 @@
         {
           "file": "RFCS/registers/0266-v2-is-self-contained.gaps.md",
           "token": "G6"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0266.7",
+      "rfc": "0266",
+      "local": "G7",
+      "section": "§D",
+      "surface": "**Low.** Fourteen fixture workflows carry suite annotations in `metadata` (`requiresCapability`, `requiresInstalledPack`, `requiresAgentId`, `requiresWorkspaceAgent`, `notes`) that the closed v2 `WorkflowMetadata` does not define. The v1 schema left `metadata` open and `fixtures-valid` read only v1 until 2.50.0, so nothing judged them. openwop-app reads `metadata.requiresAgentId` as written.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "transferred",
+      "target": "openwop-app",
+      "sources": [
+        {
+          "file": "RFCS/registers/0266-v2-is-self-contained.gaps.md",
+          "token": "G7"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0266.8",
+      "rfc": "0266",
+      "local": "G8",
+      "section": "§D",
+      "surface": "**Medium.** Coverage that left with the major-1-only scenarios (2.50.0). 96 protocol-tier security invariants (37 critical, 52 high, 7 medium) have no test in the suite; five requirement ids were minted only by removed files (`openwop.requirement.version-negotiation.era-key-stamped`, `.era-key-not-legacy`, `.engine-version-stamped`, `openwop.requirement.0200.oauth2cc-wrong-aud-401`, `openwop.requirement.trigger-bridge.refused-event-keeps-subscription`); RFCs 0183, 0207 and 0209 name a removed file in a Falsifiability row.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "transferred",
+      "target": "SECURITY/invariant-witness-retired.json",
+      "sources": [
+        {
+          "file": "RFCS/registers/0266-v2-is-self-contained.gaps.md",
+          "token": "G8"
         }
       ]
     },

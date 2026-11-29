@@ -10,7 +10,9 @@ For generated counts, see [`docs/PROTOCOL-STATUS.md`](./PROTOCOL-STATUS.md). For
 
 ## Shape-only conformance coverage
 
-v1 reached end of support on 2026-10-04 ([RFC 0234](../RFCS/0234-maintainer-set-v1-end-of-support.md)). Some v2 rules were witnessed behaviourally only by scenarios registered at **major 1** in `conformance/scenario-majors.json`. At major 2 these rules are stated but have no behavioural leg, or only a capability-gated one that soft-skips on most hosts.
+v1 reached end of support on 2026-10-04 ([RFC 0234](../RFCS/0234-maintainer-set-v1-end-of-support.md)). Some v2 rules were witnessed behaviourally only by scenarios registered at **major 1**. At major 2 these rules are stated but have no behavioural leg, or only a capability-gated one that soft-skips on most hosts.
+
+From suite 2.50.0 those major-1 scenarios are gone from the suite ([RFC 0266](../RFCS/0266-v2-is-self-contained.md) §D; [`conformance/major-1-retired.json`](../conformance/major-1-retired.json)). "Major 1 only" below means the rule was last witnessed by the 2.49.16 suite, the last that measures major 1, and nothing in the current suite witnesses it. The same holds for 96 protocol-tier security invariants (37 critical): their `tests:` name the scenario at `v2.49.16`, and [`SECURITY/invariant-witness-retired.json`](../SECURITY/invariant-witness-retired.json) lists them (shrink-only).
 
 | Rule (v2 home) | Coverage at major 2 | What would close it |
 | --- | --- | --- |
@@ -19,7 +21,7 @@ v1 reached end of support on 2026-10-04 ([RFC 0234](../RFCS/0234-maintainer-set-
 | `idempotency.multiRegion` and the `crossEngineOrdering` facet ([idempotency.md](../spec/v2/core/idempotency.md), [replay.md](../spec/v2/core/replay.md) §"Cross-engine ordering") | The simulator-driven behaviour scenarios (`multi-region-idempotency-behavior`, `cross-engine-append-behavior`) are major 1 only. No major-2 scenario drives either facet. | A major-2 port of the two simulators, and a host that advertises the facets. |
 | Durable execution rungs above `durable-single-instance` ([persistence.md](../spec/v2/core/persistence.md) §"Durable acceptance and recovery") | Every committed bundle that states a rung states `durable-single-instance`. No host claims `durable-multi-instance` or `multi-region-qualified`. `peer-resume` needs two live instances at the moment of the kill, which no unattended run provides. | A host that runs two instances under a restart supervisor and cuts a bundle stating the higher rung. |
 | Per-item dispatch inputs (`nextWorkerInputs`, `schemas/v2/orchestrator-decision.schema.json`) | The schema ships at v2. The behavioural legs (`dispatch-per-item-input`) are major 1 only. | A major-2 leg and a host that serves the per-item dispatch seam. |
-| Context budget and transcript summarization (RFC 0111) | `context-budget-transcript-bound` and `context-summarization-replay` run at both majors but soft-skip on any host that does not advertise `multiAgent.executionModel.contextBudget`. One host (MyndHyve, tier 2) witnesses it. A host MUST NOT advertise `contextBudget` unless its orchestrator runs real model turns. | A second host that runs real orchestrator-loop model turns. |
+| Context budget and transcript summarization (RFC 0111) | `context-budget-transcript-bound` and `context-summarization-replay` run at major 2 but soft-skip on any host that does not advertise `multiAgent.executionModel.contextBudget`. One host (MyndHyve, tier 2) witnesses it. A host MUST NOT advertise `contextBudget` unless its orchestrator runs real model turns. | A second host that runs real orchestrator-loop model turns. |
 
 ---
 
@@ -103,7 +105,7 @@ Several `Accepted` RFCs are provisional: their comment windows were waived and t
 | 0121 (Subscription provider auth) | `Active` (parked) | The remaining acceptance criteria hinge on Unresolved Question 1, a legal or terms-of-service citation for at least one named provider. Until that clears, no host advertises `subscription`. A standing decision, not an open action. |
 | 0256 (Tool-turn contract) | `Active` | Spec text, invariants and published scenarios are not all merged yet, and no host has certified every witnessable row on a production tool loop (the RFC's three open acceptance boxes). |
 | 0261 (Multi-region concurrent first write) | `Active` | Normative text and CHANGELOG are merged. No host advertises `idempotency.multiRegion`, so no certified bundle records the `0261.*` rows, and the register sweep is open. Its behavioural simulators run only at major 1 (§"Shape-only conformance coverage").
-| 0266 (v2 is self-contained) | `Active` | Filed 2026-11-25. The registers, the citation gate, the prose homes and the generator cut-over are repository work; acceptance also needs `@openwop/spec-artifacts` without v1 contents, the registry discovery update, and openwop-app's certified major-2 cut reading no v1 corpus file. |
+| 0266 (v2 is self-contained) | `Active` | Filed 2026-11-25. §A–§E are done: `@openwop/spec-artifacts` 2.50.0 ships no v1 file and the suite measures major 2 only (2.49.16 is the last release that ships v1 files and measures major 1). Acceptance still needs openwop-app's certified major-2 cut on 2.50.0 reading no v1 corpus file; its tests still read flat schemas (gap G4). |
 
 ---
 

@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 325,
-    "tests": 1249,
-    "withStableId": 1249,
+    "tests": 1251,
+    "withStableId": 1251,
     "interpolatedTitles": 0,
-    "explicitIds": 1222
+    "explicitIds": 1224
   },
   "records": [
     {
@@ -21693,6 +21693,49 @@
         {
           "section": "RFC 0266 §B.1 · scripts/check-v2-self-contained.mjs",
           "requirement": "the refusal MUST count the to-rehome rows"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.d-1-the-packed-openwop-spec-artifacts-lists-no-v1-file",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 297,
+      "title": "§D.1 the packed @openwop/spec-artifacts lists no v1 file",
+      "explicitId": "openwop.requirement.0266.package-v2-only",
+      "citations": [
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": "the gate MUST report the packed file count"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.d-1-a-v1-file-planted-in-the-package-fails-the-gate-naming-its-class",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 304,
+      "title": "§D.1 a v1 file planted in the package fails the gate, naming its class",
+      "explicitId": "openwop.requirement.0266.package-v2-only",
+      "citations": [
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": "a package carrying v1 files MUST fail the gate"
+        },
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": "the refusal MUST name a planted flat schema"
+        },
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": "the refusal MUST name the planted v1 OpenAPI"
+        },
+        {
+          "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
+          "requirement": "the refusal MUST name the planted v1 registry"
         }
       ]
     },
