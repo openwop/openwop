@@ -80,6 +80,8 @@ The existing `interrupt-approval.test.ts` already drives a live suspend → resu
 
 **Why this table names no requirement id, stated rather than left to look vacuous.** `interrupt-approval.test.ts` is registered at major **1** (`conformance/scenario-majors.json`), and every committed bundle is major 2 — so there is no bundle that could carry a row for an `openwop.requirement.0183.*` id, and minting one would make RFC 0174 §B.1 rule 4 fail rather than pass. The rows below are verdict-declared for that reason alone; the evidence exists and runs, at a major no bundle measures. Closing this means promoting the scenario to both majors and re-cutting every host bundle — a three-host coordination, not a corpus release, and it is tracked as such.
 
+> **Correction (2026-11-29) — the named scenarios left with major 1.** `interrupt-approval.test.ts` and `approval-gate-events.test.ts` were major-1-only and were removed from the suite in 2.50.0 (RFC 0266 §D; `conformance/major-1-retired.json`). The rows above that name them now record history: 2.49.16 is the last suite that runs them. The rules stand in `schemas/v2/run-event-payloads.schema.json` (`interruptResolved`), but no leg in the current suite witnesses §A.1 or §A.3, and §A.2's closed object only through `check-v2-schemas`.
+
 **This witness needs no `conformance.seamsProfile`** — it is an ordinary interrupt round-trip, so it runs on every host that advertises interrupts, including the two production hosts.
 
 ## Alternatives considered

@@ -127,7 +127,17 @@ const invariants = JSON.parse(process.argv[2]);
 const failLog = process.argv[3];
 const failHandle = fs.openSync(failLog, "w");
 
-let total = 0, protocol = 0, refImpl = 0, advisory = 0, failed = 0;
+let total = 0, protocol = 0, refImpl = 0, advisory = 0, failed = 0, retiredWitness = 0;
+
+// RFC 0266 §D (suite 2.50.0): a protocol-tier invariant whose every test was a
+// major-1-only scenario removed with major 1 resolves to no file here. It passes
+// only when SECURITY/invariant-witness-retired.json lists it AND each test is a
+// tag-pinned pointer (`openwop@vX.Y.Z:<path>`) naming where it was last witnessed.
+// Shrink-only: a listed id that resolves again, or is no longer protocol-tier, fails.
+const retiredPath = path.join(repoRoot, "SECURITY", "invariant-witness-retired.json");
+const retiredIds = new Set(fs.existsSync(retiredPath) ? JSON.parse(fs.readFileSync(retiredPath, "utf8")).ids : []);
+const TAG_PINNED = /^openwop@v[0-9]+\.[0-9]+\.[0-9]+:\S+$/;
+const seenRetired = new Set();
 
 function globMatches(repoRoot, pattern) {
   // Minimal glob: support `*` within a single segment only. We do not
@@ -184,9 +194,23 @@ for (const inv of invariants) {
       break;
     }
   }
-  if (!anyResolves) {
+  if (anyResolves && retiredIds.has(inv.id)) {
     failed++;
-    fs.writeSync(failHandle, "  FAIL: " + inv.id + " (severity=" + inv.severity + ") — no test file matches any of: " + tests.join(", ") + "\n");
+    fs.writeSync(failHandle, "  STALE: " + inv.id + " is in SECURITY/invariant-witness-retired.json but a test resolves again — remove it (the list only shrinks)\n");
+  } else if (!anyResolves && retiredIds.has(inv.id) && tests.length > 0 && tests.every((t) => TAG_PINNED.test(t))) {
+    retiredWitness++;
+    seenRetired.add(inv.id);
+  } else if (!anyResolves) {
+    failed++;
+    fs.writeSync(failHandle, "  FAIL: " + inv.id + " (severity=" + inv.severity + ") — no test file matches any of: " + tests.join(", ") + (retiredIds.has(inv.id) ? " (listed as retired, but a test is not a tag-pinned openwop@vX.Y.Z:<path> pointer)" : "") + "\n");
+  } else {
+    seenRetired.add(inv.id);
+  }
+}
+for (const id of retiredIds) {
+  if (!seenRetired.has(id) && !invariants.some((i) => i.id === id && i.tier === "protocol")) {
+    failed++;
+    fs.writeSync(failHandle, "  STALE: " + id + " is in SECURITY/invariant-witness-retired.json but is not a protocol-tier invariant — remove it\n");
   }
 }
 
@@ -228,7 +252,7 @@ for (const inv of invariants) {
 failed += tmMissingFile;
 
 fs.closeSync(failHandle);
-process.stdout.write(JSON.stringify({ total, protocol, refImpl, advisory, failed, tmUntraced, untracedIds }));
+process.stdout.write(JSON.stringify({ total, protocol, refImpl, advisory, failed, tmUntraced, untracedIds, retiredWitness }));
 '
 
 STATS=$(node -e "$PROCESS_SCRIPT" "$REPO_ROOT" "$INVARIANTS_JSON" "$FAIL_LOG")
@@ -238,6 +262,7 @@ REFERENCE_IMPL=$(echo "$STATS" | node -e 'let d=""; process.stdin.on("data",c=>d
 ADVISORY=$(echo "$STATS" | node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).advisory))')
 FAILED=$(echo "$STATS" | node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).failed))')
 TM_UNTRACED=$(echo "$STATS" | node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).tmUntraced))')
+RETIRED_WITNESS=$(echo "$STATS" | node -e 'let d=""; process.stdin.on("data",c=>d+=c).on("end",()=>console.log(JSON.parse(d).retiredWitness))')
 
 # Ratchet baseline — the number of invariants whose `threat_model:` file exists
 # but never names the invariant. Measured 2026-08-19: 79 of 183. This number MUST
@@ -246,7 +271,7 @@ THREAT_MODEL_UNTRACED_BASELINE=76
 
 echo "Invariants tracked:"
 echo "  total:          $TOTAL"
-echo "  protocol-tier:  $PROTOCOL  (verified at this gate)"
+echo "  protocol-tier:  $PROTOCOL  (verified at this gate; $RETIRED_WITNESS last witnessed by the 2.49.16 suite, RFC 0266 §D — SECURITY/invariant-witness-retired.json)"
 echo "  reference-impl: $REFERENCE_IMPL  (verified by reference impl's CI)"
 echo "  advisory:       $ADVISORY  (defense-in-depth, no hard MUST)"
 echo
@@ -308,4 +333,4 @@ if ! node "$REPO_ROOT/scripts/report-invariant-majors.mjs" --check; then
   exit 1
 fi
 echo
-echo "=== check-security-invariants OK — all protocol-tier invariants have test coverage ==="
+echo "=== check-security-invariants OK — every protocol-tier invariant has an in-repo test or is listed in SECURITY/invariant-witness-retired.json (last witnessed by 2.49.16) ==="

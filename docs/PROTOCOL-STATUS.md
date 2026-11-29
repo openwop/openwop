@@ -11,7 +11,7 @@
 | JSON Schemas | 97 | `schemas/v2/*.schema.json` |
 | OpenAPI operations | 69 | `api/v2/openapi.yaml` |
 | AsyncAPI version | 3.1.0 | `api/v2/asyncapi.yaml` |
-| Conformance scenario files | 679 | `conformance/src/scenarios/*.test.ts` |
+| Conformance scenario files | 240 | `conformance/src/scenarios/*.test.ts` |
 | RFCs tracked | 262 | `RFCS/[0-9][0-9][0-9][0-9]-*.md`, excluding template |
 
 ## Artifact Versions
@@ -21,7 +21,7 @@
 | Artifact | Version | Source | Cadence |
 |---|---|---|---|
 | Spec corpus (root) | 2.0.0 | `package.json` | names the corpus major (RFC 0266 sectionC.2); changes only at a new major |
-| Conformance suite `@openwop/openwop-conformance` | 2.49.16 | `conformance/package.json` | minor on scenario add/remove |
+| Conformance suite `@openwop/openwop-conformance` | 2.50.0 | `conformance/package.json` | minor on scenario add/remove |
 | OpenAPI `info.version` | 2.49.16 | `api/v2/openapi.yaml` | the corpus tag (`spec/v2/release.json`, RFC 0172 sectionB #14) |
 | AsyncAPI `info.version` | 2.49.16 | `api/v2/asyncapi.yaml` | as above |
 | TypeScript SDK `@openwop/openwop` (2.x, current) | 2.10.0 | openwop-sdks `sdk/typescript-v2/package.json` (via `evidence/cross-repo-manifests.json`) | v2-only; npm `latest` |

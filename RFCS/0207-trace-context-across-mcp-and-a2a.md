@@ -131,6 +131,8 @@ The banner Status line appends `RFC 0207`. **Family homing:** this text is homed
 | §C.9 `kind` / `status` shape (v1 only) | schema validation of the same bundle | the suite, same gate, at major 1 | witnessable — gated at major 1 only; **non-gating**, as the row above |
 | §D.12 version stamp when projecting | `openwop.requirement.0207.mcp-semconv-stamped`: any collector span carrying an `mcp.*` attribute also carries `openwop.otel.mcp_mapping_version: "0"` and a `…semconv_ref` matching `^open-telemetry/semantic-conventions-genai@[0-9a-f]{7,40}$`. No such span carries `mcp.session.id` for a 2026-07-28 exchange or `gen_ai.tool.call.arguments` / `.result` | the suite, only when the host chose to project (both majors: `BOTH_MAJORS`) | witnessable — gated. `inapplicable` (with that reason) when no `mcp.*` span arrives. The projection is optional, so absence is never a failure |
 
+> **Correction (2026-11-29) — major-1 scenarios removed.** The `otel-trace-propagation.test.ts` gate named in the §A.3 row and the major-1 `debugBundle` scenario behind the §C.9 rows were major-1-only and left the suite in 2.50.0 (RFC 0266 §D; `conformance/major-1-retired.json`); 2.49.16 is the last suite that runs them. At major 2 the §A.3 leg stays in `v2-interop-trace-context`; the §C.9 rows have no current witness.
+
 Invariants: **none added.** The carrier rules are observability, and "never authorization evidence" is already stated at `observability.md` §"Trace context across interop boundaries" and enforced by `interop-peer-no-authority-escalation` / `mcp-extension-no-authority`. `secret-leakage-debug-bundle` and `secret-leakage-otel-attribute` gain no new text, because `status.message` falls under their existing redaction scope.
 
 ## Alternatives considered
