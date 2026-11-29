@@ -1,29 +1,26 @@
 /**
- * The trigger dead-letter read witness (RFC 0232), leg 4's normative-surface
- * path in `trigger-bridge-delivery.test.ts`.
+ * The trigger dead-letter read witness (RFC 0232). Its judge serves the v2
+ * legs in `trigger-delivery-witness.ts` (`v2-trigger-dead-letter-read`,
+ * `v2-trigger-bridge-delivery`); the major-1 path, `trigger-bridge-delivery.test.ts`
+ * and its `/v1/` read, left with RFC 0266 §D in suite 2.50.0.
  *
  * A dead-lettered trigger delivery started no run, so it is on no run's log.
  * On a host that serves no test seam, the only place the suite can see it is
- * `GET /v1/trigger-subscriptions/{id}/dead-letters`. The suite causes one
+ * `GET /trigger-subscriptions/{id}/dead-letters`. The suite causes one
  * unaided: it posts a body carrying a canary with a bad signature to a
  * `required` subscription (RFC 0230 leg 2), then reads the subscription's
  * dead letters.
  *
- * Two halves: {@link readDeadLetters} observes and asserts nothing; {@link judge}
- * is pure, so each defect it convicts is proven in `trigger-dead-letter-witness.test.ts`.
+ * Two halves: `readDeadLettersAt` (trigger-delivery-witness.ts) observes and
+ * asserts nothing; {@link judge} is pure, so each defect it convicts is proven in `trigger-dead-letter-witness.test.ts`.
  *
  * Not witnessed here: a record's `stateChange`. No wire surface causes a
  * subscription state change on a host without the seam (RFC 0232 gap G2), so
  * that half of leg 4 stays seam-witnessed.
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
-import { driver } from './driver.js';
-import { SCHEMAS_DIR } from './paths.js';
+import { v2Validator } from './v2.js';
 
 export interface DeadLetterFacet {
   readonly retentionDays: number;
@@ -50,30 +47,12 @@ export interface DeadLetterRead {
   readonly json: unknown;
 }
 
-/** GET one page of a subscription's dead letters. Asserts nothing. */
-export async function readDeadLetters(subscriptionId: string, query: { limit?: number; cursor?: string } = {}): Promise<DeadLetterRead> {
-  const qs = new URLSearchParams();
-  if (query.limit !== undefined) qs.set('limit', String(query.limit));
-  if (query.cursor !== undefined) qs.set('cursor', query.cursor);
-  const suffix = qs.toString() === '' ? '' : `?${qs.toString()}`;
-  const res = await driver.get(`/v1/trigger-subscriptions/${encodeURIComponent(subscriptionId)}/dead-letters${suffix}`);
-  return { status: res.status, json: res.json };
-}
-
-let pageValidator: ((v: unknown) => boolean) & { errors?: unknown } | undefined;
-/** Validate a page against `trigger-dead-letter-page.schema.json` (v1), resolving the event payload `$ref`s. */
+let pageValidator: ((page: unknown) => { ok: boolean; errors: string }) | undefined;
+/** Validate a page against `schemas/v2/trigger-dead-letter-page.schema.json`, its `$ref`s resolved in the v2 tree. */
 export function validatePage(page: unknown): { ok: boolean; errors: string } {
-  if (pageValidator === undefined) {
-    const ajv = addFormats(new Ajv2020({ strict: false }));
-    const load = (n: string): Record<string, unknown> => JSON.parse(readFileSync(join(SCHEMAS_DIR, n), 'utf8')) as Record<string, unknown>;
-    const payloads = load('run-event-payloads.schema.json');
-    // Both carry `https://openwop.dev/spec/v1/…` ids, so the page's relative
-    // `run-event-payloads.schema.json#/$defs/…` refs resolve to this schema.
-    ajv.addSchema(payloads);
-    pageValidator = ajv.compile(load('trigger-dead-letter-page.schema.json'));
-  }
-  const ok = pageValidator(page) === true;
-  return { ok, errors: ok ? '' : JSON.stringify(pageValidator.errors ?? []).slice(0, 400) };
+  pageValidator ??= v2Validator('trigger-dead-letter-page');
+  const v = pageValidator(page);
+  return { ok: v.ok, errors: v.ok ? '' : v.errors.slice(0, 400) };
 }
 
 /** What the suite posted, so the judge can look for it in the record. */

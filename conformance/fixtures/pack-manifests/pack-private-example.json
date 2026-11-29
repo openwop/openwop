@@ -1,4 +1,5 @@
 {
+  "kind": "node",
   "name": "private.example-host.example-tools",
   "version": "1.0.0",
   "description": "Example private-scope pack manifest. Validates against node-pack-manifest.schema.json with the v1.0 reverse-DNS pattern that admits the `private.<host>.*` scope reserved for host-internal registries.",

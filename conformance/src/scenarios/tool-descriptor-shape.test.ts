@@ -38,24 +38,20 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
-import { SCHEMAS_DIR } from '../lib/paths.js';
+import { SCHEMAS_V2_DIR } from '../lib/paths.js';
 import { req } from '../lib/requirement-ids.js';
-import { targetMajor } from '../lib/seams.js';
 import { v2Validator, v2RefValidator } from '../lib/v2.js';
 
-const V2 = targetMajor() === 2;
-
+// schemas/v2 only. Until suite 2.50.0 a major-1 run read the flat v1 copies; they
+// left the published package with RFC 0266 §D, and this file runs at major 2 only.
 function loadSchema(name: string): Record<string, unknown> {
-  return JSON.parse(readFileSync(V2 ? join(SCHEMAS_DIR, 'v2', name) : join(SCHEMAS_DIR, name), 'utf8')) as Record<string, unknown>;
+  return JSON.parse(readFileSync(join(SCHEMAS_V2_DIR, name), 'utf8')) as Record<string, unknown>;
 }
 
-/** A boolean validator for a whole schema file, for the major in play. */
+/** A boolean validator for a whole v2 schema file. */
 function fileValidator(name: string): (d: unknown) => boolean {
-  if (V2) { const v = v2Validator(name); return (d) => v(d).ok; }
-  const v = addFormats(new Ajv2020({ strict: false })).compile(loadSchema(name));
-  return (d) => v(d) as boolean;
+  const v = v2Validator(name);
+  return (d) => v(d).ok;
 }
 
 describe('tool-descriptor-shape: ToolDescriptor (RFC 0078 §C, server-free)', () => {
@@ -107,7 +103,7 @@ describe('tool-descriptor-shape: capability advertisement (RFC 0078 §A, server-
       toolCatalog,
       req('openwop.it.tool-descriptor-shape.capabilities-toolcatalog-is-declared-with-its-sub-flags', 'capabilities.md §toolCatalog', 'capabilities.toolCatalog MUST be declared'),
     ).toBeDefined();
-    for (const flag of V2 ? ['sources', 'sessionLifecycle', 'compactView'] : ['supported', 'sources', 'sessionLifecycle']) {
+    for (const flag of ['sources', 'sessionLifecycle', 'compactView']) {
       expect(
         toolCatalog?.properties?.[flag],
         req('openwop.it.tool-descriptor-shape.capabilities-toolcatalog-is-declared-with-its-sub-flags', 'tool-catalog.md §A', `capabilities.toolCatalog.${flag} MUST be declared`),
@@ -118,14 +114,8 @@ describe('tool-descriptor-shape: capability advertisement (RFC 0078 §A, server-
 
 describe('tool-descriptor-shape: session lifecycle events (RFC 0078 §D, server-free)', () => {
   const compile = (defName: string): ((d: unknown) => boolean) => {
-    if (V2) { const v = v2RefValidator(`run-event-payloads.schema.json#/$defs/${defName}`); return (d) => v(d).ok; }
-    const payloads = loadSchema('run-event-payloads.schema.json');
-    const v = addFormats(new Ajv2020({ strict: false })).compile({
-      $schema: 'https://json-schema.org/draft/2020-12/schema',
-      $defs: (payloads as { $defs: Record<string, unknown> }).$defs,
-      $ref: `#/$defs/${defName}`,
-    } as Record<string, unknown>);
-    return (d) => v(d) as boolean;
+    const v = v2RefValidator(`run-event-payloads.schema.json#/$defs/${defName}`);
+    return (d) => v(d).ok;
   };
 
   it('tool.session.opened validates a content-free record', () => {
@@ -143,10 +133,8 @@ describe('tool-descriptor-shape: session lifecycle events (RFC 0078 §D, server-
 
   it('both session event names appear in the RunEventType enum', () => {
     const runEvent = loadSchema('run-event.schema.json');
-    const enumVals = V2
-      ? (((runEvent.properties as { type?: { oneOf?: Array<{ enum?: string[] }> } }).type?.oneOf ?? []).flatMap((b) => b.enum ?? []))
-      : (((runEvent.$defs as Record<string, { enum?: string[] }>).RunEventType?.enum) ?? []);
-    for (const name of V2 ? ['tool.session-opened', 'tool.session-closed'] : ['tool.session.opened', 'tool.session.closed']) {
+    const enumVals = ((runEvent.properties as { type?: { oneOf?: Array<{ enum?: string[] }> } }).type?.oneOf ?? []).flatMap((b) => b.enum ?? []);
+    for (const name of ['tool.session-opened', 'tool.session-closed']) {
       expect(enumVals.includes(name), req('openwop.it.tool-descriptor-shape.both-session-event-names-appear-in-the-runeventtype-enum', 'run-event.schema.json', `${name} MUST be in the RunEventType enum`)).toBe(true);
     }
   });

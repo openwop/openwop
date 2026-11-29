@@ -24,6 +24,12 @@
  * predicate no host could satisfy, and a third leg that passed vacuously.
  * This file subscribes to `run.started` and reads `event.payload.owner`.
  *
+ * Suite 2.50.0 (RFC 0266 §D): the major-1 leg described below (leg 2) is gone.
+ * It validated a 1.x subscriber's delivery against the flat v1 `runStarted`
+ * definition, which the published package no longer ships, and the suite no
+ * longer measures the v1 wire; 2.49.16 is the last suite that runs it
+ * (`major-1-retired.json` `legs`).
+ *
  * Three legs, and the SECOND is the one that keeps the first honest. Leg 1: a
  * major-2 subscription's delivery validates against `webhook-delivery.schema.json`
  * (v2), its `run.started` payload against the v2 `runStarted` definition, and
@@ -55,7 +61,7 @@ import { readErrorCode } from '../lib/error-envelope.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
 import { era2Gate, seedEra2Log, v1FixtureLog } from '../lib/era2-seed.js';
-import { SCHEMAS_DIR } from '../lib/paths.js';
+import { SCHEMAS_V2_DIR } from '../lib/paths.js';
 
 export const REQUIRES_HOST_CALLBACK = 'the host POSTs a webhook delivery to the suite-owned scoped receiver behind OPENWOP_WEBHOOK_RECEIVER_URL';
 
@@ -185,18 +191,18 @@ function ownerOf(event: Record<string, unknown>): Record<string, unknown> | null
   return owner !== null && typeof owner === 'object' && !Array.isArray(owner) ? (owner as Record<string, unknown>) : null;
 }
 
-/** One Ajv per wire: the v2 tree under `schemas/v2/`, the v1 tree at the root — each addressed by its absolute `$id`. */
-const AJV_BY_MAJOR = new Map<1 | 2, Ajv2020>();
-function validators(major: 1 | 2): { ref: (id: string) => Validator } {
-  const cached = AJV_BY_MAJOR.get(major);
-  if (cached) return { ref: (id) => { const fn = cached.compile({ $ref: id }); return (doc) => ({ ok: fn(doc) === true, errors: cached.errorsText(fn.errors, { separator: '; ' }) }); } };
-  const a = new Ajv2020({ strict: false, allErrors: true }); addFormats(a); AJV_BY_MAJOR.set(major, a);
-  const dir = major === 2 ? join(SCHEMAS_DIR, 'v2') : SCHEMAS_DIR;
-  for (const f of readdirSync(dir)) {
-    const full = join(dir, f);
-    if (!f.endsWith('.schema.json') || statSync(full).isDirectory()) continue;
-    try { a.addSchema(JSON.parse(readFileSync(full, 'utf8')) as Record<string, unknown>); } catch { /* duplicate $id */ }
+/** One Ajv over the v2 tree under `schemas/v2/`, each schema addressed by its absolute `$id`. */
+let AJV: Ajv2020 | undefined;
+function validators(): { ref: (id: string) => Validator } {
+  if (!AJV) {
+    const a = new Ajv2020({ strict: false, allErrors: true }); addFormats(a); AJV = a;
+    for (const f of readdirSync(SCHEMAS_V2_DIR)) {
+      const full = join(SCHEMAS_V2_DIR, f);
+      if (!f.endsWith('.schema.json') || statSync(full).isDirectory()) continue;
+      try { a.addSchema(JSON.parse(readFileSync(full, 'utf8')) as Record<string, unknown>); } catch { /* duplicate $id */ }
+    }
   }
+  const a = AJV;
   return {
     ref: (id: string): Validator => {
       const fn = a.compile({ $ref: id });
@@ -206,7 +212,6 @@ function validators(major: 1 | 2): { ref: (id: string) => Validator } {
 }
 
 const V2 = 'https://openwop.dev/spec/v2/';
-const V1 = 'https://openwop.dev/spec/v1/';
 
 describe('webhook delivery shape is per-contract (webhooks.md §Delivery, versioning.md §1.2)', () => {
   // Closed through the receiver, not the raw server: `close()` also drops this
@@ -225,7 +230,7 @@ describe('webhook delivery shape is per-contract (webhooks.md §Delivery, versio
     const runId = await driveRun();
     const d = await waitFor(() => deliveryFor(receiver.deliveries, runId, webhookId), 15_000);
     if (!d) return softSkip('blocked', `no ${EVENT_TYPE} delivery for this run arrived inside 15s — durability is v2-webhook-durable-delivery's claim, not this file's. ${noDeliveryCause(receiver, `${EVENT_TYPE} delivery`)}`);
-    const v2 = validators(2);
+    const v2 = validators();
     const envelope = v2.ref(`${V2}webhook-delivery.schema.json`)(d.envelope);
     expect(envelope.ok, req(ID, DOC, `a major-2 delivery MUST validate against webhook-delivery.schema.json (v2) — { runId, workspaceId?, event } with event the verbatim v2 run event. ${envelope.errors}`)).toBe(true);
     const payload = v2.ref(`${V2}run-event-payloads.schema.json#/$defs/runStarted`)(d.event['payload']);
@@ -239,30 +244,6 @@ describe('webhook delivery shape is per-contract (webhooks.md §Delivery, versio
     const ws = owner?.['workspace'];
     const sent = (d.envelope as Record<string, unknown>)['workspaceId'];
     expect(ws === undefined ? sent === undefined : sent === ws, req(ID, DOC, `workspaceId MUST be present exactly when owner.workspace is, and equal to it — nothing is substituted for an absent workspace (owner.workspace ${JSON.stringify(ws)}, delivered workspaceId ${JSON.stringify(sent)})`)).toBe(true);
-  });
-
-  it('a major-1 subscriber still receives the v1 rendering — the v1 wire does not move mid-overlap', async () => {
-    if (!(await v2Discovery())) return softSkip('blocked', 'v2 discovery unreachable');
-    if (!(await gateFamily('webhooks'))) return softSkip('inapplicable', 'webhooks family not advertised (gate recorded under openwop.family.webhooks)');
-    const disc = await v2Discovery();
-    // RFC 0172 §A.1: `protocolVersions` lists every <major>.<minor> the host serves — the 2.3.1 file read a
-    // `versions.supported` that no discovery document has, so this leg was inapplicable on every host.
-    const versions = Array.isArray(disc?.['protocolVersions']) ? (disc?.['protocolVersions'] as unknown[]).map(String) : [];
-    if (!versions.some((v) => v.startsWith('1.'))) return softSkip('inapplicable', `host advertises [${versions.join(', ') || 'no protocolVersions'}] — no 1.x member, so there is no v1 wire to keep still`);
-    const receiver = await startReceiver(); active = receiver;
-    const webhookId = await register(receiver.url, 1);
-    if (webhookId === null) return softSkip('blocked', 'registration refused or inapplicable (disposition recorded above)');
-    const runId = await driveRun();
-    const d = await waitFor(() => deliveryFor(receiver.deliveries, runId, webhookId), 15_000);
-    if (!d) return softSkip('blocked', `no ${EVENT_TYPE} delivery for this run arrived inside 15s. ${noDeliveryCause(receiver, `${EVENT_TYPE} delivery`)}`);
-    // The v1 definition is the discriminator, not the owner's keys: v1's owner admits `subject` (RFC 0165
-    // §B, echoed verbatim when present) alongside `principal`, so a v2 owner is ALSO a valid v1 owner.
-    // What the v1 wire cannot carry is the v2 payload's integer `engineVersion` (string on v1) — a fan-out
-    // that forwards the v2 rendering to a 1.x subscriber fails here, on the field that actually differs.
-    const payload = validators(1).ref(`${V1}run-event-payloads.schema.json#/$defs/runStarted`)(d.event['payload']);
-    expect(payload.ok, req(ID, 'spec/v2/core/versioning.md §1.2', `a major-1 run.started payload MUST validate against the V1 runStarted definition — projecting every channel to v2 is as wrong as projecting none; the projection is contract-scoped. ${payload.errors}`)).toBe(true);
-    const owner = ownerOf(d.event);
-    expect(owner === null || typeof owner['tenant'] === 'string', req(ID, 'spec/v2/core/versioning.md §1.2', 'a v1 owner echo, when present, names the tenant (v1 runStarted.owner requires it)')).toBe(true);
   });
 
   it('a seeded era-2 run is delivered projected too — the fan-out branch a fresh run cannot reach (seam-gated)', async () => {
@@ -284,7 +265,7 @@ describe('webhook delivery shape is per-contract (webhooks.md §Delivery, versio
     // reference host's seam appends with fan-out suppressed by design). No delivery inside 15s means the
     // era-2 fan-out branch is unobservable on this host, not that a measurement failed: inapplicable.
     if (!d) return softSkip('inapplicable', `no ${EVENT_TYPE} delivery for the seeded era-2 run inside 15s — this host does not fan out seeded history, so the era-2 fan-out branch is unobservable here (recorded under openwop.family.conformance). ${noDeliveryCause(receiver, `${EVENT_TYPE} delivery`)}`);
-    const payload = validators(2).ref(`${V2}run-event-payloads.schema.json#/$defs/runStarted`)(d.event['payload']);
+    const payload = validators().ref(`${V2}run-event-payloads.schema.json#/$defs/runStarted`)(d.event['payload']);
     expect(payload.ok, req(ID, DOC, `an era-2 row delivered to a major-2 subscriber MUST be projected — the read projection applies at the fan-out as at poll/SSE (events.md §Era-2). ${payload.errors}`)).toBe(true);
     const owner = ownerOf(d.event);
     expect(owner === null || !('principal' in owner || 'principalKind' in owner), req(ID, DOC, 'a projected era-2 delivery MUST NOT carry the v1 owner keys')).toBe(true);

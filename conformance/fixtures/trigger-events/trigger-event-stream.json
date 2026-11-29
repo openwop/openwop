@@ -1,7 +1,7 @@
 {
   "source": "stream",
-  "subscriptionId": "sub_12",
-  "deliveryId": "dlv_e5f6",
+  "subscriptionId": "conformance/sub_12-0000000000000000",
+  "deliveryId": "conformance/dlv_e5f6-0000000000000000",
   "dedupKey": "events:3:88412",
   "receivedAt": "2026-07-06T12:00:00Z",
   "verified": true,

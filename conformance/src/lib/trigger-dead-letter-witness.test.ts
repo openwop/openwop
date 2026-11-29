@@ -2,13 +2,14 @@
  * The trigger dead-letter read witness (RFC 0232), proven in both directions.
  * No host serves the read yet, so each case turns one defect on in an
  * otherwise conforming page and checks the judge convicts exactly that rule.
- * The validator is the real one, over the committed v1 page schema.
+ * The validator is the real one, over the committed v2 page schema (suite 2.50.0;
+ * it read the v1 schema until RFC 0266 §D), so the fixture ids follow the v2 id grammar.
  */
 
 import { describe, expect, it } from 'vitest';
 import { deadLetterFacet, judge, validatePage, type DeadLetterRead, type DeadLetterRule, type RefusedPost } from './trigger-dead-letter-witness.js';
 
-const SUB = 'sub-0232';
+const SUB = 'tenant-0232/sub-0232-0123456789ab';
 const POST: RefusedPost = {
   subscriptionId: SUB,
   canary: 'openwop-canary-0123456789abcdef01',
@@ -20,7 +21,7 @@ const POST: RefusedPost = {
 function record(over: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     subscriptionId: SUB,
-    attemptEventId: 'evt-1',
+    attemptEventId: 'evt-0232-0123456789ab',
     attempt: { subscriptionId: SUB, dedupKey: 'k-opaque-1', attempt: 1, outcome: 'dead-lettered' },
     reason: 'verification_failed',
     deadLetteredAt: '2026-10-03T12:00:00Z',
@@ -42,20 +43,23 @@ describe('trigger-dead-letter-witness (RFC 0232 §E)', () => {
     expect(failed(page(record({ body: `{"x":"${POST.canary}"}` })))).toEqual(['page-valid', 'content-free']);
   });
 
-  it('the canary smuggled into an open attempt field still fails content-free', () => {
+  // The v2 attempt payload is closed and the v2 eventId grammar admits no `,` or
+  // `=`, so the schema also refuses these pages; the content-free rule must convict
+  // on its own all the same (it did alone against the open v1 schema until 2.50.0).
+  it('the canary smuggled into an attempt field still fails content-free', () => {
     const r = record({ attempt: { subscriptionId: SUB, dedupKey: 'k', attempt: 1, outcome: 'dead-lettered', note: POST.canary } });
-    expect(failed(page(r))).toEqual(['content-free']);
+    expect(failed(page(r))).toEqual(['page-valid', 'content-free']);
   });
 
   it('a record carrying the signature or the signing key fails content-free', () => {
-    expect(failed(page(record({ attemptEventId: POST.signature })))).toEqual(['content-free']);
-    expect(failed(page(record({ attemptEventId: POST.signingSecret.replace(/^whsec_/, '') })))).toEqual(['content-free']);
+    expect(failed(page(record({ attemptEventId: POST.signature })))).toEqual(['page-valid', 'content-free']);
+    expect(failed(page(record({ attemptEventId: POST.signingSecret.replace(/^whsec_/, '') })))).toEqual(['page-valid', 'content-free']);
   });
 
   it('a page missing the refused delivery fails present', () => {
     expect(failed(page())).toEqual(['present']);
     expect(failed(page(record({ reason: 'retries_exhausted' })))).toEqual(['present']);
-    expect(failed(page(record({ subscriptionId: 'another-sub' })))).toEqual(['present']);
+    expect(failed(page(record({ subscriptionId: 'tenant-0232/another-sub-0123456789' })))).toEqual(['present']);
   });
 
   it('an attempt that does not validate fails', () => {

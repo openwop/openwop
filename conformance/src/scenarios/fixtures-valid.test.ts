@@ -1,7 +1,12 @@
 /**
  * Fixture-validity test — pure local check that every fixture JSON
- * validates against the workflow-definition schema. Runs without a
- * server target so it can gate the suite in CI before deployment.
+ * validates against its v2 schema (`schemas/v2/`). Runs without a server
+ * target so it can gate the suite in CI before deployment.
+ *
+ * Suite 2.50.0 (RFC 0266 §D): every validator here reads `schemas/v2/` only.
+ * Until then most blocks read the flat v1 `schemas/*.schema.json`, which the
+ * published `@openwop/spec-artifacts` no longer ships; the file ran at major 2
+ * while judging fixtures by the frozen v1 wire.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -10,44 +15,50 @@ import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import type { ErrorObject } from 'ajv';
-import { FIXTURES_DIR, SCHEMAS_DIR } from '../lib/paths.js';
+import { FIXTURES_DIR, SCHEMAS_V2_DIR } from '../lib/paths.js';
 import { req } from '../lib/requirement-ids.js';
 
-// Layout-aware paths — `lib/paths.ts` resolves these for both repo
-// checkouts (schemas one level above the conformance package) and the
-// published tarball (schemas vendored at the package root by `prepack`).
 const PACK_MANIFEST_FIXTURES_DIR = join(FIXTURES_DIR, 'pack-manifests');
 const PROMPT_TEMPLATE_FIXTURES_DIR = join(FIXTURES_DIR, 'prompt-templates');
-const SCHEMA_PATH = join(SCHEMAS_DIR, 'workflow-definition.schema.json');
-const PACK_MANIFEST_SCHEMA_PATH = join(SCHEMAS_DIR, 'node-pack-manifest.schema.json');
-const PROMPT_TEMPLATE_SCHEMA_PATH = join(SCHEMAS_DIR, 'prompt-template.schema.json');
 
-describe('fixtures: workflow-definition schema validity', () => {
+/**
+ * One Ajv over the whole v2 tree (enumerated, never a fixed peer list: S14,
+ * 2026-08-16 — a fixed list broke when a schema gained a cross-file `$ref`).
+ * Loaded here rather than through lib/v2.ts, which imports the driver and would
+ * make this file host-bound.
+ */
+const V2_AJV = (() => {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   addFormats(ajv);
-  // Pre-load EVERY schema in the corpus (S14, 2026-08-16). This used to be a
-  // fixed list of the peer schemas workflow-definition cross-`$ref`s (agent-ref,
-  // prompt-ref, prompt-kind) — and when `compensation-policy.schema.json` became
-  // the fourth cross-file `$ref` (#1009), `ajv.compile` threw at describe time
-  // here and in every downstream runner that resolves the sibling corpus with a
-  // pinned suite. A fixed list is a claim about the schema graph that nothing
-  // keeps true; enumerating the directory is not. Each schema is registered
-  // under both its bare file name and `./<name>` so Ajv resolves either spelling
-  // of a relative ref (canonical `$id`s resolve on their own).
-  for (const file of readdirSync(SCHEMAS_DIR).filter((f) => f.endsWith('.schema.json'))) {
-    const s = JSON.parse(readFileSync(join(SCHEMAS_DIR, file), 'utf8')) as { $id?: string };
-    ajv.addSchema(s, file);
-    ajv.addSchema(s, `./${file}`);
+  for (const file of readdirSync(SCHEMAS_V2_DIR).filter((f) => f.endsWith('.schema.json'))) {
+    ajv.addSchema(JSON.parse(readFileSync(join(SCHEMAS_V2_DIR, file), 'utf8')) as Record<string, unknown>);
   }
-  // The root schema is already registered under its $id above; compile via getSchema.
-  const validate = ajv.getSchema('workflow-definition.schema.json') ?? ajv.compile(JSON.parse(readFileSync(SCHEMA_PATH, 'utf8')));
-  // The v2 tree, for fixtures tagged `v2-only` (below). Loaded here rather than
-  // through lib/v2.ts, which imports the driver and would make this file host-bound.
-  const ajv2 = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv2);
-  const V2_DIR = join(SCHEMAS_DIR, 'v2');
-  for (const file of readdirSync(V2_DIR).filter((f) => f.endsWith('.schema.json'))) ajv2.addSchema(JSON.parse(readFileSync(join(V2_DIR, file), 'utf8')) as Record<string, unknown>);
-  const validateV2 = ajv2.getSchema('https://openwop.dev/spec/v2/workflow-definition.schema.json');
+  return ajv;
+})();
+function v2(name: string) {
+  const fn = V2_AJV.getSchema(`https://openwop.dev/spec/v2/${name}`);
+  if (!fn) throw new Error(`schemas/v2/${name} did not register`);
+  return fn;
+}
+
+/**
+ * Suite annotations some fixtures carry in `metadata`, outside the closed v2
+ * `WorkflowMetadata`. They were never judged until 2.50.0: the v1 schema left
+ * `metadata` open, and this file read only v1. Hosts read them as written
+ * (openwop-app gates handoff validation on `metadata.requiresAgentId`), so they
+ * are not moved here; they are named, validated as a closed list, and stripped
+ * before the v2 judgment. Moving them to `metadata.customProperties` (a fixture
+ * change hosts must follow) is gap openwop.gap.0266.7.
+ */
+const SUITE_METADATA_KEYS = ['notes', 'requiresAgentId', 'requiresCapability', 'requiresInstalledPack', 'requiresWorkspaceAgent'] as const;
+function withoutSuiteMetadata(doc: { metadata?: Record<string, unknown> }): unknown {
+  if (!doc.metadata || typeof doc.metadata !== 'object') return doc;
+  const metadata = Object.fromEntries(Object.entries(doc.metadata).filter(([k]) => !(SUITE_METADATA_KEYS as readonly string[]).includes(k)));
+  return { ...doc, metadata };
+}
+
+describe('fixtures: workflow-definition schema validity', () => {
+  const validate = v2('workflow-definition.schema.json');
 
   const files = readdirSync(FIXTURES_DIR)
     .filter((f) => f.endsWith('.json')) // top-level only — sub-dirs hold non-workflow fixtures
@@ -60,18 +71,25 @@ describe('fixtures: workflow-definition schema validity', () => {
   for (const file of files) {
     it(`${file} validates against workflow-definition.schema.json`, () => {
       const data = JSON.parse(readFileSync(join(FIXTURES_DIR, file), 'utf8'));
-      // A fixture tagged `v2-only` uses a construct the frozen v1 wire cannot
-      // carry (RFC 0258's `WorkflowEdge.loopback`), so it is judged by the v2
-      // schema instead. v1 is end-of-support (RFC 0234) and is never edited.
-      const v2Only = Array.isArray(data?.metadata?.tags) && data.metadata.tags.includes('v2-only');
-      const judge = v2Only && validateV2 ? validateV2 : validate;
-      const ok = v2Only && !validateV2 ? false : judge(data);
-      const errors = (judge.errors ?? [])
+      // Every fixture is judged by the v2 schema. The `v2-only` tag (RFC 0258's
+      // `WorkflowEdge.loopback`) chose v2 for a fixture the v1 wire cannot carry;
+      // since 2.50.0 there is no other judge.
+      const ok = validate(withoutSuiteMetadata(data));
+      const errors = (validate.errors ?? [])
         .map((e: ErrorObject) => `${e.instancePath || '/'}: ${e.message}`)
         .join('\n');
       expect(ok, req('openwop.it.fixtures-valid.validates-against-workflow-definition-schema-json', 'fixtures-valid.test.ts (no spec citation in file)', `Fixture ${file} fails workflow-definition schema:\n${errors}`)).toBe(true);
     });
   }
+
+  it('a fixture carries no metadata key outside the v2 WorkflowMetadata but the named suite annotations', () => {
+    const known = new Set(Object.keys((V2_AJV.getSchema('https://openwop.dev/spec/v2/workflow-definition.schema.json')?.schema as { $defs: { WorkflowMetadata: { properties: Record<string, unknown> } } }).$defs.WorkflowMetadata.properties));
+    for (const file of files) {
+      const data = JSON.parse(readFileSync(join(FIXTURES_DIR, file), 'utf8')) as { metadata?: Record<string, unknown> };
+      const extra = Object.keys(data.metadata ?? {}).filter((k) => !known.has(k) && !(SUITE_METADATA_KEYS as readonly string[]).includes(k));
+      expect(extra, req('openwop.it.fixtures-valid.metadata-keys-are-v2-or-named-suite-annotations', 'schemas/v2/workflow-definition.schema.json $defs.WorkflowMetadata (closed)', `Fixture ${file} carries metadata key(s) the v2 WorkflowMetadata does not define and SUITE_METADATA_KEYS does not name: ${extra.join(', ')}`)).toEqual([]);
+    }
+  });
 
   it('every fixture id matches its filename', () => {
     for (const file of files) {
@@ -104,29 +122,10 @@ describe('fixtures: node-pack-manifest schema validity', () => {
   // top-level workflow-definition validator above doesn't try to apply
   // the wrong schema. They serve as schema-level proof points (e.g., the
   // `private.<host>.*` scope is accepted by the canonical schema).
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv);
-  // Pre-load peer schemas. agent-manifest references prompt-ref (RFC 0029
-  // §B `AgentManifest.promptOverrides[kind]` + `promptLibraryRef`); prompt-ref
-  // transitively references prompt-kind. Register each under both the
-  // canonical $id and the relative file name so Ajv resolves either way
-  // the consumer schema spelled the ref.
-  const agentManifestSchema = JSON.parse(readFileSync(join(SCHEMAS_DIR, 'agent-manifest.schema.json'), 'utf8'));
-  const promptRefSchema = JSON.parse(readFileSync(join(SCHEMAS_DIR, 'prompt-ref.schema.json'), 'utf8'));
-  const promptKindSchema = JSON.parse(readFileSync(join(SCHEMAS_DIR, 'prompt-kind.schema.json'), 'utf8'));
-  ajv.addSchema(agentManifestSchema, 'agent-manifest.schema.json');
-  ajv.addSchema(promptRefSchema, 'prompt-ref.schema.json');
-  ajv.addSchema(promptRefSchema, './prompt-ref.schema.json');
-  ajv.addSchema(promptKindSchema, 'prompt-kind.schema.json');
-  ajv.addSchema(promptKindSchema, './prompt-kind.schema.json');
-  const schema = JSON.parse(readFileSync(PACK_MANIFEST_SCHEMA_PATH, 'utf8'));
-  const validate = ajv.compile(schema);
+  const validate = v2('node-pack-manifest.schema.json');
   // A `pack-manifests/` fixture may be a node pack OR a `kind: "workflow-chain"`
   // pack (RFC 0013) — pick the schema by `kind`, exactly as the registry does.
-  const chainSchema = JSON.parse(
-    readFileSync(join(SCHEMAS_DIR, 'workflow-chain-pack-manifest.schema.json'), 'utf8'),
-  );
-  const validateChain = ajv.compile(chainSchema);
+  const validateChain = v2('workflow-chain-pack-manifest.schema.json');
 
   const files = readdirSync(PACK_MANIFEST_FIXTURES_DIR)
     .filter((f) => f.endsWith('.json'))
@@ -181,10 +180,7 @@ describe('fixtures: connection-pack-manifest schema validity', () => {
   // so the node-pack validator above doesn't apply the wrong schema. They are
   // schema-level proof points AND the canonical install payloads for the
   // capability-gated `connection-provider-resolution` behavioral scenario.
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv);
-  const schema = JSON.parse(readFileSync(join(SCHEMAS_DIR, 'connection-pack-manifest.schema.json'), 'utf8'));
-  const validate = ajv.compile(schema);
+  const validate = v2('connection-pack-manifest.schema.json');
 
   const dir = join(FIXTURES_DIR, 'connection-packs');
   const files = readdirSync(dir)
@@ -217,14 +213,8 @@ describe('fixtures: trigger-event + registration schema validity', () => {
   // into a workflow store. A fixture is dispatched to the right schema by a
   // filename convention: `trigger-event-*` → trigger-event.schema.json;
   // `trigger-subscription-registration-*` → the registration schema.
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv);
-  // The registration schema $refs the subscription schema; register it.
-  ajv.addSchema(JSON.parse(readFileSync(join(SCHEMAS_DIR, 'trigger-subscription.schema.json'), 'utf8')));
-  const validateEvent = ajv.compile(JSON.parse(readFileSync(join(SCHEMAS_DIR, 'trigger-event.schema.json'), 'utf8')));
-  const validateReg = ajv.compile(
-    JSON.parse(readFileSync(join(SCHEMAS_DIR, 'trigger-subscription-registration.schema.json'), 'utf8')),
-  );
+  const validateEvent = v2('trigger-event.schema.json');
+  const validateReg = v2('trigger-subscription-registration.schema.json');
 
   const dir = join(FIXTURES_DIR, 'trigger-events');
   const files = readdirSync(dir)
@@ -255,20 +245,7 @@ describe('fixtures: prompt-template schema validity', () => {
   // suite has canonical positive fixtures for the prompt-template-shape
   // scenario, and so future RFCs (0028 prompt packs, 0029 resolution
   // chain) can reference a stable fixture set.
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv);
-  // Pre-load prompt-kind so the cross-schema `$ref` in
-  // prompt-template.schema.json resolves. The template references
-  // prompt-kind via `./prompt-kind.schema.json` (relative URI; see
-  // RFC 0027 commit notes for the redocly compatibility rationale).
-  // Register under both the canonical `$id` and the relative form so
-  // Ajv resolves either way.
-  const promptKindPath = join(SCHEMAS_DIR, 'prompt-kind.schema.json');
-  const promptKindSchema = JSON.parse(readFileSync(promptKindPath, 'utf8'));
-  ajv.addSchema(promptKindSchema, 'prompt-kind.schema.json');
-  ajv.addSchema(promptKindSchema, './prompt-kind.schema.json');
-  const schema = JSON.parse(readFileSync(PROMPT_TEMPLATE_SCHEMA_PATH, 'utf8'));
-  const validate = ajv.compile(schema);
+  const validate = v2('prompt-template.schema.json');
 
   const files = readdirSync(PROMPT_TEMPLATE_FIXTURES_DIR)
     .filter((f) => f.endsWith('.json'))
@@ -341,7 +318,7 @@ describe('fixtures: prompt-template schema validity', () => {
   });
 });
 
-describe('fixtures: interrupt-payload kind binding (v1 + v2 suspend-request)', () => {
+describe('fixtures: interrupt-payload kind binding (v2 suspend-request)', () => {
   // `fixtures/interrupt-payloads/` holds one minimal InterruptPayload per kind
   // (`interrupt-payload-<kind>.json`) and mismatched kind/data pairs
   // (`negative-<kind>-with-<data-kind>-data.json`). Suite 2.36.0: the `data`
@@ -349,7 +326,8 @@ describe('fixtures: interrupt-payload kind binding (v1 + v2 suspend-request)', (
   // `conversation.close` payloads — both `{ conversationId }` — matched two
   // branches and FAILED, while a payload whose `data` belonged to another kind
   // passed. The schema now binds each kind to its own shape; every positive
-  // MUST validate and every negative MUST NOT, under v1 AND v2.
+  // MUST validate and every negative MUST NOT. Checked under v1 and v2 until
+  // suite 2.50.0, under v2 only since (RFC 0266 §D).
   //
   // A negative is load-bearing only if it fails for the binding and nothing
   // else, so each one's `data` is also validated under the kind it actually
@@ -362,17 +340,8 @@ describe('fixtures: interrupt-payload kind binding (v1 + v2 suspend-request)', (
   const positives = files.filter((f) => f.startsWith('interrupt-payload-'));
   const negatives = files.filter((f) => f.startsWith('negative-'));
 
-  function validator(version: 'v1' | 'v2'): (doc: unknown) => { ok: boolean; errors: string } {
-    const ajv = new Ajv2020({ allErrors: true, strict: false });
-    addFormats(ajv);
-    const schemaDir = version === 'v1' ? SCHEMAS_DIR : join(SCHEMAS_DIR, 'v2');
-    for (const f of readdirSync(schemaDir).filter((n) => n.endsWith('.schema.json'))) {
-      const s = JSON.parse(readFileSync(join(schemaDir, f), 'utf8')) as { $id?: string };
-      if (s.$id && ajv.getSchema(s.$id)) continue;
-      ajv.addSchema(s);
-    }
-    const fn = ajv.getSchema(`https://openwop.dev/spec/${version}/suspend-request.schema.json`);
-    if (!fn) throw new Error(`suspend-request.schema.json (${version}) did not register`);
+  function validator(): (doc: unknown) => { ok: boolean; errors: string } {
+    const fn = v2('suspend-request.schema.json');
     return (doc) => {
       const ok = fn(doc) === true;
       return { ok, errors: (fn.errors ?? []).map((e: ErrorObject) => `${e.instancePath || '/'}: ${e.message}`).join('\n') };
@@ -382,32 +351,32 @@ describe('fixtures: interrupt-payload kind binding (v1 + v2 suspend-request)', (
     JSON.parse(readFileSync(join(dir, f), 'utf8')) as { kind: string; key: string; data: unknown };
 
 
-  it('v1 + v2: one positive per kind, and every one validates — including the minimal conversation.start / conversation.close', () => {
+  it('v2: one positive per kind, and every one validates — including the minimal conversation.start / conversation.close', () => {
     expect(
       positives.map((f) => f.slice('interrupt-payload-'.length, -'.json'.length)).sort(),
-      req('openwop.it.fixtures-valid.interrupt-payloads-positive-per-kind-validates', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', 'fixtures/interrupt-payloads/ MUST carry exactly one interrupt-payload-<kind>.json per InterruptPayload kind'),
+      req('openwop.it.fixtures-valid.interrupt-payloads-positive-per-kind-validates', 'spec/v2/core/interrupt.md §Per-kind payloads', 'fixtures/interrupt-payloads/ MUST carry exactly one interrupt-payload-<kind>.json per InterruptPayload kind'),
     ).toEqual(KINDS.map(slug).sort());
-    for (const version of ['v1', 'v2'] as const) {
-      const validate = validator(version);
+    for (const version of ['v2'] as const) {
+      const validate = validator();
       for (const f of positives) {
         const { ok, errors } = validate(load(f));
-        expect(ok, req('openwop.it.fixtures-valid.interrupt-payloads-positive-per-kind-validates', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', `${version}: interrupt-payloads/${f} MUST validate against suspend-request.schema.json:\n${errors}`)).toBe(true);
+        expect(ok, req('openwop.it.fixtures-valid.interrupt-payloads-positive-per-kind-validates', 'spec/v2/core/interrupt.md §Per-kind payloads', `${version}: interrupt-payloads/${f} MUST validate against suspend-request.schema.json:\n${errors}`)).toBe(true);
       }
     }
   });
 
-  it('v1 + v2: every mismatched kind/data negative is refused, and only because of the binding', () => {
-    expect(negatives.length, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', 'fixtures/interrupt-payloads/ MUST carry at least one mismatched kind/data negative')).toBeGreaterThan(0);
-    for (const version of ['v1', 'v2'] as const) {
-      const validate = validator(version);
+  it('v2: every mismatched kind/data negative is refused, and only because of the binding', () => {
+    expect(negatives.length, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v2/core/interrupt.md §Per-kind payloads', 'fixtures/interrupt-payloads/ MUST carry at least one mismatched kind/data negative')).toBeGreaterThan(0);
+    for (const version of ['v2'] as const) {
+      const validate = validator();
       for (const f of negatives) {
         const doc = load(f);
         const dataKind = KINDS.find((k) => f.endsWith(`-with-${slug(k)}-data.json`));
-        expect(dataKind, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', `interrupt-payloads/${f} MUST be named negative-<kind>-with-<data-kind>-data.json`)).toBeDefined();
-        expect(dataKind === doc.kind, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', `interrupt-payloads/${f}: the data kind MUST differ from the declared kind`)).toBe(false);
-        expect(validate(doc).ok, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', `${version}: interrupt-payloads/${f} (kind ${doc.kind} carrying ${String(dataKind)} data) MUST NOT validate — data is bound to kind`)).toBe(false);
+        expect(dataKind, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v2/core/interrupt.md §Per-kind payloads', `interrupt-payloads/${f} MUST be named negative-<kind>-with-<data-kind>-data.json`)).toBeDefined();
+        expect(dataKind === doc.kind, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v2/core/interrupt.md §Per-kind payloads', `interrupt-payloads/${f}: the data kind MUST differ from the declared kind`)).toBe(false);
+        expect(validate(doc).ok, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v2/core/interrupt.md §Per-kind payloads', `${version}: interrupt-payloads/${f} (kind ${doc.kind} carrying ${String(dataKind)} data) MUST NOT validate — data is bound to kind`)).toBe(false);
         const rebound = validate({ ...doc, kind: dataKind });
-        expect(rebound.ok, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v1/interrupt.md §Per-kind payloads; spec/v2/core/interrupt.md', `${version}: interrupt-payloads/${f}'s data MUST validate under its own kind ${String(dataKind)}, or the negative fails for a reason other than the binding:\n${rebound.errors}`)).toBe(true);
+        expect(rebound.ok, req('openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused', 'spec/v2/core/interrupt.md §Per-kind payloads', `${version}: interrupt-payloads/${f}'s data MUST validate under its own kind ${String(dataKind)}, or the negative fails for a reason other than the binding:\n${rebound.errors}`)).toBe(true);
       }
     }
   });

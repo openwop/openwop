@@ -1,11 +1,11 @@
 /**
  * RFC 0218 §C — an audit anomaly's shape, server-free
- * (`spec/v1/auth-profiles.md` §"Audit-log integrity" 4).
+ * (`spec/v2/core/security-defaults.md` §"Audit-log integrity").
  *
  * A black-box caller cannot tamper with a host's audit log, so an untampered log
  * serves no anomaly and `audit-log-integrity.test.ts` sees an empty array. This
  * file holds the shape instead: one sample anomaly of every `kind` validates
- * against `audit-verify-result.schema.json` (v1 and the derived v2 copy), and the
+ * against `schemas/v2/audit-verify-result.schema.json`, and the
  * shapes that must not are refused, the reference hosts' pre-§C
  * `{ atSequence, kind, detail }` first among them. The host side is the tamper
  * tests in openwop-examples, which assert every kind's member set.
@@ -17,16 +17,19 @@
  * conditional (a forged-signature report with `chainValid: true` validates);
  * admitting `atSequence` and dropping `atSeq` from `required` (the hosts' old
  * hash-mismatch validates).
+ *
+ * Until suite 2.50.0 each leg also ran over the flat v1 copy of the schema; the
+ * published package no longer ships it (RFC 0266 §D), so the legs read v2 only.
  */
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { SCHEMAS_DIR } from '../lib/paths.js';
+import { SCHEMAS_V2_DIR } from '../lib/paths.js';
 import { req } from '../lib/requirement-ids.js';
 
-const SPEC = 'RFC 0218 §C · spec/v1/auth-profiles.md §"Audit-log integrity" 4';
+const SPEC = 'RFC 0218 §C · spec/v2/core/security-defaults.md §"Audit-log integrity"';
 const SHAPE = 'openwop.requirement.0218.anomaly-shape';
 
 const HASH_A = 'a'.repeat(64);
@@ -65,12 +68,12 @@ const INVALID: Array<[string, object]> = [
   ['an unknown kind', { atSeq: 3, kind: 'row-rewritten' }],
 ];
 
-const SCHEMAS = [['v1', 'audit-verify-result.schema.json'], ['v2', join('v2', 'audit-verify-result.schema.json')]].map(([label, file]) => {
-  const schema = JSON.parse(readFileSync(join(SCHEMAS_DIR, file!), 'utf8')) as object;
+const SCHEMAS = [['v2', 'audit-verify-result.schema.json']].map(([label, file]) => {
+  const schema = JSON.parse(readFileSync(join(SCHEMAS_V2_DIR, file!), 'utf8')) as object;
   return { label: label!, validate: new Ajv2020({ strict: false, allErrors: true }).compile(schema) };
 });
 
-describe('RFC 0218 §C — audit anomaly shape (server-free, v1 and v2 schemas)', () => {
+describe('RFC 0218 §C — audit anomaly shape (server-free, v2 schema)', () => {
   it('every anomaly kind validates in its own shape', () => {
     for (const { label, validate } of SCHEMAS) {
       for (const [name, anomaly] of VALID) {

@@ -1,7 +1,9 @@
 /**
- * Track 13: audit-log integrity profile (auth-profiles.md v1.1), and at major 2
- * the `auditLogIntegrity` family (RFC 0224, spec/v2/core/security-defaults.md
- * §Audit-log integrity).
+ * The `auditLogIntegrity` family at major 2 (RFC 0224, spec/v2/core/security-defaults.md
+ * §Audit-log integrity). Until suite 2.50.0 the file also ran at major 1 against
+ * the v1 `openwop-audit-log-integrity` profile (auth-profiles.md v1.1); those legs,
+ * and the flat v1 `audit-verify-result.schema.json` read they needed, left with
+ * RFC 0266 §D.
  *
  * Verifies that hosts claiming audit-log integrity:
  *   1. Advertise the facets a verifier needs — at major 1
@@ -16,64 +18,40 @@
  *      apart (RFC 0224 §A.3). A host that omits a checkpoint from the verify
  *      body leaves a gap the advertised cadence forbids.
  *
- * Major 1 gates through behaviorGate (strict mode fails an unadvertised
- * profile). Major 2 records `inapplicable` before any assertion when the
- * family is absent — presence of the record is the claim.
+ * Records `inapplicable` before any assertion when the family is absent —
+ * presence of the record is the claim.
  *
  * Tamper detection (mutating an entry then asserting `chainValid: false`)
  * requires admin access to the host's audit store and is NOT exercised
  * by this black-box suite. Hosts SHOULD implement a separate internal
  * test for tamper detection — see auth-profiles.md.
  *
- * @see spec/v1/auth-profiles.md §"Audit-log integrity"
  * @see spec/v2/core/security-defaults.md §"Audit-log integrity"
  */
 
 import { describe, it, expect } from 'vitest';
 import { driver } from '../lib/driver.js';
-import { behaviorGate } from '../lib/behavior-gate.js';
 import { req } from '../lib/requirement-ids.js';
 import { softSkip } from '../lib/soft-skip.js';
-import { targetMajor } from '../lib/seams.js';
 import { v2RefValidator, v2Validator } from '../lib/v2.js';
 import { checkpointPublicKey } from '../lib/audit-checkpoint.js';
-import { AUDIT_PROFILE, auditClaimName, auditIntegrityAdvert, auditVerifyPath, type AuditIntegrityCaps } from '../lib/auditIntegrity.js';
-import Ajv2020 from 'ajv/dist/2020.js';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { SCHEMAS_DIR } from '../lib/paths.js';
-
-/**
- * audit-verify-result.schema.json, CLOSED: every `additionalProperties: false`
- * is enforced. (Until 2026-09-27 the suite stripped them because the reference
- * postgres/sqlite hosts emitted a per-checkpoint `verified` bit the schema does
- * not name; the hosts now keep that bit host-internal. The aggregate verdict is
- * the schema's OPTIONAL `checkpointsValid`.) Major 2 validates against the v2 copy.
- */
-const VERIFY_RESULT_SCHEMA = JSON.parse(
-  readFileSync(join(SCHEMAS_DIR, 'audit-verify-result.schema.json'), 'utf8'),
-) as Record<string, unknown>;
+import { auditClaimName, auditIntegrityAdvert, auditVerifyPath, type AuditIntegrityCaps } from '../lib/auditIntegrity.js';
 
 const CADENCE = 'openwop.requirement.0224.checkpoint-cadence';
 
 /**
- * The gate, per major. Major 1: behaviorGate on the profile (unchanged). Major 2:
- * the family record or null. A null is recorded `inapplicable` by the caller
- * before any assertion (`unclaimed()`).
+ * The gate: the family record or null. A null is recorded `inapplicable` by the
+ * caller before any assertion (`unclaimed()`).
  */
 async function gate(): Promise<AuditIntegrityCaps | null> {
-  const caps = await auditIntegrityAdvert();
-  if (targetMajor() === 2) return caps;
-  return behaviorGate(AUDIT_PROFILE, caps !== null) ? caps : null;
+  return auditIntegrityAdvert();
 }
 
-const unclaimed = (): undefined => softSkip('inapplicable', `the host does not claim ${auditClaimName()} at major ${targetMajor()}`);
+const unclaimed = (): undefined => softSkip('inapplicable', `the host does not claim ${auditClaimName()} at major 2`);
 
+/** audit-verify-result.schema.json (v2), CLOSED: every `additionalProperties: false` is enforced. */
 function validateVerifyBody(body: unknown): { ok: boolean; errors: string } {
-  if (targetMajor() === 2) return v2Validator('audit-verify-result')(body);
-  const validate = new Ajv2020({ strict: false, allErrors: true }).compile(VERIFY_RESULT_SCHEMA);
-  const ok = validate(body) as boolean;
-  return { ok, errors: JSON.stringify(validate.errors ?? []) };
+  return v2Validator('audit-verify-result')(body);
 }
 
 describe('audit-log-integrity: profile shape', () => {
@@ -81,29 +59,17 @@ describe('audit-log-integrity: profile shape', () => {
     const integrity = await gate();
     if (integrity === null) return unclaimed();
 
-    if (targetMajor() === 2) {
-      const shape = v2RefValidator('capabilities.schema.json#/properties/auditLogIntegrity')(integrity);
-      expect(shape.ok, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
-        'security-defaults.md §"Audit-log integrity"',
-        `the auditLogIntegrity record MUST validate against the generated family schema: ${shape.errors}`,
-      )).toBe(true);
-      let keyOk = true;
-      try { checkpointPublicKey(String(integrity.checkpointPublicKey ?? '')); } catch { keyOk = false; }
-      expect(keyOk, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
-        'security-defaults.md §"Audit-log integrity"',
-        'auditLogIntegrity.checkpointPublicKey MUST be an Ed25519 SubjectPublicKeyInfo, base64',
-      )).toBe(true);
-    } else {
-      expect(integrity.hashChain, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
-        'auth-profiles.md §"Audit-log integrity"',
-        "openwop-audit-log-integrity profile MUST advertise auditLogIntegrity.hashChain: true",
-      )).toBe(true);
-      expect(integrity.checkpointSignatureAlgorithm, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
-        'auth-profiles.md §"Audit-log integrity" §"Key management"',
-        'checkpointSignatureAlgorithm MUST be present (canonical: ed25519)',
-      )).toBeDefined();
-      expect(typeof integrity.checkpointPublicKey).toBe('string');
-    }
+    const shape = v2RefValidator('capabilities.schema.json#/properties/auditLogIntegrity')(integrity);
+    expect(shape.ok, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
+      'security-defaults.md §"Audit-log integrity"',
+      `the auditLogIntegrity record MUST validate against the generated family schema: ${shape.errors}`,
+    )).toBe(true);
+    let keyOk = true;
+    try { checkpointPublicKey(String(integrity.checkpointPublicKey ?? '')); } catch { keyOk = false; }
+    expect(keyOk, req('openwop.it.audit-log-integrity.host-that-claims-the-profile-advertises-required-capability-fields',
+      'security-defaults.md §"Audit-log integrity"',
+      'auditLogIntegrity.checkpointPublicKey MUST be an Ed25519 SubjectPublicKeyInfo, base64',
+    )).toBe(true);
   });
 });
 
@@ -165,8 +131,8 @@ describe('audit-log-integrity: checkpoints at the advertised cadence', () => {
     if (integrity === null) return unclaimed();
     const every = integrity.checkpointIntervalEntries;
     if (typeof every !== 'number' || !Number.isInteger(every) || every < 1) {
-      // Required at major 2 (the shape leg owns that failure); optional at major 1.
-      return softSkip(targetMajor() === 2 ? 'blocked' : 'inapplicable', 'checkpointIntervalEntries is not advertised as a positive integer, so no cadence is claimed');
+      // Required at major 2; the shape leg owns that failure.
+      return softSkip('blocked', 'checkpointIntervalEntries is not advertised as a positive integer, so no cadence is claimed');
     }
     const verify = await driver.get(auditVerifyPath(0, 1_000_000));
     if (verify.status !== 200) {
