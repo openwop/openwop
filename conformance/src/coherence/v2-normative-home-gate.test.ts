@@ -283,3 +283,41 @@ describe('RFC 0266 §B.1 — no v2 file cites v1 as a rule', () => {
     expect(one.out, req(S266_ID, S266_SPEC, 'the refusal MUST count the to-rehome rows')).toContain('1 `to-rehome` row(s) remain');
   });
 });
+
+// RFC 0266 §D.1 — the published @openwop/spec-artifacts ships v2 contents only.
+// `check-v2-self-contained.mjs --package` runs `npm pack --dry-run` and refuses
+// every path outside a closed allow-list of v2 contract paths. The sabotage leg
+// plants one file of each v1 class in a scratch copy of the package.
+// Sabotage run 2026-11-29 (turned the leg red, then reverted): packageViolations
+// returned [] for every list, so a planted flat schema packed and passed.
+const S266D_ID = 'openwop.requirement.0266.package-v2-only';
+const S266D_SPEC = 'RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package';
+
+describe('RFC 0266 §D.1 — the package ships no v1 file', () => {
+  it('§D.1 the packed @openwop/spec-artifacts lists no v1 file', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const live = spawnSync('node', [join(root, 'scripts', S266_GATE), '--package'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    expect(live.status, req(S266D_ID, S266D_SPEC, `npm pack of spec-artifacts/ MUST list only v2 contract paths: ${live.stderr}`)).toBe(0);
+    expect(live.stdout, req(S266D_ID, S266D_SPEC, 'the gate MUST report the packed file count')).toMatch(/packs \d+ file\(s\), none of them v1/);
+  }, 120_000);
+
+  it('§D.1 a v1 file planted in the package fails the gate, naming its class', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const dir = mkdtempSync(join(tmpdir(), 'owp-0266d-'));
+    try {
+      mkdirSync(join(dir, 'scripts'));
+      cpSync(join(root, 'scripts', S266_GATE), join(dir, 'scripts', S266_GATE));
+      cpSync(join(root, 'spec-artifacts'), join(dir, 'spec-artifacts'), { recursive: true });
+      mkdirSync(join(dir, 'spec-artifacts', 'spec', 'v1'), { recursive: true });
+      writeFileSync(join(dir, 'spec-artifacts', 'schemas', 'run-event.schema.json'), '{}\n');
+      writeFileSync(join(dir, 'spec-artifacts', 'api', 'openapi.yaml'), 'openapi: 3.1.0\n');
+      writeFileSync(join(dir, 'spec-artifacts', 'spec', 'v1', 'errors.json'), '{}\n');
+      const r = spawnSync('node', [join(dir, 'scripts', S266_GATE), '--package', '--package-dir', join(dir, 'spec-artifacts')], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+      const out = `${r.stdout}${r.stderr}`;
+      expect(r.status, req(S266D_ID, S266D_SPEC, 'a package carrying v1 files MUST fail the gate')).toBe(1);
+      expect(out, req(S266D_ID, S266D_SPEC, 'the refusal MUST name a planted flat schema')).toContain('schemas/run-event.schema.json — flat v1 schema');
+      expect(out, req(S266D_ID, S266D_SPEC, 'the refusal MUST name the planted v1 OpenAPI')).toContain('api/openapi.yaml — v1 API');
+      expect(out, req(S266D_ID, S266D_SPEC, 'the refusal MUST name the planted v1 registry')).toContain('spec/v1/errors.json — v1 registry');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }, 120_000);
+});

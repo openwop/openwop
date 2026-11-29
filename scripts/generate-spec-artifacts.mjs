@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
  * RFC 0168 §D.2 — build the committed contents of spec-artifacts/ from the corpus:
-*   api/…             (openapi.yaml, asyncapi.yaml, grpc/, v2/, seams-v2.yaml, redocly configs)
- *   schemas/ (all)     (v1 flat + envelopes/, v2/)
- *   spec/v1/*.json    (the registries + their schemas)
+ *   api/v2/…           (openapi.yaml, asyncapi.yaml, redocly.yaml)
+ *   api/seams-v2.yaml  (the v2 conformance seams profile)
+ *   schemas/v2/…       (the v2 JSON Schemas)
  *   spec/v2/ (all json) (declaration, profiles, errors, codemap, path manifest, facets, release)
  *   spec/v2/**\/*.md    (the normative v2 prose)
+ *
+ * RFC 0266 §D (2.50.0): v2 contents only. The package ships no flat
+ * `schemas/*.schema.json`, no `schemas/envelopes/`, no `api/openapi.yaml`,
+ * `api/asyncapi.yaml` or `api/grpc/openwop.proto` (v1), no v1 lint configs and no
+ * `spec/v1/` file. The frozen v1 contract stays installable from 2.49.16, the
+ * last release that ships it; `check-v2-self-contained.mjs --package` fails a
+ * packed tarball that lists a v1 file.
  *
  * The prose ships because the JSON does not stand alone. `persistence.md` §The
  * codemap is data calls `spec/v2/event-codemap.json` "the only authority" for
@@ -32,9 +39,9 @@ const PKG = join(ROOT, 'spec-artifacts');
 const write = process.argv.includes('--write');
 const walk = (d) => existsSync(d) ? readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; }) : [];
 const sources = [
-  ...walk(join(ROOT, 'api')),
-  ...walk(join(ROOT, 'schemas')).filter((p) => !p.endsWith('CORPUS-STAMP.json')),
-  ...walk(join(ROOT, 'spec', 'v1')).filter((p) => p.endsWith('.json')),
+  ...walk(join(ROOT, 'api', 'v2')),
+  join(ROOT, 'api', 'seams-v2.yaml'),
+  ...walk(join(ROOT, 'schemas', 'v2')),
   ...walk(join(ROOT, 'spec', 'v2')).filter((p) => p.endsWith('.json') || p.endsWith('.md')),
 ].map((p) => relative(ROOT, p)).sort();
 const files = Object.fromEntries(sources.map((rel) => [rel, createHash('sha256').update(readFileSync(join(ROOT, rel))).digest('hex')]));
