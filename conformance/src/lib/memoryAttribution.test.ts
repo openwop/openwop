@@ -15,7 +15,8 @@ afterEach(() => {
 
 describe('emitsWriteEvents', () => {
   it('major 1 keeps the v1 rule: supported AND emitsWriteEvents', () => {
-    delete process.env['OPENWOP_TARGET_MAJOR'];
+    // Explicit since suite 2.50.0: an unset OPENWOP_TARGET_MAJOR now means 2.
+    process.env['OPENWOP_TARGET_MAJOR'] = '1';
     expect(emitsWriteEvents({ supported: true, emitsWriteEvents: true })).toBe(true);
     expect(emitsWriteEvents({ emitsWriteEvents: true })).toBe(false);
     expect(emitsWriteEvents({ supported: true })).toBe(false);

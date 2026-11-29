@@ -2,7 +2,7 @@
 
 This map connects the scenario files in `src/scenarios/` to the protocol surfaces they test. v2 comes first; the v1 map below it is frozen.
 
-- The suite has 649 scenario files. 209 run against a v2 host and 455 against a v1 host; 15 run at both ([`scenario-majors.json`](./scenario-majors.json)).
+- The suite has 240 scenario files, and every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)). The 439 major-1-only files were removed in 2.50.0 (RFC 0266 §D) and are listed in [`major-1-retired.json`](./major-1-retired.json).
 - File names here are the source of truth. A row lists the files; each file's docblock says what it asserts and how it is gated.
 - Paths of the form `<repo>:<path>` point into a sibling repository under `https://github.com/openwop` (for example `openwop-examples:` or `openwop-app:`). Bare paths are in this repository.
 
@@ -92,7 +92,7 @@ The v1 table of capability-gated scenario groups is in the frozen section below.
 
 ## v1 coverage (frozen)
 
-v1 reached end of support on 2026-10-04 ([RFC 0234](../RFCS/0234-maintainer-set-v1-end-of-support.md)); [`spec/v1/`](../spec/v1/) is a frozen tree. The v1 scenarios remain in the package for hosts that still measure against it (`--target-major 1`). This section is kept as the v1 record and is not updated for v2 work. Paths in it are v1 paths (`/v1/...`) and spec references are to `spec/v1/`.
+v1 reached end of support on 2026-10-04 ([RFC 0234](../RFCS/0234-maintainer-set-v1-end-of-support.md)); [`spec/v1/`](../spec/v1/) is a frozen tree. The major-1-only scenarios this section names were removed from the suite in 2.50.0 (RFC 0266 §D; [`major-1-retired.json`](./major-1-retired.json)); 2.49.16 is the last release that ships and runs them, so a v1 host is measured by pinning it. This section is kept as the v1 record and is not updated for v2 work. Paths in it are v1 paths (`/v1/...`) and spec references are to `spec/v1/`.
 
 v1 hosts read multi-agent capability flags such as `conversationPrimitive` at the discovery **root**, not under a nested `capabilities` object. A host that advertises a flag only under `capabilities.` resolves to `false`, and every conversation scenario then skips — an all-skip run that looks like a pass.
 

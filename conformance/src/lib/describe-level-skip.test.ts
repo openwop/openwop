@@ -123,9 +123,13 @@ describe('describe-level skips leave no floor requirement undispositioned (openw
     expect(allGated(scanDescribeGates('d.test.ts', "describe('d', () => { it('a', () => { if (X) return softSkip('blocked', 'r'); }); });"))).toBe(false);
   });
 
-  it('every floor file the scan must cover exists on disk', () => {
-    const missing = [...floors].filter((f) => !files.includes(f));
-    expect(missing, `PROFILE_FLOOR_SCENARIOS names files that are not in src/scenarios/: ${missing.join(', ')}`).toEqual([]);
+  it('every floor file the scan must cover exists on disk, or retired with major 1', () => {
+    // PROFILE_FLOOR_SCENARIOS is the v1 floor table. Since suite 2.50.0 its files
+    // are major-1-only scenarios removed by RFC 0266 §D (listed in
+    // major-1-retired.json); the table stays to verify committed major-1 bundles.
+    const retired = new Set((JSON.parse(readFileSync(new URL('../../major-1-retired.json', import.meta.url), 'utf8')) as { files: string[] }).files);
+    const missing = [...floors].filter((f) => !files.includes(f) && !retired.has(f));
+    expect(missing, `PROFILE_FLOOR_SCENARIOS names files that are neither in src/scenarios/ nor in major-1-retired.json: ${missing.join(', ')}`).toEqual([]);
   });
 
   it('no floor file can skip every test at describe level (an unrecorded floor rejects the whole certification)', () => {

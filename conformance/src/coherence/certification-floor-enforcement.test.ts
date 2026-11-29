@@ -148,8 +148,14 @@ describe('RFC 0148 §C — floor enforcement is not vacuous', () => {
     // because nothing here opened the directory.
     if (SCENARIOS_DIR === null) return softSkip('blocked', 'precondition not met — `SCENARIOS_DIR === null` returned early (published layout ships src/, but stay honest if it ever does not) (seam, prior step, or fixture unavailable)'); // published layout ships src/, but stay honest if it ever does not
     const dir = SCENARIOS_DIR as string;
+    // PROFILE_FLOOR_SCENARIOS is the v1 (major-1) floor table. Since suite 2.50.0
+    // its files are major-1-only scenarios removed by RFC 0266 §D: a floor file in
+    // major-1-retired.json exists in the suite that register names (lastRelease),
+    // which is the only suite that can certify a major-1 claim. Any other missing
+    // file still fails.
+    const retired = new Set((JSON.parse(readFileSync(join(dir, '..', '..', 'major-1-retired.json'), 'utf8')) as { files: string[] }).files);
     const missing = all
-      .filter(({ scenario }) => !existsSync(join(dir, scenario)))
+      .filter(({ scenario }) => !existsSync(join(dir, scenario)) && !retired.has(scenario))
       .map(({ profile, scenario }) => `${profile} → ${scenario}`);
     expect(
       missing,

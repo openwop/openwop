@@ -28,7 +28,9 @@ const HOST_MODULES = ['lib/driver.ts', 'lib/sse.ts', 'lib/env.ts'].map((m) => jo
 const IMPORT = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 // Guard against a vacuous pass: a walk that finds nothing, or that has stopped
 // seeing these, is measuring nothing. Each was host-free when this was written.
-const KNOWN = ['fixtures-valid.test.ts', 'host-callback-declaration.test.ts', 'runner-ledger.test.ts'];
+// `host-callback-declaration` and `runner-ledger` left with the major-1-only
+// scenarios in suite 2.50.0 (RFC 0266 §D); the two server-free vector files replace them.
+const KNOWN = ['fixtures-valid.test.ts', 'jcs-vectors.test.ts', 'audit-checkpoint-vectors.test.ts'];
 
 function importsOf(file, source) {
   const out = [];

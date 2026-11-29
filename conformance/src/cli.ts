@@ -45,13 +45,10 @@ import { SCHEMAS_DIR } from './lib/paths.js';
 import { readLedgerFile } from './lib/requirement-ledger.js';
 import { deriveRung, emittedByNewerSuite, type RowEvidence } from './lib/durability-evidence.js';
 import { deriveRequirementDispositions } from './lib/scenario-disposition.js';
-import { scrubEvidence, evidenceSecretsFromEnv, verifyBundleV2 } from './lib/certification-bundle-verify.js';
+import { evidenceSecretsFromEnv } from './lib/certification-bundle-verify.js';
 import { publicKeyFromPrivate, sealBundleV3, verifierSign, verifyBundleV3, type BundleV3, type BundleV3Requirement } from './lib/certification-bundle-v3.js';
 import { canonicalJSON, parseIJson } from './lib/jcs.js';
 import {
-  deriveProfiles,
-  isCoreStandard,
-  agentPlatformStatus,
   DEPRECATED_PROFILE_ALIASES,
   type DiscoveryPayload,
   PROFILE_FLOOR_SCENARIOS,
@@ -65,14 +62,14 @@ interface ParsedArgs {
   readonly apiKey: string | undefined;
   readonly offline: boolean;
   readonly filter: string | undefined;
-  /** Suite 2.0.0 (RFC 0168 §D.3): which protocol major's scenarios run. Default: the host's preferredVersion, else max(protocolVersions[]), else 2 (v1 ended 2026-10-04). */
-  readonly targetMajor: 1 | 2 | undefined;
+  /** Suite 2.0.0 (RFC 0168 §D.3): which protocol major's scenarios run. Since 2.50.0 only 2 (RFC 0266 §D); `--target-major 1` is refused. */
+  readonly targetMajor: 2 | undefined;
   readonly help: boolean;
   readonly impl: string | undefined;
   readonly implVersion: string | undefined;
   /** RFC 0089 — emit a conformance certification bundle to this path. */
   readonly certify: string | undefined;
-  readonly bundleVersion: '2' | '3';
+  readonly bundleVersion: '3';
   /** Suite 2.0.0 (RFC 0168 §E): v3 needs the build identity, the signing key, and the tier. */
   readonly hostBuild: { kind: 'image-digest' | 'commit' | 'artifact-sha256'; id: string } | undefined;
   readonly evidenceTier: 'self' | 'steward' | 'independent';
@@ -104,14 +101,16 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   let impl: string | undefined;
   let implVersion: string | undefined;
   let certify: string | undefined;
-  // Suite 2.0.0-rc.1: bundle v3 (RFC 0168 §E) is the default. v2 stays reachable
-  // via `--bundle-version 2`, deprecated (RFC 0168 §E.3); v1 is gone.
-  let bundleVersion: '2' | '3' = '3';
+  // Suite 2.0.0-rc.1: bundle v3 (RFC 0168 §E) is the default. v2 was deprecated
+  // (RFC 0168 §E.3: it stops substantiating a certification at v1 end-of-support)
+  // and is refused since 2.50.0, whose package no longer ships its flat v1 schema
+  // (RFC 0266 §D); v1 is gone since 2.0.0.
+  const bundleVersion = '3' as const;
   let hostBuild: ParsedArgs['hostBuild'];
   let evidenceTier: ParsedArgs['evidenceTier'] = 'self';
   let verifyPath: string | undefined, verifyHostKeyPath: string | undefined;
   let signingKeyPath: string | undefined, signingKeyId: string | undefined, verifierKeyPath: string | undefined, verifierKeyId: string | undefined;
-  let targetMajor: 1 | 2 | undefined;
+  let targetMajor: 2 | undefined;
   let maxWorkers: number | undefined = parseMaxWorkers(process.env.OPENWOP_MAX_WORKERS, 'OPENWOP_MAX_WORKERS');
   let colocatedCompanion = false;
 
@@ -147,8 +146,9 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
         break;
       case '--target-major': {
         const v = argv[++i];
-        if (v !== '1' && v !== '2') { process.stderr.write(`openwop-conformance: --target-major must be 1 or 2 (got ${String(v)})\n`); process.exit(2); }
-        targetMajor = v === '2' ? 2 : 1;
+        if (v === '1') refuseMajor1('--target-major 1');
+        if (v !== '2') { process.stderr.write(`openwop-conformance: --target-major must be 2 (got ${String(v)}); major 1 is measured only by the suite named in major-1-retired.json\n`); process.exit(2); }
+        targetMajor = 2;
         break;
       }
       case '--filter':
@@ -164,9 +164,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
         break;
       case '--bundle-version': {
         const v = argv[++i];
-        if (v !== '2' && v !== '3') { process.stderr.write(`openwop-conformance: --bundle-version must be 2 or 3 (got ${String(v)}); v1 is gone in suite 2.0.0 (RFC 0168 §E.3)\n`); process.exit(2); }
-        if (v === '2') process.stderr.write('openwop-conformance: --bundle-version 2 is DEPRECATED — v2 bundles stop substantiating a certification at v1 end-of-support (RFC 0168 §E.3); the default is 3.\n');
-        bundleVersion = v;
+        if (v !== '3') { process.stderr.write(`openwop-conformance: --bundle-version must be 3 (got ${String(v)}); v1 is gone since suite 2.0.0, and v2 since 2.50.0 (RFC 0168 §E.3: a v2 bundle stops substantiating a certification at v1 end-of-support; RFC 0266 §D: its schema is v1). The last suite that writes a v2 bundle is ${major1LastRelease()}.\n`); process.exit(2); }
         break;
       }
       case '--host-build': {
@@ -286,17 +284,16 @@ Implementation labels (cosmetic — surface in failure messages):
   --impl-version <version>  Implementation version     (env: OPENWOP_IMPLEMENTATION_VERSION)
 
 Certification (RFC 0089):
-  --target-major <1|2>    Suite 2.0.0 (RFC 0168 §D.3): run the scenarios for this protocol
-                          major. Default: the host's preferredVersion (RFC 0179), else
-                          max(protocolVersions[]), else 2. Selection is scenario-majors.json.
+  --target-major <2>      Suite 2.0.0 (RFC 0168 §D.3): run the scenarios for this protocol
+                          major. Since 2.50.0 the suite measures major 2 only (RFC 0266 §D);
+                          1 is refused, naming 2.49.16, the last suite that measures it.
   --host-build <k>:<id>   v3: the build identity (image-digest|commit|artifact-sha256), or OPENWOP_HOST_BUILD.
   --signing-key <pem>     v3: Ed25519 private key (PKCS8 PEM) that signs the bundle, or OPENWOP_BUNDLE_SIGNING_KEY.
   --signing-key-id <id>   v3: the keyId the host publishes for that key, or OPENWOP_BUNDLE_SIGNING_KEY_ID.
   --evidence-tier <t>     v3: self | steward | independent (independent needs --verifier-key/--verifier-key-id).
-  --bundle-version <2|3>  Certification bundle format. Default 3 (since suite 2.0.0-rc.1; 2 is DEPRECATED, RFC 0168 §E.3). Version 2 (RFC 0148
-                        §C) records per-requirement DISPOSITIONS instead of pass/fail/skip
-                        file lists, so "we could not check" stops being indistinguishable
-                        from "checked and it holds". See the note it prints.
+  --bundle-version <3>    Certification bundle format: 3 (RFC 0168 §E), the only one since suite
+                        2.50.0. Version 2 (RFC 0148 §C) is refused: it stopped substantiating
+                        a certification at v1 end-of-support (RFC 0168 §E.3).
   --as-colocated-companion  v3 (RFC 0216): mark the bundle as cut from a colocated companion — the
                         served host's image run beside the suite so it can trust a suite-held
                         trust anchor. Signed (inside witnessSha256). A companion is acceptance
@@ -345,20 +342,6 @@ function suiteVersion(): string {
   return typeof pkg.version === 'string' ? pkg.version : '0.0.0';
 }
 
-
-/**
- * The full set of profiles a discovery document derives — the closed
- * `deriveProfiles` catalog plus the two operational annexes
- * (`openwop-core-standard`, `openwop-agent-platform`) when their discovery
- * predicate holds. This is `claimedProfiles`: a generated bundle MUST NOT
- * claim a profile its own discovery document does not derive (RFC 0089 §B(1)).
- */
-function claimedProfilesFor(doc: DiscoveryPayload): string[] {
-  const profiles: string[] = [...deriveProfiles(doc)];
-  if (isCoreStandard(doc)) profiles.push('openwop-core-standard');
-  if (agentPlatformStatus(doc) !== 'none') profiles.push('openwop-agent-platform');
-  return profiles;
-}
 
 /**
  * The v2 profile registry is a set of predicates over the DECLARATION
@@ -442,32 +425,54 @@ function scenarioStatesFromReport(report: VitestJsonReport): Map<string, Scenari
   return states;
 }
 
-/** Generate + validate + write an RFC 0089 conformance certification bundle. */
 /**
- * Suite 2.0.0 — resolve the target major (RFC 0168 §D.3 / RFC 0179): the flag,
- * else the host's root `preferredVersion`, else max(protocolVersions[]), else 1.
- * Returns the major and the scenario files that target it (scenario-majors.json).
+ * RFC 0266 §D (suite 2.50.0): the suite no longer ships or runs the major-1-only
+ * scenarios. A major-1 measurement is refused with the release that still makes
+ * one (`major-1-retired.json` `lastRelease`), never run against the v2 files.
  */
-async function resolveTargetMajor(args: ParsedArgs, baseUrl: string | undefined, apiKey: string | undefined, conformanceRoot: string): Promise<{ major: 1 | 2; files: string[]; source: string }> {
-  let major: 1 | 2 | undefined = args.targetMajor;
-  let source = 'flag';
-  let dualStack = false;
-  if (major === undefined && baseUrl) {
+function major1LastRelease(): string {
+  try {
+    const here = dirname(fileURLToPath(import.meta.url));
+    for (const p of [resolvePath(here, '..', 'major-1-retired.json'), resolvePath(here, '..', '..', 'major-1-retired.json')]) {
+      if (existsSync(p)) return (JSON.parse(readFileSync(p, 'utf8')) as { lastRelease: string }).lastRelease;
+    }
+  } catch { /* fall through to the release this suite was cut after */ }
+  return '2.49.16';
+}
+
+function refuseMajor1(why: string): never {
+  const last = major1LastRelease();
+  process.stderr.write(
+    `openwop-conformance: ${why}: this suite measures protocol major 2 only (RFC 0266 §D; v1 reached end of support on 2026-10-04, RFC 0234).\n`
+    + `  The last suite that measures major 1 is ${last}: npx -p @openwop/openwop-conformance@${last} -p @openwop/spec-artifacts@${last} openwop-conformance --target-major 1 …\n`,
+  );
+  process.exit(2);
+}
+
+/**
+ * Suite 2.0.0 — resolve the target major (RFC 0168 §D.3 / RFC 0179). Since
+ * 2.50.0 (RFC 0266 §D) it is always 2: the flag accepts only 2; a host whose
+ * discovery names only 1.x members is refused (`refuseMajor1`); a dual-stack host
+ * whose `preferredVersion` names its 1.x member is measured at 2, and the source
+ * says so. Returns the scenario files that target it (scenario-majors.json).
+ */
+async function resolveTargetMajor(args: ParsedArgs, baseUrl: string | undefined, apiKey: string | undefined, conformanceRoot: string): Promise<{ major: 2; files: string[]; source: string }> {
+  let source = args.targetMajor === 2 ? 'flag' : 'default';
+  if (args.targetMajor === undefined && baseUrl) {
+    let doc: { preferredVersion?: string; protocolVersions?: string[] } | undefined;
     try {
       const res = await fetch(`${baseUrl.replace(/\/$/, '')}/.well-known/openwop`, { headers: apiKey ? { authorization: `Bearer ${apiKey}` } : {} });
-      const doc = (await res.json()) as { preferredVersion?: string; protocolVersions?: string[] };
-      const pv = doc.preferredVersion ?? (doc.protocolVersions ?? []).map((v) => v).sort((a, b) => Number(b.split('.')[0]) - Number(a.split('.')[0]))[0];
-      if ((doc.protocolVersions ?? []).some((v) => v.startsWith('2.'))) dualStack = true;
-      if (pv) { major = Number(pv.split('.')[0]) >= 2 ? 2 : 1; source = doc.preferredVersion ? 'preferredVersion' : 'max(protocolVersions[])'; }
-    } catch { /* unreachable host: the default below; the run itself will report the failure */ }
+      doc = (await res.json()) as { preferredVersion?: string; protocolVersions?: string[] };
+    } catch { /* unreachable host: measured at 2; the run itself will report the failure */ }
+    if (doc) {
+      const versions = doc.protocolVersions ?? [];
+      const serves2 = versions.some((v) => Number(v.split('.')[0]) >= 2) || Number((doc.preferredVersion ?? '').split('.')[0]) >= 2;
+      const names1 = versions.some((v) => v.startsWith('1.')) || (doc.preferredVersion ?? '').startsWith('1.');
+      if (names1 && !serves2) refuseMajor1(`the host at ${baseUrl} advertises only protocol major 1`);
+      if (serves2) source = (doc.preferredVersion ?? '').startsWith('1.') ? 'preferredVersion names 1.x; major 1 is no longer measured (RFC 0266 §D), so the host\'s 2.x is' : (doc.preferredVersion ? 'preferredVersion' : 'max(protocolVersions[])');
+    }
   }
-  // v1 reached end of support on 2026-10-04 (RFC 0234) and RFC 0168 §D removes the
-  // 1.x target at end of support, so a host that names no major is measured at 2.
-  if (major === undefined) { major = 2; source = 'default'; }
-  // Through the overlap `preferredVersion` names the 1.x member (versioning.md
-  // §1.1), so auto-detection on a dual-stack host resolves to major 1 by design.
-  // Say so, or an operator reads a v1 run as the host's only option.
-  if (major === 1 && dualStack) source += ' (the host also serves 2.x — pass --target-major 2 to measure it)';
+  const major = 2 as const;
   // The RUNNER's own process must see the target major, not only the vitest
   // child (rc.55). `requirementIdForFile()` decides "is this file a floor?"
   // through `targetMajor()` = process.env; until rc.55 `--target-major 2` set
@@ -479,7 +484,7 @@ async function resolveTargetMajor(args: ParsedArgs, baseUrl: string | undefined,
   // spread from process.env after this, so one assignment covers both.
   process.env['OPENWOP_TARGET_MAJOR'] = String(major);
   const manifest = JSON.parse(readFileSync(resolvePath(conformanceRoot, 'scenario-majors.json'), 'utf8')) as { majors: Record<string, number[]> };
-  const files = Object.entries(manifest.majors).filter(([, m]) => m.includes(major as number)).map(([f]) => `src/scenarios/${f}`);
+  const files = Object.entries(manifest.majors).filter(([, m]) => m.includes(major)).map(([f]) => `src/scenarios/${f}`);
   return { major, files, source };
 }
 
@@ -500,7 +505,7 @@ async function runCertify(args: ParsedArgs, baseUrl: string, apiKey: string): Pr
   const discoveryUrl = `${baseUrl.replace(/\/$/, '')}/.well-known/openwop`;
   let document: DiscoveryPayload;
   try {
-    const resp = await fetch(discoveryUrl, { headers: { Accept: 'application/json', ...(target.major === 2 ? { 'OpenWOP-Version': '2.0' } : {}) } });
+    const resp = await fetch(discoveryUrl, { headers: { Accept: 'application/json', 'OpenWOP-Version': '2.0' } });
     if (!resp.ok) {
       process.stderr.write(
         `openwop-conformance --certify: GET ${discoveryUrl} returned HTTP ${resp.status}.\n`,
@@ -521,11 +526,11 @@ async function runCertify(args: ParsedArgs, baseUrl: string, apiKey: string): Pr
   const sha256 = createHash('sha256').update(canonicalJSON(document)).digest('hex');
 
   // (b) Derive claimedProfiles from the captured document.
-  const claimedProfiles = target.major === 2 ? claimedProfilesForV2(document) : claimedProfilesFor(document);
+  const claimedProfiles = claimedProfilesForV2(document);
   // Major-2 floors come from spec/v2/profiles.json. Without this the derivation
   // measures a v2 host against v1 scenario files a major-2 run never executes,
   // and refuses certification for not running them.
-  setV2ProfileFloors(target.major === 2 ? v2ProfileFloors(conformanceRoot) : null);
+  setV2ProfileFloors(v2ProfileFloors(conformanceRoot));
 
   // (c) Run the suite, capturing per-scenario terminal state via the vitest
   // JSON reporter. server-targeted scenarios live under src/scenarios/.
@@ -600,46 +605,6 @@ async function runCertify(args: ParsedArgs, baseUrl: string, apiKey: string): Pr
   };
   if (typeof impl?.vendor === 'string') host.vendor = impl.vendor;
 
-  const bundle = {
-    bundleVersion: '1' as const,
-    generatedAt: new Date().toISOString(),
-    generator: { name: '@openwop/openwop-conformance --certify', version },
-    suite: { package: '@openwop/openwop-conformance' as const, version },
-    host,
-    discovery: { url: discoveryUrl, sha256, document },
-    claimedProfiles,
-    results: {
-      totals: {
-        passed: passed.length,
-        failed: failed.length,
-        skipped: skipped.length,
-        total: passed.length + failed.length + skipped.length,
-      },
-      passed,
-      failed,
-      skipped,
-    },
-  };
-
-  // (d2) RFC 0148 §C — bundle v2.
-  //
-  // v1's `{passed, failed, skipped}` file lists cannot express the distinction
-  // this program exists for. A file counted as `passed` whether its assertions
-  // ran or its runner returned early, and `skipped` flattened three different
-  // claims — operator-excluded, not-applicable, and could-not-check — of which
-  // only the first two are certifiable.
-  //
-  // THE HONEST LIMIT, stated because it changes what a v2 bundle from this
-  // runner means: the runner reads vitest's per-FILE outcome. It does not read
-  // the RFC 0148 §A requirement ledger, because scenarios do not yet record
-  // into it. So a skipped file cannot be split into `skipped` /`inapplicable` /
-  // `blocked` here, and §A's rule is that an unclassifiable requirement resolves
-  // to `blocked` — never to a pass. That is what this emits.
-  //
-  // The consequence is deliberate and correct: a v2 bundle produced today shows
-  // a large `blocked` count and therefore does NOT certify. That is not a defect
-  // in the emitter. It is the true state of the evidence, which v1 was unable to
-  // represent and therefore reported as a clean skip.
   // (d1) RFC 0148 acceptance item 2 — requirement-level dispositions from the
   // ledger, and rejection of unclassified returns for a claimed profile.
   const derived = deriveRequirementDispositions(states, ledgerEntries, claimedProfiles, document as Record<string, unknown>);
@@ -784,144 +749,10 @@ async function runCertify(args: ParsedArgs, baseUrl: string, apiKey: string): Pr
     process.exit(rejectedProfiles.length > 0 ? 3 : failed.length > 0 ? 1 : 0);
   }
 
-  if (args.bundleVersion === '2') {
-    const scenarioIds = [...passed, ...failed, ...skipped].sort();
-    const manifestSha = createHash('sha256').update(scenarioIds.join('\n'), 'utf8').digest('hex');
-    // Configuration identity per RFC 0147 §A.4: what the run was pointed at, and
-    // the discovery it saw. Two runs against differently-configured hosts are
-    // different evidence, and this is what says so.
-    const configSha = createHash('sha256')
-      .update(`${baseUrl}\n${sha256}\n${process.env['OPENWOP_REQUIRE_BEHAVIOR'] ?? ''}`, 'utf8')
-      .digest('hex');
-
-    // Rows come from the ledger (S6). A file that recorded nothing is
-    // `blocked` — unclassified — and, if it sits on a claimed floor, rejected above.
-    const requirements = derived.requirements.map((r) => ({
-      requirementId: r.requirementId,
-      scenarioId: r.scenarioId,
-      disposition: r.disposition,
-      ...(r.detail === undefined ? {} : { detail: r.detail }),
-      ...(r.assertionCount === undefined ? {} : { assertionCount: r.assertionCount }),
-    }));
-
-    const v2 = {
-      bundleVersion: '2' as const,
-      generatedAt: new Date().toISOString(),
-      generator: { name: '@openwop/openwop-conformance --certify', version },
-      suite: { package: '@openwop/openwop-conformance' as const, version },
-      host,
-      discovery: { url: discoveryUrl, sha256, document },
-      // RFC 0155 §E: canonical ids only in `claimedProfiles`; a deprecated
-      // alias that also derives (`openwop-core`, always alongside
-      // `openwop-discovery-core`) is reported in `aliases`, never as a claim.
-      // A runtime-derived profile (`PROFILE_FLOOR_SCENARIOS[p].runtimeDerived`,
-      // today `openwop-node-packs`) is claimed only when the host HOLDS it — every
-      // floor row a witnessed pass. Its discovery predicate is `openwop-core`, so
-      // deriving the claim from discovery alone made every core host "claim" a
-      // registry it never advertised (RFC 0025: the read surface has no advert).
-      claimedProfiles: claimedProfiles.filter((p) => !(p in DEPRECATED_PROFILE_ALIASES) && !notHeld.has(p)),
-      ...(claimedProfiles.some((p) => p in DEPRECATED_PROFILE_ALIASES)
-        ? { aliases: claimedProfiles.filter((p) => p in DEPRECATED_PROFILE_ALIASES) }
-        : {}),
-      results: {
-        totals: derived.totals,
-        requirements,
-      },
-      scenarioManifestSha256: manifestSha,
-      targetConfigurationSha256: configSha,
-    };
-
-    // RFC 0148 §C: secret canaries never enter evidence. Scrub the finished
-    // document with the credential this run was handed, every OPENWOP_*
-    // key/token/secret in the environment, and the conformance canary — a
-    // scenario's `detail` string, the captured discovery document, or a host
-    // field could carry any of them, and the emitter is the last place that
-    // can guarantee they do not ship.
-    const secrets = evidenceSecretsFromEnv(process.env, [apiKey]);
-    const scrubbed = scrubEvidence(v2, secrets);
-    const v2Out = scrubbed.value;
-    if (scrubbed.redactedAt.length > 0) {
-      process.stderr.write(
-        `openwop-conformance --certify: REDACTED ${scrubbed.redactedAt.length} evidence field(s) that carried a configured secret or the conformance canary: ${scrubbed.redactedAt.slice(0, 8).join(', ')}${scrubbed.redactedAt.length > 8 ? ', …' : ''}\n`,
-      );
-    }
-    // Self-audit with the consumer verifier: the emitter MUST NOT write a
-    // document the verifier would reject on shape (duplicate rows, totals that
-    // disagree with rows, unknown dispositions, a canary). Rejections scoped to
-    // a claimed profile (unwitnessed / vacuous) are the exit-3 case below and
-    // are reported through `derived`; a bundle-wide rejection here is a bug in
-    // this emitter and exits 2.
-    const selfAudit = verifyBundleV2(v2Out);
-    if (selfAudit.rejections.length > 0) {
-      process.stderr.write(
-        'openwop-conformance --certify: assembled v2 bundle FAILED self-verification (emitter defect):\n' +
-          selfAudit.rejections.map((r) => `  - [${r.kind}] ${r.detail}`).join('\n') +
-          '\n',
-      );
-      process.exit(2);
-    }
-
-    const v2Schema = JSON.parse(
-      readFileSync(join(SCHEMAS_DIR, 'certification-bundle-v2.schema.json'), 'utf8'),
-    ) as Record<string, unknown>;
-    const v2Ajv = new Ajv2020({ allErrors: true, strict: false });
-    addFormats(v2Ajv);
-    const v2Validate = v2Ajv.compile(v2Schema);
-    if (!v2Validate(v2Out)) {
-      process.stderr.write(
-        'openwop-conformance --certify: assembled v2 bundle FAILED schema validation:\n' +
-          `${JSON.stringify(v2Validate.errors, null, 2)}\n`,
-      );
-      process.exit(2);
-    }
-    writeFileSync(outPath, `${JSON.stringify(v2Out, null, 2)}\n`);
-    process.stdout.write(
-      `openwop-conformance --certify: wrote bundle v2 to ${outPath}\n` +
-        `  host: ${host.name}@${host.version}\n` +
-        `  executed-pass ${derived.totals.executedPass} / executed-fail ${derived.totals.executedFail} / skipped ${derived.totals.skipped} / inapplicable ${derived.totals.inapplicable} / blocked ${derived.totals.blocked}\n` +
-        (derived.ledgerPresent
-          ? `  dispositions come from the RFC 0148 §A ledger (${ledgerEntries.length} entries recorded by the scenarios)\n`
-          : `  NOTE: no ledger was recorded — every skipped file is 'blocked' (unclassifiable), which is the honest reading\n`) +
-        (derived.totals.blocked > 0 ? `  a bundle with blocked > 0 does NOT certify — that is the state of the evidence, not a defect in this emitter\n` : '') +
-        derived.verdicts.map((v) => `  ${v.profile}: ${v.runtimeDerived && !v.held ? `not held (runtime-derived — dropped from claimedProfiles; floor rows not witnessed passes: ${v.blocking.join(', ')})` : v.certifiable ? 'certifiable' : 'NOT certifiable'}${v.unclassified.length > 0 ? ` (unclassified: ${v.unclassified.length})` : ''}\n`).join(''),
-    );
-    process.exit(rejectedProfiles.length > 0 ? 3 : failed.length > 0 ? 1 : 0);
-  }
-
-  // (e) Validate against the bundle schema BEFORE writing.
-  const schema = JSON.parse(
-    readFileSync(join(SCHEMAS_DIR, 'conformance-certification-bundle.schema.json'), 'utf8'),
-  ) as Record<string, unknown>;
-  const ajv = new Ajv2020({ allErrors: true, strict: false });
-  addFormats(ajv);
-  const validate = ajv.compile(schema);
-  const bundleScrub = scrubEvidence(bundle, evidenceSecretsFromEnv(process.env, [apiKey]));
-  if (bundleScrub.redactedAt.length > 0) {
-    process.stderr.write(
-      `openwop-conformance --certify: REDACTED ${bundleScrub.redactedAt.length} evidence field(s) that carried a configured secret or the conformance canary\n`,
-    );
-  }
-  const bundleOut = bundleScrub.value;
-  if (!validate(bundleOut)) {
-    process.stderr.write(
-      'openwop-conformance --certify: assembled bundle FAILED schema validation:\n' +
-        `${JSON.stringify(validate.errors, null, 2)}\n`,
-    );
-    process.exit(2);
-  }
-
-  writeFileSync(outPath, `${JSON.stringify(bundleOut, null, 2)}\n`);
-  process.stdout.write(
-    `openwop-conformance --certify: wrote certification bundle to ${outPath}\n` +
-      `  host: ${host.name}@${host.version}\n` +
-      `  claimedProfiles: ${claimedProfiles.length > 0 ? claimedProfiles.join(', ') : '(none)'}\n` +
-      `  results: ${passed.length} passed / ${failed.length} failed / ${skipped.length} skipped\n`,
-  );
-  // Exit code mirrors the suite outcome: a failing run still produces a bundle
-  // (the failures are recorded), but the process exit reflects pass/fail — and
-  // 3 when a claimed profile has unclassified floor requirements (RFC 0148 §A;
-  // v1 bundles cannot express the distinction, so the exit code carries it).
-  process.exit(rejectedProfiles.length > 0 ? 3 : failed.length > 0 ? 1 : 0);
+  // Unreachable: bundle v3 is the only format (it exits above). Kept as a guard so
+  // a future format cannot fall through silently.
+  process.stderr.write(`openwop-conformance --certify: unsupported bundle version ${String(args.bundleVersion)}\n`);
+  process.exit(2);
 }
 
 async function main(): Promise<never> {

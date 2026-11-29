@@ -69,7 +69,14 @@ export function seamsProfileAdvertised(doc: Readonly<Record<string, unknown>> | 
   return typeof conf === 'object' && conf !== null && (conf as Record<string, unknown>)['seamsProfile'] === SEAMS_PROFILE_ID;
 }
 
-/** The target major the runner selected (RFC 0168 §D.3); 1 when unset. */
+/**
+ * The target major the runner selected (RFC 0168 §D.3); 2 when unset. It was 1
+ * when unset until suite 2.50.0, which removed the major-1-only scenarios (RFC
+ * 0266 §D): every file now targets major 2, so a bare `vitest run` at the old
+ * default recorded every row `inapplicable` (setup.ts) and witnessed nothing.
+ * An explicit `OPENWOP_TARGET_MAJOR=1` still yields 1, and every file then
+ * records `inapplicable` for that lane, which is true.
+ */
 export function targetMajor(): 1 | 2 {
-  return process.env['OPENWOP_TARGET_MAJOR'] === '2' ? 2 : 1;
+  return process.env['OPENWOP_TARGET_MAJOR'] === '1' ? 1 : 2;
 }

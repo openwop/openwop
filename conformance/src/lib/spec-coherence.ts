@@ -101,15 +101,9 @@ export const SPEC_COHERENCE_SCENARIOS: ReadonlySet<string> = new Set(
  * honest: advertised behaviour a missing dependency prevented exercising.
  * Exported so membership is checkable in code rather than inferred from prose.
  */
-export const SPEC_COHERENCE_EXCLUDED: ReadonlySet<string> = new Set([
-  'artifact-type-registration-source.test.ts',
-  'artifact-type-store-emission.test.ts',
-  'data-residency-admission.test.ts',
-  'profile-discovery-core-alias.test.ts',
-  'replay-side-effect-suppression.test.ts',
-  'workflow-chain-deferred-parameters.test.ts',
-  'workflow-variable-format.test.ts',
-]);
+// Empty since suite 2.50.0: all seven members were major-1-only scenarios, removed
+// by RFC 0266 §D (the last suite that runs them is 2.49.16).
+export const SPEC_COHERENCE_EXCLUDED: ReadonlySet<string> = new Set<string>([]);
 
 /** The reason recorded on such a row, written for the host operator reading it. */
 export const SPEC_COHERENCE_DETAIL =
