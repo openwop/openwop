@@ -34,8 +34,17 @@
  *        existing dispositions, adds new findings as `unclassified` — the gate
  *        fails until each is classified by hand)
  *   node scripts/check-v2-self-contained.mjs --self-test
+ *
+ * RFC 0266 §D.1 — `--package [--package-dir <dir>]`: run `npm pack --dry-run
+ * --json` in `spec-artifacts/` (or `<dir>`) and fail when the tarball lists a v1
+ * file. The tarball's paths are checked against a closed allow-list — `api/v2/`,
+ * `api/seams-v2.yaml`, `schemas/v2/`, `spec/v2/`, `CORPUS-STAMP.json`,
+ * `README.md`, `LICENSE`, `package.json` — and each refused path names its v1
+ * class (flat schema, v1 envelope, v1 API, v1 registry). Witness of
+ * `openwop.requirement.0266.package-v2-only`.
  */
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -183,6 +192,29 @@ function summary(matched) {
   return out.join('\n');
 }
 
+/** RFC 0266 §D.1 — the paths a v2-only `@openwop/spec-artifacts` tarball may list. */
+export const PACKAGE_ALLOWED = [/^api\/v2\/[^/].*$/, /^api\/seams-v2\.yaml$/, /^schemas\/v2\/[^/].*$/, /^spec\/v2\/[^/].*$/, /^(CORPUS-STAMP\.json|README\.md|LICENSE|package\.json)$/];
+/** Why a path is a v1 file, for the refusal; `null` for a path that is merely unexpected. */
+export function v1PackageClass(path) {
+  if (/^schemas\/[^/]+\.schema\.json$/.test(path)) return 'flat v1 schema';
+  if (/^schemas\/envelopes\//.test(path)) return 'v1 envelope schema';
+  if (/^schemas\/[^/]+$/.test(path)) return 'v1 schemas/ index';
+  if (/^api\/(openapi|asyncapi)\.yaml$/.test(path) || /^api\/grpc\//.test(path)) return 'v1 API';
+  if (/^api\/[^/]+$/.test(path)) return 'v1 API lint config';
+  if (/^spec\/v1\//.test(path)) return 'v1 registry';
+  return null;
+}
+/** Refusals for a packed file list: every path outside PACKAGE_ALLOWED. */
+export function packageViolations(paths) {
+  return paths.filter((p) => !PACKAGE_ALLOWED.some((re) => re.test(p))).map((p) => `${p} — ${v1PackageClass(p) ?? 'not a v2 contract path'} (RFC 0266 §D.1: the package ships v2 contents only)`);
+}
+/** `npm pack --dry-run --json` in `dir`: the tarball's file list. */
+export function packedFiles(dir) {
+  const raw = execFileSync('npm', ['pack', '--dry-run', '--json', '--silent'], { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: { ...process.env, npm_config_cache: process.env.NPM_CONFIG_CACHE ?? join(process.env.TMPDIR ?? '/tmp', 'openwop-npm-cache') } });
+  const parsed = JSON.parse(raw.slice(raw.indexOf('[')));
+  return { name: parsed[0].name, version: parsed[0].version, files: parsed[0].files.map((f) => f.path).sort() };
+}
+
 function selfTest() {
   const v1Docs = ['node-packs.md', 'overview.md', 'stream-modes.md'];
   const base = [
@@ -222,6 +254,11 @@ function selfTest() {
     ['the committed allow-list matches the tree', () => evaluate(scan(real), realAllow).failures.length, 0],
     ['a planted spec/v1/ citation in spec/v2/core/runs.md fails (real tree)', () => evaluate(scan({ ...real, files: plant(real.files) }), realAllow).failures.filter((f) => f.startsWith('unlisted')).length, 2],
     ['a stale allow-list row fails (real tree)', () => evaluate(scan(real), { rows: [...realAllow.rows, { ...realAllow.rows[0], fingerprint: '000000000000' }] }).failures.filter((f) => f.startsWith('stale')).length, 1],
+    // §D.1 --package, on file lists (no npm run).
+    ['a v2-only file list passes --package', () => packageViolations(['CORPUS-STAMP.json', 'LICENSE', 'README.md', 'package.json', 'api/v2/openapi.yaml', 'api/seams-v2.yaml', 'schemas/v2/ids.schema.json', 'spec/v2/core/runs.md', 'spec/v2/release.json']).length, 0],
+    ['each v1 file class fails --package', () => packageViolations(['schemas/run-event.schema.json', 'schemas/envelopes/error.schema.json', 'schemas/README.md', 'api/openapi.yaml', 'api/asyncapi.yaml', 'api/grpc/openwop.proto', 'api/redocly.yaml', 'spec/v1/errors.json']).length, 8],
+    ['a path outside the contract fails --package', () => packageViolations(['evidence/corpus-ledger.json']).length, 1],
+    ['schemas/v2 is not mistaken for a flat schema', () => (v1PackageClass('schemas/v2/run-event.schema.json') === null && v1PackageClass('schemas/run-event.schema.json') === 'flat v1 schema' ? 0 : 1), 0],
   ];
   let bad = 0;
   for (const [name, fn, want] of cases) {
@@ -233,11 +270,24 @@ function selfTest() {
 }
 
 // realpath both sides: a script under a symlinked tmpdir (/var → /private/var) must still run.
-const isMain = process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
+// A caller that imports this module from stdin (`node - …`) has argv[1] '-', which realpath cannot resolve.
+const isMain = (() => { try { return Boolean(process.argv[1]) && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]); } catch { return false; } })();
 if (isMain) {
   const argv = process.argv.slice(2);
   if (argv.includes('--self-test')) selfTest();
-  else {
+  else if (argv.includes('--package')) {
+    const at = argv.indexOf('--package-dir');
+    const dir = at >= 0 ? argv[at + 1] : join(ROOT, 'spec-artifacts');
+    const packed = packedFiles(dir);
+    const bad = packageViolations(packed.files);
+    if (bad.length) {
+      console.error(`=== check-v2-self-contained --package FAILED — ${packed.name}@${packed.version} lists ${bad.length} file(s) outside the v2 contract (RFC 0266 §D.1) ===`);
+      for (const f of bad.slice(0, 40)) console.error(`  ${f}`);
+      if (bad.length > 40) console.error(`  … ${bad.length - 40} more`);
+      process.exit(1);
+    }
+    console.log(`=== check-v2-self-contained --package OK — ${packed.name}@${packed.version} packs ${packed.files.length} file(s), none of them v1 (RFC 0266 §D.1) ===`);
+  } else {
     const findings = scan(readTree());
     if (argv.includes('--write-allowlist')) {
       const prev = existsSync(ALLOWLIST) ? JSON.parse(readFileSync(ALLOWLIST, 'utf8')) : { rows: [] };

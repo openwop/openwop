@@ -2,46 +2,24 @@
 /**
  * Suite 2.0.0 (RFC 0168 §D.3) — `conformance/scenario-majors.json`: which
  * protocol major(s) each scenario file targets. One package, `--target-major`;
- * the runner passes the selected files to vitest. Rule: a file named `v2-*`
- * targets [2]; a file listed in BOTH_MAJORS targets [1, 2] (a v1 scenario that
- * also holds on a v2 host — the dual-stack and coexistence legs); every other
- * file targets [1]. Generated so the manifest cannot drift from the tree.
+ * the runner passes the selected files to vitest. Generated so the manifest
+ * cannot drift from the tree.
+ *
+ * Suite 2.50.0 (RFC 0266 §D): every file targets [2]. The 440 major-1-only files
+ * were removed and are listed in `major-1-retired.json`; the last suite that runs
+ * them is that register's `lastRelease`. The fifteen files that targeted [1, 2]
+ * (the old BOTH_MAJORS list) keep their names and run at major 2 only. This
+ * script also checks the register: a listed file must not exist, and must have
+ * targeted only major 1 in the manifest at the register's `lastTag`.
  *   --write / --check
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 const CONF = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(CONF, 'scenario-majors.json');
-// A v1 scenario whose obligation holds unchanged at major 2 AND whose gate and
-// paths have been made major-aware. Both halves are required: a rule that holds
-// is not enough if the file's gate returns early unrecorded (indistinguishable
-// from an unadvertised family in the bundle) or its paths are hard-coded `/v1/`
-// (a suite 404 reported as a host defect). See the docblock of
-// memory-attribution-replay-stable for the pattern.
-// RFC 0207 §D: otel-mcp-semconv-projection (observability.md is v1-carried text at
-// major 2; unversioned run paths, no capability-record gate).
-// RFC 0204 G3: the three tool-catalog files, once their gate (toolCatalogGate)
-// and paths (toolsPath) resolve the major — spec/v2/core/tool-catalog.md
-// restates every v1 MUST they check.
-// RFC 0200 §B.3/§E: auth-challenge-no-oracle and inbound-credential-no-passthrough.
-// Both rules are stated in BOTH majors (spec/v1/auth.md §Challenges + §"Onward hops";
-// spec/v2/core/identity.md §2.5 + security-defaults.md §"Onward hops"), neither file
-// reads a `.supported` seat, and both resolve their paths through targetMajor().
-// RFC 0111 (2.41.0): context-budget-transcript-bound and context-summarization-replay.
-// `contextBudget` + `context.summarized` are in the v2 schemas; both files gate on
-// the multiAgent record's presence at major 2 (familyAdvertised + inapplicable,
-// never a strict-mode failure), read `summarization` by presence there, and
-// resolve paths through runsPath() and the driver's seam rewrite.
-// RFC 0218: audit-checkpoint-vectors and audit-anomaly-shape (§C) are server-free,
-// like jcs-vectors below.
-// RFC 0224: audit-log-integrity and audit-checkpoint-signature gate on the
-// `auditLogIntegrity` family record at major 2 (inapplicable when absent) and on
-// the profile at major 1, and resolve `/v1/audit/verify` vs `/audit/verify`
-// through lib/auditIntegrity.ts.
-// RFC 0212: jcs-vectors is server-free — the canonical-JSON rule governs signatures
-// and digests in both majors (v1 replay.md §B, v2 conformance.md §Canonical JSON).
-const BOTH_MAJORS = new Set(['auth-challenge-no-oracle.test.ts', 'context-budget-transcript-bound.test.ts', 'context-summarization-replay.test.ts', 'fixtures-valid.test.ts', 'inbound-credential-no-passthrough.test.ts', 'audit-checkpoint-signature.test.ts', 'audit-checkpoint-vectors.test.ts', 'audit-anomaly-shape.test.ts', 'audit-log-integrity.test.ts', 'jcs-vectors.test.ts', 'memory-attribution-replay-stable.test.ts', 'otel-mcp-semconv-projection.test.ts', 'tool-catalog-compact-projection.test.ts', 'tool-catalog-projection.test.ts', 'tool-descriptor-shape.test.ts']);
+const RETIRED = join(CONF, 'major-1-retired.json');
 
 /**
  * A third half-requirement, and it fires at the only moment it can be caught.
@@ -67,12 +45,12 @@ const BOTH_MAJORS = new Set(['auth-challenge-no-oracle.test.ts', 'context-budget
  * bundles; it could not, and this is what the checking turned up.
  */
 const CAPABILITY_SUPPORTED_GATE = /\.supported\s*(?:!==|===|\?|\)|&&|\|\|)|\?\.supported/;
-for (const name of [...BOTH_MAJORS].sort()) {
+const files = readdirSync(join(CONF, 'src', 'scenarios')).filter((f) => f.endsWith('.test.ts')).sort();
+// Until 2.50.0 this checked the BOTH_MAJORS promotions; it now checks every file not
+// named `v2-*` (the former promotions and any later one), which is the same set of
+// files a promotion would have reached.
+for (const name of files.filter((f) => !f.startsWith('v2-'))) {
   const file = join(CONF, 'src', 'scenarios', name);
-  if (!existsSync(file)) {
-    console.error(`generate-scenario-majors: BOTH_MAJORS names ${name}, which does not exist — a promotion list that outlives its file promotes nothing and says nothing`);
-    process.exit(1);
-  }
   const src = readFileSync(file, 'utf8');
   const offending = src
     .split('\n')
@@ -80,17 +58,45 @@ for (const name of [...BOTH_MAJORS].sort()) {
     .filter(([, line]) => CAPABILITY_SUPPORTED_GATE.test(line));
   if (offending.length) {
     console.error(
-      `generate-scenario-majors: ${name} is in BOTH_MAJORS but gates on a capability \`.supported\` seat, which capabilities.md line 39 says "does not exist" at major 2 — on every conformant v2 host this records \`inapplicable\` rather than failing, so the family stops being tested and looks like a host that does not advertise it:`,
+      `generate-scenario-majors: ${name} runs at major 2 but gates on a capability \`.supported\` seat, which capabilities.md line 39 says "does not exist" at major 2 — on every conformant v2 host this records \`inapplicable\` rather than failing, so the family stops being tested and looks like a host that does not advertise it:`,
     );
     for (const [n, line] of offending.slice(0, 5)) console.error(`  ${name}:${n}  ${line.trim().slice(0, 140)}`);
-    console.error('  Fix the gate to read presence-of-record (capabilities.md §2) before promoting, or leave the file at [1].');
+    console.error('  Fix the gate to read presence-of-record (capabilities.md §2).');
     process.exit(1);
   }
 }
-const files = readdirSync(join(CONF, 'src', 'scenarios')).filter((f) => f.endsWith('.test.ts')).sort();
-const majors = Object.fromEntries(files.map((f) => [f, f.startsWith('v2-') ? [2] : BOTH_MAJORS.has(f) ? [1, 2] : [1]]));
-const doc = { $comment: 'GENERATED by conformance/scripts/generate-scenario-majors.mjs (RFC 0168 §D.3). Do not edit; add a file to BOTH_MAJORS in the generator to target both majors.', counts: { files: files.length, v1: files.filter((f) => majors[f].includes(1)).length, v2: files.filter((f) => majors[f].includes(2)).length }, majors };
+// RFC 0266 §D — the retirement register.
+const retired = JSON.parse(readFileSync(RETIRED, 'utf8'));
+let atTag;
+try {
+  atTag = JSON.parse(execFileSync('git', ['-C', join(CONF, '..'), 'show', `${retired.lastTag}:conformance/scenario-majors.json`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })).majors;
+} catch (e) {
+  console.error(`generate-scenario-majors: cannot read conformance/scenario-majors.json at ${retired.lastTag} (${String(e.message).split('\n')[0]}) — fetch tags and re-run`);
+  process.exit(1);
+}
+const bad = [];
+if (retired.count !== retired.files.length) bad.push(`count ${retired.count} != ${retired.files.length} files`);
+if (new Set(retired.files).size !== retired.files.length) bad.push('a file is listed twice');
+for (const f of retired.files) {
+  if (files.includes(f)) bad.push(`${f} is listed as retired but still exists in src/scenarios/`);
+  const m = atTag[f];
+  if (!m || m.length !== 1 || m[0] !== 1) bad.push(`${f} did not target only major 1 at ${retired.lastTag} (${JSON.stringify(m ?? null)}) — only a major-1-only file can retire with major 1`);
+}
+// A retired leg must have been published at lastTag, measure the major-1 wire (its
+// title says so: a major-1 run, or a 1.x subscriber seen from a major-2 run), and
+// sit in a file that still exists (a removed it(), not a removed file).
+let regAtTag = [];
+try { regAtTag = JSON.parse(execFileSync('git', ['-C', join(CONF, '..'), 'show', `${retired.lastTag}:conformance/requirements.json`], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })).records; } catch { bad.push(`cannot read conformance/requirements.json at ${retired.lastTag}`); }
+for (const id of retired.legs ?? []) {
+  const rec = regAtTag.find((r) => r.id === id);
+  if (!rec) { bad.push(`legs: ${id} is not a record id at ${retired.lastTag}`); continue; }
+  if (!/major-1|\bv1\b|1\.x/i.test(rec.title ?? '')) bad.push(`legs: ${id} (${rec.file}) does not name the major-1 wire in its title — only a major-1 leg retires with major 1`);
+  if (!files.includes(rec.file)) bad.push(`legs: ${id} is in ${rec.file}, which no longer exists — list the file in \`files\` instead`);
+}
+if (bad.length) { console.error(`generate-scenario-majors: major-1-retired.json is wrong:\n  ${bad.slice(0, 20).join('\n  ')}`); process.exit(1); }
+const majors = Object.fromEntries(files.map((f) => [f, [2]]));
+const doc = { $comment: 'GENERATED by conformance/scripts/generate-scenario-majors.mjs (RFC 0168 §D.3). Do not edit. Since suite 2.50.0 every file targets major 2 (RFC 0266 §D); the removed major-1-only files are listed in major-1-retired.json.', counts: { files: files.length, v1: 0, v2: files.length }, majors };
 const render = JSON.stringify(doc, null, 2) + '\n';
 if (process.argv.includes('--write')) { writeFileSync(OUT, render); console.log(`wrote scenario-majors.json: ${doc.counts.files} files (v1 ${doc.counts.v1}, v2 ${doc.counts.v2})`); }
 else if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== render) { console.error('scenario-majors.json is stale — run: node conformance/scripts/generate-scenario-majors.mjs --write'); process.exit(1); }
-else console.log(`=== scenario-majors OK — ${doc.counts.files} files (v1 ${doc.counts.v1}, v2 ${doc.counts.v2}) ===`);
+else console.log(`=== scenario-majors OK — ${doc.counts.files} files, all at major 2; ${retired.files.length} major-1-only files retired (last run by ${retired.lastRelease}) ===`);

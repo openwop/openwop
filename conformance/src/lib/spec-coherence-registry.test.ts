@@ -70,8 +70,10 @@ describe('SPEC_COHERENCE_SCENARIOS is derivable, not asserted', () => {
     // exercising — RFC 0148 §A's definition of `blocked`, verbatim. Calling
     // them `inapplicable` would tell a host a requirement about its own
     // behaviour does not apply to it.
+    // None remain since suite 2.50.0: every V1_DIR-gated host-driving scenario
+    // was major-1-only and left with RFC 0266 §D. The loop stays so a new one
+    // is still checked; the count assertion went with them.
     const { hostTouching } = derive();
-    expect(hostTouching.length, 'expected some V1_DIR-gated scenarios to also drive the host').toBeGreaterThan(0);
     for (const f of hostTouching) {
       expect(SPEC_COHERENCE_SCENARIOS.has(f), `${f} drives a host and must NOT be classified inapplicable`).toBe(false);
     }

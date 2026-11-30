@@ -11,7 +11,7 @@
 | JSON Schemas | 97 | `schemas/v2/*.schema.json` |
 | OpenAPI operations | 69 | `api/v2/openapi.yaml` |
 | AsyncAPI version | 3.1.0 | `api/v2/asyncapi.yaml` |
-| Conformance scenario files | 679 | `conformance/src/scenarios/*.test.ts` |
+| Conformance scenario files | 240 | `conformance/src/scenarios/*.test.ts` |
 | RFCs tracked | 262 | `RFCS/[0-9][0-9][0-9][0-9]-*.md`, excluding template |
 
 ## Artifact Versions
@@ -21,9 +21,9 @@
 | Artifact | Version | Source | Cadence |
 |---|---|---|---|
 | Spec corpus (root) | 2.0.0 | `package.json` | names the corpus major (RFC 0266 sectionC.2); changes only at a new major |
-| Conformance suite `@openwop/openwop-conformance` | 2.49.16 | `conformance/package.json` | minor on scenario add/remove |
-| OpenAPI `info.version` | 2.49.16 | `api/v2/openapi.yaml` | the corpus tag (`spec/v2/release.json`, RFC 0172 sectionB #14) |
-| AsyncAPI `info.version` | 2.49.16 | `api/v2/asyncapi.yaml` | as above |
+| Conformance suite `@openwop/openwop-conformance` | 2.50.0 | `conformance/package.json` | minor on scenario add/remove |
+| OpenAPI `info.version` | 2.50.0 | `api/v2/openapi.yaml` | the corpus tag (`spec/v2/release.json`, RFC 0172 sectionB #14) |
+| AsyncAPI `info.version` | 2.50.0 | `api/v2/asyncapi.yaml` | as above |
 | TypeScript SDK `@openwop/openwop` (2.x, current) | 2.10.0 | openwop-sdks `sdk/typescript-v2/package.json` (via `evidence/cross-repo-manifests.json`) | v2-only; npm `latest` |
 | Python SDK `openwop-client` (2.x, current) | 2.10.0 | openwop-sdks `sdk/python-v2/pyproject.toml` | v2-only; `openwop-client>=2,<3` |
 | Go SDK `github.com/openwop/openwop-sdks/go/v2` (2.x, current) | 2.10.0 | openwop-sdks `go/v2/CHANGELOG.md` head (tag-versioned `go/v2.Y.Z`; no version file) | v2-only |
@@ -31,8 +31,8 @@
 | Python SDK `openwop-client` (1.x) | 1.8.0 | openwop-sdks `sdk/python/pyproject.toml` | as above; `openwop-client<2` |
 | Go SDK `github.com/openwop/openwop-sdks/go` (1.x) | 1.7.0 | openwop-sdks `go/CHANGELOG.md` head (tag-versioned `go/v1.Y.Z`; no version file) | as above |
 | openwop-sdks corpus pin | v2.46.41 | openwop-sdks `CORPUS_TAG` | bumped only by a re-vendor PR (RFC 0176 sectionE.1) |
-| CLI `@openwop/cli` | 2.1.0 | openwop-cli `package.json` | speaks the wire directly; negotiates major 2 since 1.0.0 (the v1-only 0.18.x line is frozen on branch `cli-v1-frozen`) |
-| Registry `registryVersion` / `protocolVersion` | 1.0.0 / 1.0 | openwop-registry `.well-known/openwop-registry.json` | RFC 0172 sectionB #18; versioned by tree at v2 (RFC 0177 sectionA.3) |
+| CLI `@openwop/cli` | 3.0.0 | openwop-cli `package.json` | speaks the wire directly; negotiates major 2 since 1.0.0 (the v1-only 0.18.x line is frozen on branch `cli-v1-frozen`) |
+| Registry `registryVersion` / `protocolVersion` | 1.0.0 / 2.0 | openwop-registry `.well-known/openwop-registry.json` | RFC 0172 sectionB #18; versioned by tree at v2 (RFC 0177 sectionA.3) |
 | openwop-registry corpus pin | v2.46.36 | openwop-registry `CORPUS_TAG` | as the SDK pin |
 | openwop-app corpus pin / suite pin | v2.49.9 / ^2.49.9 | openwop-app `schemas/CORPUS_TAG`, `backend/typescript/package.json` | tier-1 host; both must agree (RFC 0176 sectionE.1) |
 | openwop-examples v2-reference host / suite pin | 2.0.0-rc.1 / 2.49.6 | openwop-examples `examples/hosts/v2-reference/package.json` | steward v2 reference host (tier-1 witness) |

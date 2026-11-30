@@ -163,7 +163,7 @@ Open the file, read the surrounding function / scenario, understand the intended
 - Which `spec/v2/core/` section states the rule the scenario asserts?
 
 #### 3.3 Check the scenario's major
-- `v2-*.test.ts` files target major 2; others target major 1 unless listed in `BOTH_MAJORS` in `conformance/scripts/generate-scenario-majors.mjs`.
+- Every scenario file targets major 2 (suite 2.50.0, RFC 0266 §D); the removed major-1-only files are listed in `conformance/major-1-retired.json`. New files are named `v2-*.test.ts`.
 - At major 2, a capability record's presence is the claim — there is no `.supported` field. A `v2-*` scenario gating on `.supported` reports `inapplicable` forever.
 
 ---

@@ -82,18 +82,13 @@ echo "[1/10] Conformance suite (typecheck + server-free scenarios)..."
   npx tsc --noEmit
   npx vitest run \
     src/scenarios/fixtures-valid.test.ts \
-    src/scenarios/ai-envelope-shape.test.ts \
-    src/scenarios/aiproviders-speechsynth-shape.test.ts \
-    src/scenarios/artifact-type-pack-manifest-validation.test.ts \
-    src/scenarios/chat-card-pack-manifest-validation.test.ts \
-    src/scenarios/x-openwop-form-pack-manifest.test.ts \
-    src/scenarios/anonymous-actor-shape.test.ts \
     src/scenarios/audit-checkpoint-vectors.test.ts \
     src/scenarios/audit-anomaly-shape.test.ts
   # Every scenario that needs no host, derived from the import graph and run at
-  # 100% with no host configured (suite 2.45.4). The nine files above are a hand
-  # list; two host-free self-checks outside it failed on every host through
-  # three green PRs, because the host job passes at ≥92% (fixed in #1835). See
+  # 100% with no host configured (suite 2.45.4). The three files above are a hand
+  # list (nine until 2.50.0, when RFC 0266 §D removed the six major-1-only ones);
+  # two host-free self-checks outside it failed on every host through three green
+  # PRs, because the host job passes at ≥92% (fixed in #1835). See
   # conformance/scripts/list-host-free-scenarios.mjs.
   HOST_FREE="$(node scripts/list-host-free-scenarios.mjs --check)"
   # shellcheck disable=SC2086 # one path per line, no spaces: word-splitting is the intent
@@ -253,6 +248,9 @@ node "$(dirname "$0")/check-v2-normative-home.mjs"
 # stale row fails. Acceptance runs it again with --require-zero-rehome.
 node "$(dirname "$0")/check-v2-self-contained.mjs"
 node "$(dirname "$0")/check-v2-self-contained.mjs" --self-test
+# RFC 0266 §D.1 — the packed @openwop/spec-artifacts lists no v1 file (a closed
+# allow-list of v2 contract paths over `npm pack --dry-run`).
+node "$(dirname "$0")/check-v2-self-contained.mjs" --package
 # RFC 0156 §F — the assurance manifest is current AND no public surface carries
 # a claim token the manifest does not permit (RFC 0147 §A claim table).
 node "$(dirname "$0")/generate-assurance-status.mjs" --check

@@ -32,13 +32,13 @@ npx @openwop/openwop-conformance --base-url https://api.example.com --api-key hk
 
 v2 is the current protocol major. Its normative spec is [`spec/v2/core/`](https://github.com/openwop/openwop/tree/main/spec/v2/core); [`conformance.md`](https://github.com/openwop/openwop/blob/main/spec/v2/core/conformance.md) defines requirement ids, witness classes, bundles and certification.
 
-One package runs either major:
+The suite measures protocol major 2 only (from 2.50.0, [RFC 0266](https://github.com/openwop/openwop/blob/main/RFCS/0266-v2-is-self-contained.md) §D):
 
-- `--target-major 2` runs the scenarios for a v2 host.
-- `--target-major 1` runs the scenarios for a v1 host. v1 reached end of support on 2026-10-04 ([RFC 0234](https://github.com/openwop/openwop/blob/main/RFCS/0234-maintainer-set-v1-end-of-support.md)); its scenarios stay in the package for hosts that still measure against the frozen v1 tree.
-- With no flag, the suite reads the host's `/.well-known/openwop`: `preferredVersion` first, then the highest of `protocolVersions[]`, else major 1. A dual-stack host whose `preferredVersion` is 1.x resolves to major 1, and the CLI says so. Pass `--target-major 2` to measure its v2 surface.
+- `--target-major 2` runs the scenarios for a v2 host. It is also the default.
+- `--target-major 1` is refused. v1 reached end of support on 2026-10-04 ([RFC 0234](https://github.com/openwop/openwop/blob/main/RFCS/0234-maintainer-set-v1-end-of-support.md)). **2.49.16 is the last release that measures major 1**: install `@openwop/openwop-conformance@2.49.16` with `@openwop/spec-artifacts@2.49.16` to measure a v1 host.
+- With no flag, the suite reads the host's `/.well-known/openwop`. A host that serves 2.x is measured at major 2, even when its `preferredVersion` names its 1.x member (the CLI says so). A host that advertises only 1.x is refused with the same pointer.
 
-[`scenario-majors.json`](./scenario-majors.json) lists the major(s) each scenario file targets. It is generated: a file named `v2-*` targets major 2, a short allow-list targets both, and every other file targets major 1.
+[`scenario-majors.json`](./scenario-majors.json) lists the major each scenario file targets; every file targets major 2. The 439 major-1-only files removed in 2.50.0 are listed in [`major-1-retired.json`](./major-1-retired.json).
 
 ## Quickstart
 
@@ -113,7 +113,7 @@ Each scenario file records its disposition and assertion count in `<report-dir>/
 
 | Variable | Effect |
 | --- | --- |
-| `OPENWOP_TARGET_MAJOR` | Selects the scenario lane when you drive vitest directly. **Only the literal `"2"` selects major 2**; any other value, including empty, falls back to major 1. The runner and every vitest worker must see the same value. Prefer `--target-major`, which validates its input and sets this for you. |
+| `OPENWOP_TARGET_MAJOR` | Selects the scenario lane when you drive vitest directly. Unset or `"2"` is major 2 (until 2.50.0 unset meant major 1). `"1"` makes every file record `inapplicable`, since no file targets major 1. The runner and every vitest worker must see the same value. Prefer `--target-major`, which validates its input and sets this for you. |
 | `OPENWOP_REQUIRE_BEHAVIOR=true` | Strict mode (`--require-behavior`). A capability-gated scenario FAILS instead of skipping when the host advertises a behaviour the suite cannot witness. See [`coverage.md`](./coverage.md) §"Capability-gated scenarios". |
 | `OPENWOP_HOST_RELAXATIONS` | Declares that the HOST runs relaxed; it writes `host.relaxations[]` into the bundle and **relaxes nothing in the suite**. JSON array of `{obligation, durability, reason}`; `obligation` is `<family>.<name>` and denies every profile whose predicate lists that family; `durability` is `session`, `deployment` or `persisted`. A profile carrying a relaxation cannot certify. Unparseable JSON exits 2. The suite detects one undeclared relaxation on its own: `v2-webhook-egress-refusal` registers destinations `webhooks.md` §SSRF says a host must refuse, and an accepted one with no `webhooks.*` relaxation declared is recorded as a failure. |
 | `OPENWOP_TEST_PUBLIC_REGISTRY=true` | Runs `registry-public.test.ts` against the hosted registry at `packs.openwop.dev`. Off by default so the suite needs no outbound connectivity. |
@@ -137,7 +137,7 @@ Each scenario file records its disposition and assertion count in `<report-dir>/
 
 ## What's Covered
 
-The current suite has 679 scenario files under `src/scenarios/`. By target major ([`scenario-majors.json`](./scenario-majors.json)): 239 files run against a v2 host and 455 against a v1 host; 15 of them run at both.
+The current suite has 240 scenario files under `src/scenarios/`. Every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)); the major-1-only files left in 2.50.0 ([`major-1-retired.json`](./major-1-retired.json)).
 
 The v2 scenarios (`src/scenarios/v2-*.test.ts`) cover, by area:
 
@@ -166,7 +166,7 @@ Three kinds of scenario share the tree:
 - **Host** checks drive a live host over HTTP.
 - **Gated** checks run only when the host advertises the family, profile or fixture they need, and otherwise record `inapplicable` or `blocked` with a reason. `--require-behavior` turns an advertised-but-unwitnessable behaviour into a failure.
 
-Current source tree: 679 scenario files. [`coverage.md`](./coverage.md) maps each spec document and every OpenAPI operation to its scenarios. [`CHANGELOG.md`](./CHANGELOG.md) records when each scenario landed.
+Current source tree: 240 scenario files. [`coverage.md`](./coverage.md) maps each spec document and every OpenAPI operation to its scenarios. [`CHANGELOG.md`](./CHANGELOG.md) records when each scenario landed.
 
 ## How the 2.x suite is built
 
@@ -203,7 +203,7 @@ import caps from './vendor/capabilities.schema.json' with { type: 'json' };
 import caps from '@openwop/spec-artifacts/schemas/v2/capabilities.schema.json' with { type: 'json' };
 ```
 
-The peer's layout: `api/v2/` (OpenAPI and AsyncAPI), `schemas/v2/` (v2 JSON Schemas), `spec/v2/` (registries such as errors, profiles and the declaration), with the frozen v1 contract beside them (`api/openapi.yaml`, the flat `schemas/*.schema.json`, `spec/v1/`).
+The peer's layout: `api/v2/` (OpenAPI and AsyncAPI), `api/seams-v2.yaml`, `schemas/v2/` (v2 JSON Schemas) and `spec/v2/` (registries such as errors, profiles and the declaration, and the normative prose). From 2.50.0 it ships no v1 file (RFC 0266 §D); the frozen v1 contract (`api/openapi.yaml`, the flat `schemas/*.schema.json`, `spec/v1/`) is installable from `@openwop/spec-artifacts@2.49.16`.
 
 **If you must copy files, check them against a stamp.** This package's `schemas/` directory holds one file, `CORPUS-STAMP.json`, a copy of the peer's stamp. It sits at a stable path so you can compare a copied tree's digests against the stamp of the version you have installed — a plain file read, no network. The packaging gate (`scripts/check-npm-pack-contents.sh`) pins that path so a packaging change cannot quietly remove it. This narrows the failure but does not remove it: a host that keeps hand-copying still gets no warning.
 
@@ -264,7 +264,8 @@ Do not opt callback-shaped profiles out to turn an off-process lane green. One h
                             prompt templates, interrupt payloads, WASM packs,
                             pinned upstream schemas, ...)
   vectors/                  test vectors (JCS, audit checkpoints, request digests)
-  scenario-majors.json      the protocol major(s) each scenario file targets (generated)
+  scenario-majors.json      the protocol major each scenario file targets (generated)
+  major-1-retired.json      the major-1-only files removed in 2.50.0, and the last release that runs them
   requirements.json         every requirement id the scenarios assert (generated)
   requirement-aliases.json  reworded id → successor id
   schemas/CORPUS-STAMP.json copy of the @openwop/spec-artifacts stamp
@@ -275,7 +276,7 @@ Do not opt callback-shaped profiles out to turn an off-process lane green. One h
     global-setup.ts         corpus-stamp check, collectors, fakes
     lib/                    driver, discovery helpers, req(), soft-skip,
                             bundle emit/verify, witness libraries, test doubles
-    scenarios/              the scenario files (*.test.ts); v2-*.test.ts are major 2
+    scenarios/              the scenario files (*.test.ts), all major 2
 ```
 
 In the spec repository the `conformance/` directory also holds `src/coherence/` (corpus-coherence checks, not published), `scripts/` (the generators for `requirements.json` and `scenario-majors.json`) and the unit tests under `src/lib/`.

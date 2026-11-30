@@ -37,7 +37,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, resolve as pathResolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -1307,6 +1307,28 @@ describe.skipIf(V1_DIR === null || SPEC_V2_DIR === null || README_PATH === null)
   });
 });
 
+/**
+ * RFC 0266 §D (suite 2.50.0): a link into `conformance/src/` whose target left
+ * with the major-1-only scenarios resolves at the last release that ships it
+ * (`major-1-retired.json` `lastTag`). The frozen `spec/v1/` tree and the RFCs
+ * that cite those files are history and are not rewritten; any other missing
+ * target still fails.
+ */
+const retiredCache = new Map<string, boolean>();
+function retiredWithMajor1(repoRoot: string, target: string): boolean {
+  const rel = relative(repoRoot, target);
+  if (!rel.startsWith('conformance/src/')) return false;
+  if (retiredCache.has(rel)) return retiredCache.get(rel) as boolean;
+  let ok = false;
+  try {
+    const tag = (JSON.parse(readFileSync(join(repoRoot, 'conformance', 'major-1-retired.json'), 'utf8')) as { lastTag: string }).lastTag;
+    execFileSync('git', ['-C', repoRoot, 'cat-file', '-e', `${tag}:${rel}`], { stdio: 'ignore' });
+    ok = true;
+  } catch { ok = false; }
+  retiredCache.set(rel, ok);
+  return ok;
+}
+
 describe.skipIf(README_PATH === null)('spec-corpus: local Markdown links resolve', () => {
   // describe.skipIf skips test execution but still evaluates the body for registration; default
   // to '.' so dirname() never receives null in the published-tarball layout.
@@ -1340,7 +1362,7 @@ describe.skipIf(README_PATH === null)('spec-corpus: local Markdown links resolve
         // `target === repoRoot || target.startsWith(repoRoot + sep)` form avoids a sibling-path
         // false-negative when repoRoot=/foo/bar and target=/foo/barbaz.
         if (LAYOUT === 'published' && target !== repoRoot && !target.startsWith(repoRoot + '/')) continue;
-        if (!existsSync(target)) broken.push(link);
+        if (!existsSync(target) && !retiredWithMajor1(repoRoot, target)) broken.push(link);
       }
       // One assertion, ALWAYS executed — same reason as the $ref leg above. A
       // Markdown file with no local links asserted nothing, and an `it` that

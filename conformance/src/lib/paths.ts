@@ -219,6 +219,13 @@ const _layout = resolveLayout();
 
 export const PKG_ROOT_PATH: string = _layout.pkgRoot;
 export const SCHEMAS_DIR: string = _layout.schemasDir;
+/**
+ * `schemas/v2/` — the only schema tree a scenario reads. Since suite 2.50.0
+ * (RFC 0266 §D) the published `@openwop/spec-artifacts` ships no flat v1
+ * `schemas/*.schema.json`, so a read of `join(SCHEMAS_DIR, '<name>.schema.json')`
+ * finds nothing in the published layout; use this.
+ */
+export const SCHEMAS_V2_DIR: string = join(_layout.schemasDir, 'v2');
 export const API_DIR: string = _layout.apiDir;
 export const FIXTURES_DIR: string = _layout.fixturesDir;
 export const SCENARIOS_DIR: string | null = _layout.scenariosDir;

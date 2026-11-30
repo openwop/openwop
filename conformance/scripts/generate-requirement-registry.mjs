@@ -52,6 +52,10 @@ const SCENARIOS_DIR = join(CONF, 'src', 'scenarios');
 const OUT = join(CONF, 'requirements.json');
 const ALIASES = process.env['OPENWOP_REQUIREMENT_ALIASES_FILE'] ?? join(CONF, 'requirement-aliases.json');
 const CORRECTIONS = process.env['OPENWOP_V2_CORRECTIONS_FILE'] ?? join(CONF, '..', 'spec', 'v2', 'corrections.json');
+// RFC 0266 §D: the major-1-only scenario files removed in 2.50.0. An id minted only
+// by one of them is retired with major 1, not orphaned: it stays resolvable in the
+// registry of `lastRelease`, the last suite that measures major 1.
+const MAJOR1_RETIRED = process.env['OPENWOP_MAJOR1_RETIRED_FILE'] ?? join(CONF, 'major-1-retired.json');
 
 const MAX_SLUG = 80;
 function slugTitle(title) {
@@ -278,6 +282,21 @@ const fresh = generate();
 const idsOf = (records) => (records ?? []).flatMap((r) => [r.id, r.explicitId].filter((x) => x !== null && x !== undefined));
 
 /**
+ * RFC 0266 §D — the ids minted by a scenario file in major-1-retired.json, or
+ * named in its `legs` (a major-1 it() removed from a file that stays), and by no
+ * current source. A leg retires its record id only, never a shared explicit id. Keyed by the record's file, so a v2 file can never retire an
+ * id this way (generate-scenario-majors.mjs checks every listed file was
+ * major-1-only at the register's lastTag).
+ */
+function major1RetiredIds(records, freshIds) {
+  if (!existsSync(MAJOR1_RETIRED)) return new Set();
+  const reg = JSON.parse(readFileSync(MAJOR1_RETIRED, 'utf8'));
+  const files = new Set(reg.files ?? []);
+  const legs = new Set(reg.legs ?? []);
+  return new Set(records.filter((r) => files.has(r.file) || legs.has(r.id)).flatMap((r) => [r.id, ...(files.has(r.file) ? [r.explicitId] : [])]).filter((x) => x && !freshIds.has(x)));
+}
+
+/**
  * RFC 0255 §D — ids published at the last tag or committed now that the
  * sources no longer mint, with neither an alias nor a tombstone. Also checks
  * every tombstone names a steward-deletion row and is not a live id.
@@ -302,8 +321,9 @@ function orphanedIds() {
   }
   const committed = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).records : [];
   const must = new Set([...idsOf(published.records), ...idsOf(committed)]);
+  const retired = major1RetiredIds([...published.records, ...committed], freshIds);
   for (const id of must) {
-    if (freshIds.has(id) || id in aliases || id in tombstones) continue;
+    if (freshIds.has(id) || id in aliases || id in tombstones || retired.has(id)) continue;
     problems.push(`id ${id} was published (${published.source}) or committed and the sources no longer mint it — add an alias row (a reword) or a tombstone naming the steward-deletion row that deleted its surface (requirement-aliases.json \`tombstones\`)`);
   }
   const corrections = existsSync(CORRECTIONS) ? JSON.parse(readFileSync(CORRECTIONS, 'utf8')).rows ?? [] : [];
@@ -339,8 +359,9 @@ if (mode === 'write') {
     // ids the runtime actually emits, which is the same shape as the defect
     // the aliases below were added for.
     const freshIds = new Set(fresh.records.flatMap((r) => [r.id, r.explicitId].filter((x) => x !== null && x !== undefined)));
+    const retired = major1RetiredIds(committed.records ?? [], freshIds);
     for (const r of committed.records ?? []) {
-      if (r.id !== null && !freshIds.has(r.id) && !(r.id in aliases)) {
+      if (r.id !== null && !freshIds.has(r.id) && !(r.id in aliases) && !retired.has(r.id)) {
         failures.push(`id ${r.id} (${r.file}:${r.line}) no longer exists in the sources and has no alias row in requirement-aliases.json — a reworded title orphans bundles that cited it`);
       }
     }

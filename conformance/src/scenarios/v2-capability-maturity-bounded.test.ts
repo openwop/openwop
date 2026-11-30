@@ -133,10 +133,13 @@ describe('v2 capability-maturity-bounded (RFC 0197 §C.7)', () => {
 describe('v2 retired-not-emitted (RFC 0197 §A.3) — conditional on a due persisted-class retirement', () => {
   it('no run emits a persisted member the release has retired', async () => {
     if (SPEC_V2_DIR === null) return softSkip('blocked', 'spec/v2/ is not present in this layout — the retirement register cannot be read, and a register that cannot be read is not an absence');
-    const deprecations = readJson(join(SPEC_V2_DIR, '..', 'v1', 'deprecations.json'));
+    // The v2 deprecation register (RFC 0266 §A.1). This read spec/v1/deprecations.json
+    // until suite 2.50.0; the package no longer ships spec/v1 (RFC 0266 §D), and a
+    // `v2-minor` row belongs in the v2 register in any case.
+    const deprecations = readJson(join(SPEC_V2_DIR, 'deprecations.json'));
     const migrations = readJson(join(SPEC_V2_DIR, 'migrations.json')) as { rows?: unknown[] } | null;
     const release = (readJson(join(SPEC_V2_DIR, 'release.json')) as { version?: unknown } | null)?.version;
-    if (deprecations === null || typeof release !== 'string') return softSkip('blocked', 'spec/v1/deprecations.json or spec/v2/release.json is missing from the shipped corpus — the retirement register cannot be read');
+    if (deprecations === null || typeof release !== 'string') return softSkip('blocked', 'spec/v2/deprecations.json or spec/v2/release.json is missing from the shipped corpus — the retirement register cannot be read');
     const rows = persistedRetirements(deprecations, release);
     const due = rows.filter((r) => r.due);
     const census = `corpus ${release}: ${rows.length} persisted-class v2-minor retirement row(s), ${(migrations?.rows ?? []).length} v2→v2 migration row(s)`;

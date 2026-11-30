@@ -1,7 +1,7 @@
 {
   "source": "email",
-  "subscriptionId": "sub_7",
-  "deliveryId": "dlv_a1b2",
+  "subscriptionId": "conformance/sub_7-0000000000000000",
+  "deliveryId": "conformance/dlv_a1b2-0000000000000000",
   "dedupKey": "msgid:abc@in.example.com",
   "receivedAt": "2026-06-13T18:04:11Z",
   "verified": true,

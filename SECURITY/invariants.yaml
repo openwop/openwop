@@ -33,6 +33,14 @@
 #                 Repo-qualified pointers document the sibling repo's own CI
 #                 surface; the CI gate here only resolves bare in-repo globs,
 #                 and only for protocol-tier invariants.
+#                 Tag-pinned pointer (suite 2.50.0, RFC 0266 §D): `openwop@<tag>:<path>`
+#                 names a file of THIS repository as it stood at a published tag,
+#                 e.g. `openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts`.
+#                 It marks a test removed with the major-1-only scenarios; the
+#                 last suite that runs it is that tag. A protocol-tier invariant
+#                 whose tests are all tag-pinned passes the gate only while it is
+#                 listed in SECURITY/invariant-witness-retired.json (shrink-only):
+#                 it is recorded as unwitnessed by the current suite, not covered.
 #   note:         optional human-readable annotation
 #
 # Adding an invariant:
@@ -58,7 +66,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
       - conformance/src/scenarios/v2-secret-canary-absent.test.ts
       - conformance/src/scenarios/v2-secrets-run-witness.test.ts
     note: |
@@ -81,7 +89,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/prompt-composed-secret-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/prompt-composed-secret-redaction.test.ts
     note: |
       RFC 0027 §E. When a host advertises
       `capabilities.prompts.supported: true` AND
@@ -106,7 +114,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/prompt-composed-trust-marker.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/prompt-composed-trust-marker.test.ts
     note: |
       RFC 0027 §E + RFC 0020 §D. When ANY binding contributing to a
       composed PromptTemplate carries `meta.contentTrust: "untrusted"`,
@@ -129,7 +137,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
     note: |
       RFC 0030 §A + §E. When a host advertises
       `capabilities.envelopes.reasoning.supported: true` AND processes
@@ -154,7 +162,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/model-capability-substituted.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/model-capability-substituted.test.ts
     note: |
       RFC 0031 §F. Hosts emitting `model.capability.substituted` MAY
       redact the `fallbackProvider` and `fallbackModel` fields when
@@ -180,8 +188,8 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/aiproviders-selfhosted-shape.test.ts
-      - conformance/src/scenarios/aiproviders-selfhosted-honesty.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/aiproviders-selfhosted-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/aiproviders-selfhosted-honesty.test.ts
     note: |
       RFC 0108 §A.3: the network location (scheme, host, port, path, base-URL)
       of an `aiProviders.selfHosted[]` endpoint is operator-private
@@ -204,7 +212,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/aiproviders-subscription-scope.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/aiproviders-subscription-scope.test.ts
     note: |
       RFC 0121 §B clause 8: a credential resolved under
       `aiProviders.authModes` "subscription" mode MUST be bound to
@@ -234,7 +242,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/self-hosted-runner.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/self-hosted-runner.test.ts
       - conformance/src/scenarios/v2-runner-frame-credential-free.test.ts
     note: |
       RFC 0122 §Behavior clause 2: a self-hosted runner's local credential (a
@@ -259,7 +267,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/self-hosted-runner.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/self-hosted-runner.test.ts
     note: |
       RFC 0122 §Behavior clause 3: a host MUST treat a runner as untrusted
       transport. Runner-returned `output` re-entering an agent loop MUST be fenced
@@ -278,7 +286,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/envelope-refusal-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/envelope-refusal-shape.test.ts
     note: |
       RFC 0032 §B.3 + §D + §G. `envelope.refusal.refusalText` MUST be
       passed through the host's BYOK redaction harness AND the
@@ -301,7 +309,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/envelope-recovery-applied.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/envelope-recovery-applied.test.ts
     note: |
       RFC 0032 §B.6 + §G. `envelope.recovery.applied` payloads MUST NOT
       carry the recovered envelope content or any substring from the
@@ -352,7 +360,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/chat-card-pack-execution.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/chat-card-pack-execution.test.ts
     note: |
       RFC 0071 Phase 2 §"Trust boundary". A chat card pack (`kind: "card"`)
       composes a prompt by substituting card inputs into `prompt.template` /
@@ -522,7 +530,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
     note: |
       Error.message and Error.stack sanitized before recordException.
       Host implementations must apply the same redaction contract to their
@@ -535,9 +543,9 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
-      - conformance/src/scenarios/secret-leakage-otel-attribute.test.ts
-      - conformance/src/scenarios/otel-collector-canary-inspection.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/secret-leakage-otel-attribute.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/otel-collector-canary-inspection.test.ts
     note: |
       Graduated reference-impl → protocol on 2026-05-21 via RFC 0034 §C:
       conformance gates on capabilities.observability.testSeams.otelScrape;
@@ -564,8 +572,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
-      - conformance/src/scenarios/auth.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth.test.ts
       - conformance/src/scenarios/v2-secret-canary-absent.test.ts
     note: |
       Canonical error envelope's message field MUST NOT leak material.
@@ -587,7 +595,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/auth.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth.test.ts
     note: |
       Auth-middleware log lines must not echo Bearer header content.
       Upstream (cite checked live 2026-09-22; informative, the OpenWOP rule
@@ -606,7 +614,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/debugBundle.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/debugBundle.test.ts
     note: |
       Debug bundles inherit redaction per spec/v1/debug-bundle.md
       §"Redaction guarantees". The v1.0 conformance baseline plants a
@@ -620,9 +628,9 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
-      - conformance/src/scenarios/secret-leakage-otel-attribute.test.ts
-      - conformance/src/scenarios/otel-collector-canary-inspection.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/envelope-reasoning-secret-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/secret-leakage-otel-attribute.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/otel-collector-canary-inspection.test.ts
     note: |
       Graduated reference-impl → protocol on 2026-05-21 via RFC 0034 §C:
       conformance gates on capabilities.observability.testSeams.debugBundleExport;
@@ -660,8 +668,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
-      - conformance/src/scenarios/stream-modes.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/stream-modes.test.ts
     note: |
       SSE chunks forwarded from a provider must pass through sanitizer.
     witness: witnessable-gated
@@ -672,7 +680,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
     note: |
       SSE error chunks must pass through sanitizer.
     witness: witnessable-gated
@@ -779,8 +787,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/approval-payload.test.ts
-      - conformance/src/scenarios/interrupt-approval.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/approval-payload.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/interrupt-approval.test.ts
     note: |
       Refine resume resets quorum on the upstream gate.
     witness: witnessable-unaided
@@ -791,8 +799,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/approval-payload.test.ts
-      - conformance/src/scenarios/identity-passthrough.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/approval-payload.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/identity-passthrough.test.ts
       - conformance/src/scenarios/v2-attribution-host-derived.test.ts
     note: |
       decidedBy must be host-derived; client-supplied value ignored.
@@ -820,7 +828,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/interrupt-approval.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/interrupt-approval.test.ts
     note: |
       MCP tool responses must not advance HITL gates.
     witness: witnessable-gated
@@ -831,7 +839,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/interrupt-approval.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/interrupt-approval.test.ts
     note: |
       LLM-emitted approval-resolution envelopes rejected; HITL only.
     witness: witnessable-gated
@@ -842,7 +850,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/agent-live-allowlist-enforced.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-live-allowlist-enforced.test.ts
     note: |
       Tool-call envelopes validated against workflow's tools allowlist.
       Host-side enforcement: the host MUST validate every LLM-emitted
@@ -862,7 +870,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/agent-manifest-role-profile.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-manifest-role-profile.test.ts
     note: |
       RFC 0131 §B. A `role: "skill"` `AgentManifest` MUST declare `handoff`
       and MUST NOT declare `memoryShape.conversation`/`memoryShape.longTerm`
@@ -887,7 +895,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/agentPackHandoffSchemaValidation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agentPackHandoffSchemaValidation.test.ts
     note: |
       When an `AgentManifest` carries `handoff.taskSchemaRef` and/or
       `handoff.returnSchemaRef` (RFC 0003 §D), the host MUST validate
@@ -910,7 +918,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/agents-run-tool-allowlist.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agents-run-tool-allowlist.test.ts
     note: |
       `core.openwop.agents.run` MUST refuse `inputs.tools[]` entries with
       a function-typed `handler` property. Tools MUST be structured
@@ -935,7 +943,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/identity-passthrough.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/identity-passthrough.test.ts
       - conformance/src/scenarios/v2-attribution-host-derived.test.ts
     note: |
       tenantId / workspaceId derived from auth principal; envelope-supplied
@@ -986,7 +994,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/exec-not-protocol-tier.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/exec-not-protocol-tier.test.ts
       - conformance/src/scenarios/v2-exec-not-protocol-tier.test.ts
     note: |
       RFC 0069. Arbitrary-command (`exec`-class) execution MUST NOT be a
@@ -1014,7 +1022,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     note: |
       Registry rejects manifest_name_mismatch.
     witness: witnessable-unaided
@@ -1025,7 +1033,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     note: |
       Registry rejects manifest_version_mismatch.
     witness: witnessable-unaided
@@ -1036,7 +1044,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     note: |
       Tarball size cap enforced; tarball_too_large on overrun.
     witness: witnessable-unaided
@@ -1047,7 +1055,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1056,7 +1064,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1065,7 +1073,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     note: |
       Tarballs with `..` or absolute paths rejected by registry validation.
       maliciousManifest.test.ts will add adversarial coverage.
@@ -1077,7 +1085,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry-publish.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry-publish.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1121,7 +1129,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1130,7 +1138,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/pack-registry.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/pack-registry.test.ts
     note: |
       Yanked versions return 404 signature_not_available per
       openwop/openwop@434c8f2.
@@ -1215,8 +1223,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-no-host-process-escape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-no-host-process-escape.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 4. Sandboxed code MUST NOT spawn host
@@ -1255,8 +1263,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-no-network-escape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-no-network-escape.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 3. Sandboxed code MUST NOT initiate
@@ -1275,8 +1283,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-no-host-fs-escape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-no-host-fs-escape.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 1. Sandboxed code MUST NOT read or write
@@ -1294,8 +1302,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-no-host-env-leak.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-no-host-env-leak.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 2. Host environment variables MUST NOT
@@ -1314,8 +1322,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-timeout.test.ts
-      - conformance/src/scenarios/sandbox-timeout-cap.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-timeout.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-timeout-cap.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 6. Exceeding capabilities.sandbox
@@ -1340,9 +1348,9 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-memory-cap.test.ts
-      - conformance/src/scenarios/wasm-pack-memory-cap.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-memory-cap.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/wasm-pack-memory-cap.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 5. Exceeding capabilities.sandbox
@@ -1362,8 +1370,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/sandbox-wasm-isolation.test.ts
-      - conformance/src/scenarios/sandbox-no-cross-pack-mutation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-wasm-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sandbox-no-cross-pack-mutation.test.ts
       - conformance/src/scenarios/v2-pack-isolation.test.ts
     note: |
       RFC 0035 §A invariant 8. Sandboxed code from pack A MUST NOT
@@ -1381,7 +1389,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/redaction.test.ts
     note: |
       Pack output treated as untrusted; downstream prompt-injection
       invariants apply (cross-references prompt-injection-* ids).
@@ -1393,7 +1401,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/approval-payload.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/approval-payload.test.ts
 
   # ===== Provider Policy =====
     witness: witnessable-unaided
@@ -1404,7 +1412,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     note: |
       All LLM provider invocations must invoke resolver.
     witness: witnessable-unaided
@@ -1431,7 +1439,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1440,7 +1448,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1481,7 +1489,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1490,7 +1498,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1515,7 +1523,7 @@ invariants:
     severity: medium
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/policies.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/policies.test.ts
     witness: witnessable-unaided
     witnessReview: initial-mechanical-2026-09-02
 
@@ -1573,7 +1581,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/mcp-toolcall-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-toolcall-redaction.test.ts
     note: |
       Hosts advertising `mcpClient` MUST declare `trustBoundary:
       "untrusted"` so downstream LLM consumers treat tool content as
@@ -1593,7 +1601,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/http-client-ssrf.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/http-client-ssrf.test.ts
       - conformance/src/scenarios/v2-safefetch-ssrf-refused.test.ts
     note: |
       Hosts advertising `capabilities.httpClient` MUST declare
@@ -1626,7 +1634,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/idempotency-key-determinism.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/idempotency-key-determinism.test.ts
     note: |
       `core.openwop.http.idempotency-key` MUST be deterministic in
       `(runId, nodeId, payload)` — same logical request → same key, so
@@ -1651,8 +1659,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/idempotency.test.ts
-      - conformance/src/scenarios/idempotencyRetry.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/idempotency.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/idempotencyRetry.test.ts
       - conformance/src/scenarios/v2-idempotency-in-flight.test.ts
     note: |
       RFC 0150 §A / `spec/v1/idempotency.md` §"Record shape, digest, and
@@ -1682,7 +1690,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/idempotency.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/idempotency.test.ts
     note: |
       RFC 0150 §A / `spec/v1/idempotency.md` §"Keyspace separation". A
       caller-supplied `Idempotency-Key` MUST NOT be able to name, claim, or
@@ -1747,7 +1755,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-compensation.md
     tests:
-      - conformance/src/scenarios/idempotency-concurrent-claim.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/idempotency-concurrent-claim.test.ts
     note: |
       RFC 0150 §B / `spec/v1/idempotency.md` §"Concurrent duplicates
       (Layer 2)" (v1.7). The persist that guards a side effect MUST be an
@@ -1917,7 +1925,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/a2a-version-negotiation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/a2a-version-negotiation.test.ts
       - conformance/src/scenarios/v2-negotiation-decided-emitted.test.ts
       - conformance/src/scenarios/v2-negotiation-decided-inbound.test.ts
     note: |
@@ -1940,7 +1948,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/mcp-version-negotiation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-version-negotiation.test.ts
       - conformance/src/scenarios/v2-negotiation-decided-emitted.test.ts
       - conformance/src/scenarios/v2-negotiation-decided-inbound.test.ts
     note: |
@@ -1963,7 +1971,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-replay.md
     tests:
-      - conformance/src/scenarios/replay-fanout-suppression.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/replay-fanout-suppression.test.ts
     note: |
       `replay.md` §"Host-initiated fan-out is an external effect". A host that
       projects its event log outward — webhook delivery, outbound streams,
@@ -1985,7 +1993,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-compensation.md
     tests:
-      - conformance/src/scenarios/compensation-behavior.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/compensation-behavior.test.ts
       - conformance/src/scenarios/v2-compensation-unwind.test.ts
     note: |
       RFC 0151 §F. Replay defaults MUST use recorded compensation
@@ -2003,7 +2011,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-compensation.md
     tests:
-      - conformance/src/scenarios/compensation-recovery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/compensation-recovery.test.ts
     note: |
       RFC 0151 §C. An inverse action's identity is the tuple
       (tenantId, runId, forwardLogicalInvocationId, compensationOrdinal,
@@ -2022,7 +2030,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-compensation.md
     tests:
-      - conformance/src/scenarios/compensation-recovery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/compensation-recovery.test.ts
     note: |
       RFC 0151 §E. Every operator action on a plan is an RFC 0049 decision
       bound to tenant + principal + action + planVersion; a principal MUST
@@ -2041,7 +2049,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-compensation.md
     tests:
-      - conformance/src/scenarios/compensation-recovery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/compensation-recovery.test.ts
     note: |
       RFC 0151 §B / §F. Inverse inputs derive from recorded facts; a host
       MUST NOT construct one from a prompt or model output during unwind or
@@ -2058,7 +2066,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/certification-bundle-non-vacuous.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/certification-bundle-non-vacuous.test.ts
     note: |
       RFC 0155 §F, the FLOOR half and named as such. A certification bundle
       MUST NOT be `certified` for a claimed profile whose floor is not fully
@@ -2081,7 +2089,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-workload-identity.md
     tests:
-      - conformance/src/scenarios/workload-identity-behavior.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/workload-identity-behavior.test.ts
     note: |
       RFC 0154 §B. A delegation MUST be bound to an audience and rejected
       when that audience is not this host. An identity minted for
@@ -2134,7 +2142,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-workload-identity.md
     tests:
-      - conformance/src/scenarios/workload-identity-chain-bounds.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/workload-identity-chain-bounds.test.ts
     note: |
       RFC 0154 §B "Bounds" / `auth.md`: a delegation chain in which a
       subject appears twice MUST be rejected (`delegation_chain_cyclic` on
@@ -2151,7 +2159,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-workload-identity.md
     tests:
-      - conformance/src/scenarios/workload-identity-chain-bounds.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/workload-identity-chain-bounds.test.ts
     note: |
       RFC 0154 §B "Bounds" / `auth.md`: the effective scopes at any hop
       MUST NOT exceed the scopes of the hop before it. Observable since
@@ -2171,7 +2179,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agentMemoryCrossTenantIsolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agentMemoryCrossTenantIsolation.test.ts
       - conformance/src/scenarios/v2-memory-cross-tenant-isolation.test.ts
     note: |
       RFC 0004 CTI-1: a host implementing `MemoryAdapter` MUST scope
@@ -2186,7 +2194,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agentMemoryRedactionContract.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agentMemoryRedactionContract.test.ts
     note: |
       RFC 0004 SR-1: hosts MUST substitute `[REDACTED:<id>]` placeholders
       for any BYOK credential material in `MemoryEntry.content` BEFORE
@@ -2203,7 +2211,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/memory-compaction-sr1-carry-forward.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/memory-compaction-sr1-carry-forward.test.ts
     note: |
       RFC 0012 §D (Active 2026-05-13). SR-1 applies transitively
       through compaction: when a host advertising
@@ -2226,7 +2234,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/aiEnvelope.redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/aiEnvelope.redaction.test.ts
     note: |
       `spec/v1/ai-envelope.md` §"Redaction (SR-1 carry-forward)"
       (FINAL v1.1 since 2026-05-18 via RFC 0021; first cut 2026-05-17).
@@ -2257,7 +2265,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/kv-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/kv-cross-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-storage-cross-tenant-isolation.test.ts
     note: |
       RFC 0015 §B point 1: hosts advertising `capabilities.kvStorage.supported`
@@ -2274,7 +2282,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/queue-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/queue-cross-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-queue-cross-tenant-isolation.test.ts
     note: |
       RFC 0017 §C: hosts advertising `capabilities.queueBus.supported` MUST
@@ -2290,8 +2298,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/workspace-cross-tenant-isolation.test.ts
-      - conformance/src/scenarios/workspace-cross-tenant-isolation-blackbox.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/workspace-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/workspace-cross-tenant-isolation-blackbox.test.ts
       - conformance/src/scenarios/v2-workspace-scope-from-identity.test.ts
     note: |
       RFC 0059 §E WCT-1: hosts advertising `capabilities.workspace.supported`
@@ -2318,7 +2326,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-provider-policy.md
     tests:
-      - conformance/src/scenarios/prompt-prefix-cache.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/prompt-prefix-cache.test.ts
     note: |
       RFC 0116: a host advertising `aiProviders.promptPrefixCache` MUST key its
       provider context cache by the pair `(resolved tenant, cachePrefixId)` —
@@ -2345,7 +2353,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/subrun-approval-fail-closed.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/subrun-approval-fail-closed.test.ts
     note: |
       RFC 0063 §C: when a `core.subWorkflow` declares `outputAttestation.
       requireApproval: true`, the host MUST suspend via an RFC 0051 `approval`
@@ -2367,7 +2375,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/sql-injection-rejection.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/sql-injection-rejection.test.ts
     note: |
       RFC 0018 §C: hosts advertising `capabilities.sql.supported` MUST reject
       non-parametric SQL queries that inline user input. The `ctx.db.sql.query`
@@ -2383,7 +2391,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/mcp-server-untrusted-args.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-server-untrusted-args.test.ts
     note: |
       RFC 0020 §D: hosts advertising `capabilities.mcp.serverMount.supported`
       MUST validate inbound `tools/call.arguments` against the tool's declared
@@ -2406,7 +2414,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/provider-usage.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/provider-usage.test.ts
     note: |
       RFC 0026 §D: hosts advertising `capabilities.providerUsage.supported`
       MUST NOT include credentialRef strings, hashed credential
@@ -2426,7 +2434,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/cost-attribution.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/cost-attribution.test.ts
     note: |
       `observability.md §"Cost attribution attributes"` (allowlist
       enforcement clause): hosts emitting `openwop.cost.*` attributes
@@ -2452,7 +2460,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/fs-path-traversal.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/fs-path-traversal.test.ts
       - conformance/src/scenarios/v2-fs-sandbox-escape-refused.test.ts
     note: |
       RFC 0014 §B + §C: hosts advertising `capabilities.fs.supported`
@@ -2475,7 +2483,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/credential-payload-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/credential-payload-redaction.test.ts
     note: |
       RFC 0046 §C.1: hosts advertising `capabilities.credentials.supported`
       MUST resolve a credential reference (`{ ref, scope }`) into the node
@@ -2498,7 +2506,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/auth-subject-link.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link.test.ts
       - conformance/src/scenarios/v2-subject-link-record.test.ts
     note: |
       RFC 0159 §A.3 (auth-profiles.md §Subject linking): on a host advertising
@@ -2520,8 +2528,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/auth-subject-link-key-class.test.ts
-      - conformance/src/scenarios/auth-subject-link.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link-key-class.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link.test.ts
       - conformance/src/scenarios/v2-auth-subject-link-key.test.ts
     note: |
       RFC 0163 §A / RFC 0159 §A.2 (RFC 0164: any host advertising both
@@ -2542,7 +2550,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/auth-subject-link-key-class.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link-key-class.test.ts
     note: |
       RFC 0163 §B: a subject link MUST NOT form unless the SAML assertion's
       signed `<saml:Issuer>` entityID equals the IdP entityID bound to the SCIM
@@ -2561,8 +2569,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/auth-subject-link.test.ts
-      - conformance/src/scenarios/auth-subject-link-key-class.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link-key-class.test.ts
     note: |
       RFC 0164 §A.1/§A.3 (auth-profiles.md §Subject linking): a host that
       advertises BOTH `openwop-auth-saml` and `openwop-auth-scim` MUST honour
@@ -2587,8 +2595,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/authorization-fail-closed.test.ts
-      - conformance/src/scenarios/tool-hooks-authorization-fail-closed.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/authorization-fail-closed.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/tool-hooks-authorization-fail-closed.test.ts
       - conformance/src/scenarios/v2-tool-authorization-fail-closed.test.ts
     note: |
       RFC 0049 §C: hosts advertising `capabilities.authorization.supported`
@@ -2616,7 +2624,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/prompt-mutation-workspace-membership-enforced.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/prompt-mutation-workspace-membership-enforced.test.ts
     note: |
       `prompts.md` §"Discovery & distribution" §"REST endpoints" §"Workspace
       membership on workspace-scoped reads and writes": hosts advertising
@@ -2654,7 +2662,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/prompt-read-workspace-membership-enforced.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/prompt-read-workspace-membership-enforced.test.ts
     note: |
       `prompts.md` §"Discovery & distribution" §"REST endpoints" §"Workspace
       membership on workspace-scoped reads and writes": hosts advertising
@@ -2694,7 +2702,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/table-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/table-cross-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-storage-cross-tenant-isolation.test.ts
     note: |
       RFC 0016 §B point 1: hosts advertising `capabilities.tableStorage.supported`
@@ -2713,7 +2721,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/blob-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/blob-cross-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-storage-cross-tenant-isolation.test.ts
     note: |
       RFC 0019 §B point 1: hosts advertising `capabilities.blobStorage.supported`
@@ -2731,7 +2739,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/cache-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/cache-cross-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-storage-cross-tenant-isolation.test.ts
     note: |
       RFC 0019 §B point 2: hosts advertising `capabilities.cache.supported`
@@ -2749,7 +2757,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/auth-api-key-rotation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-api-key-rotation.test.ts
     note: |
       auth-profiles.md §"openwop-auth-api-key-rotation" §"Canary
       redaction": when a host rejects a bearer token, the 401
@@ -2775,8 +2783,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/replay-llm-cache-key.test.ts
-      - conformance/src/scenarios/replay-llm-cache-key-portable.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/replay-llm-cache-key.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/replay-llm-cache-key-portable.test.ts
       - conformance/src/scenarios/v2-replay-llm-cache-key.test.ts
     note: |
       RFC 0041 §A + §E. The LLM cache-key recipe per
@@ -2798,7 +2806,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/feedback-cross-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/feedback-cross-tenant-isolation.test.ts
     note: |
       RFC 0056 §E. An annotation is visible only within its run's tenant; a
       GET /v1/runs/{runId}/annotations MUST NOT return annotations from a run
@@ -2844,7 +2852,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/feedback-correction-redaction.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/feedback-correction-redaction.test.ts
     note: |
       RFC 0056 §E. Annotation signal.correction and note are untrusted user
       content; secret-shaped material MUST be redacted under SR-1 before
@@ -2857,7 +2865,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/memory-attribution-no-content.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/memory-attribution-no-content.test.ts
     note: |
       RFC 0057 §C. A memory.written event payload MUST NOT carry the memory
       entry content or any BYOK-resolved secret material — identifiers
@@ -2872,7 +2880,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/memory-attribution-tenant-scoped.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/memory-attribution-tenant-scoped.test.ts
     note: |
       RFC 0057 §C. memory.written events appear only on the run event stream
       of the tenant that owns the run; no memoryRef/memoryId for one tenant's
@@ -2915,7 +2923,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agent-eval-suite-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-eval-suite-shape.test.ts
       - conformance/src/scenarios/v2-eval-trajectory-trials.test.ts
     note: |
       RFC 0081 §F. An EvalSummary (eval-summary.schema.json) and the
@@ -2941,7 +2949,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agent-verifier-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-verifier-shape.test.ts
     note: |
       RFC 0090 §A/§SECURITY. The `agent.verified` event
       (run-event-payloads.schema.json#/$defs/agentVerified) MUST NOT carry the
@@ -2960,7 +2968,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/egress-provenance-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/egress-provenance-shape.test.ts
     note: |
       RFC 0079 §A/§F. The CredentialProvenance descriptor
       (credential-provenance.schema.json) and the egress.decided event
@@ -2984,7 +2992,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/egress-audience-binding.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/egress-audience-binding.test.ts
     note: |
       RFC 0079 §C/§F (the confused-deputy guard — RFC 0076 §B's parked
       question). A host-issued credential MUST NOT be attached to an egress
@@ -3034,7 +3042,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/anonymous-actor-default-deny.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/anonymous-actor-default-deny.test.ts
     note: |
       RFC 0132 §C.1. An anonymous actor (owner.principalKind:"anonymous") MUST be
       granted ONLY the tools explicitly listed in the resolved public-surface
@@ -3059,7 +3067,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/anonymous-actor-no-secret-reach.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/anonymous-actor-no-secret-reach.test.ts
     note: |
       RFC 0132 §C.2/§C.3. An anonymous-actor tool call (either tier) MUST NOT
       resolve, return, or otherwise reach any secret / BYOK credential material,
@@ -3083,7 +3091,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/anonymous-actor-egress-guarded.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/anonymous-actor-egress-guarded.test.ts
     note: |
       RFC 0132 §C.3 (composes RFC 0079 egress-credential-audience-bound + RFC 0076
       §B safeFetch). An anon-initiated egress MUST ride the host's SSRF-guarded,
@@ -3107,7 +3115,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/anonymous-actor-write-gated.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/anonymous-actor-write-gated.test.ts
     note: |
       RFC 0132 §C.3. An anon bounded-write/egress tool (one that mutates durable
       state or performs outbound egress) MUST be behind a mandatory control: a
@@ -3132,7 +3140,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/anonymous-actor-audit-opaque.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/anonymous-actor-audit-opaque.test.ts
     note: |
       RFC 0132 §A/§D (RFC 0048 identifier-opacity + SR-1). The anon-session
       principal MUST be opaque, origin-bound, ephemeral, non-cross-linkable, and
@@ -3156,7 +3164,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-node-packs.md
     tests:
-      - conformance/src/scenarios/chain-subchain-cycle-rejected.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/chain-subchain-cycle-rejected.test.ts
     note: |
       RFC 0133 §"Sub-chain composition" — bounded recursion. A workflow-chain
       pack MAY declare `subChains[]` a host co-expands into co-registered child
@@ -3184,8 +3192,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/chain-subchain-sibling.test.ts
-      - conformance/src/scenarios/chain-subchain-fanout.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/chain-subchain-sibling.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/chain-subchain-fanout.test.ts
     note: |
       RFC 0133 §1.3 step 2 (CTI-1 parity). When a host co-registers a child chain
       during parent instantiation, the child workflow MUST be owned by — and
@@ -3221,7 +3229,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/budget-policy-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/budget-policy-shape.test.ts
       - conformance/src/scenarios/v2-budget-enforcement.test.ts
     note: |
       RFC 0084 §F. The budget.{reserved,consumed,threshold.crossed,exhausted}
@@ -3246,7 +3254,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agent-deployment-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-deployment-shape.test.ts
       - conformance/src/scenarios/v2-deployment-lifecycle.test.ts
     note: |
       RFC 0082 §D. The four deployment.{promoted,rolled-back,canary.adjusted,
@@ -3265,7 +3273,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agent-roster-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-roster-shape.test.ts
     note: |
       RFC 0086 §C. The roster.run.initiated attribution event MUST carry the
       standing agent's ids + persona + the trigger source ONLY (rosterId,
@@ -3283,7 +3291,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/agent-org-chart-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-org-chart-shape.test.ts
     note: |
       RFC 0087 §B. An agent's position in an org-chart — its department, its
       role, or any reportsTo edge into or out of it — MUST NOT grant, widen, or
@@ -3313,7 +3321,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/agent-deployment-lifecycle.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/agent-deployment-lifecycle.test.ts
       - conformance/src/scenarios/v2-deployment-lifecycle.test.ts
     note: |
       RFC 0082 §E. A deployment state transition (promote / rollback / pause)
@@ -3339,7 +3347,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/webhook-tenant-isolation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/webhook-tenant-isolation.test.ts
       - conformance/src/scenarios/v2-webhook-tenant-isolation.test.ts
     note: |
       RFC 0093 §A: a webhook subscription MUST receive only events from
@@ -3390,7 +3398,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/connection-pack-no-credential-material.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/connection-pack-no-credential-material.test.ts
       - conformance/src/scenarios/v2-connection-pack-manifest-guards.test.ts
     note: |
       RFC 0095 / connection-packs.md §Manifest clause 2. A connection-pack
@@ -3418,7 +3426,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/connection-pack-apihosts.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/connection-pack-apihosts.test.ts
       - conformance/src/scenarios/v2-connection-pack-manifest-guards.test.ts
     note: |
       RFC 0120 / connection-packs.md §Manifest items 11 + 13. A connection-pack
@@ -3446,7 +3454,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/connection-pack-apihosts.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/connection-pack-apihosts.test.ts
     note: |
       RFC 0120 / connection-packs.md §Manifest items 10 + 15. A host performing
       credential-bearing connector egress (an RFC 0045 action / brokered fetch)
@@ -3475,7 +3483,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/proposal-reviewable-learning.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/proposal-reviewable-learning.test.ts
       - conformance/src/scenarios/v2-proposal-lifecycle.test.ts
       - conformance/src/scenarios/v2-proposal-pack-readback.test.ts
     note: |
@@ -3504,7 +3512,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/proposal-reviewable-learning.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/proposal-reviewable-learning.test.ts
       - conformance/src/scenarios/v2-proposal-lifecycle.test.ts
       - conformance/src/scenarios/v2-proposal-pack-readback.test.ts
     note: |
@@ -3530,7 +3538,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/goal-standing-continuation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/goal-standing-continuation.test.ts
     note: |
       RFC 0097 / agent-runtime.md §"Standing goals" clause 2. A standing
       goal's continuation MUST be bounded: when `agents.goals.requiresBounds`
@@ -3551,7 +3559,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/goal-standing-continuation.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/goal-standing-continuation.test.ts
     note: |
       RFC 0097 / agent-runtime.md §"Standing goals" clause 1. A goal's
       completion MUST be determined by the judge declared in
@@ -3570,7 +3578,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/export-bundle-portability.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/export-bundle-portability.test.ts
     note: |
       RFC 0098 / portability.md §Invariants clause 1. An export bundle MUST
       NOT contain credential VALUES. `connection-ref` items carry only
@@ -3595,7 +3603,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/trigger-ingestion.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/trigger-ingestion.test.ts
     note: |
       RFC 0099 §F.4 / trigger-bridge.md §F.4. ANY host-side fetch the
       external-event ingestion path performs (webhook verification callback,
@@ -3630,7 +3638,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/trigger-ingestion.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/trigger-ingestion.test.ts
     note: |
       RFC 0099 §F.4 / trigger-bridge.md §F.4. The inbound external-event body,
       headers, email content, and form fields MUST NOT appear on any `run.*` /
@@ -3660,7 +3668,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/a2a-task-roundtrip.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/a2a-task-roundtrip.test.ts
       - conformance/src/scenarios/v2-a2a-operation-map.test.ts
     note: |
       RFC 0100 §4 / a2a-integration.md §"Async / durable Tasks". A
@@ -3765,7 +3773,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/localized-content-delivery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/localized-content-delivery.test.ts
     note: |
       RFC 0103 §F (`localized-content.md`). The public, cacheable content
       delivery path (`GET /v1/content/pages/{slug}`) MUST serve
@@ -3783,7 +3791,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/localized-content-delivery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/localized-content-delivery.test.ts
     note: |
       RFC 0103 §F (`localized-content.md`). Every content read and write MUST
       be scoped to the resolved tenant (credential-derived per RFC 0048 when
@@ -3799,7 +3807,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/localized-content-delivery.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/localized-content-delivery.test.ts
     note: |
       RFC 0103 §F (`localized-content.md`). A request for a
       `slug`/`pageId`/`sectionId` that exists under a DIFFERENT tenant MUST
@@ -3815,7 +3823,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/voice-event-payloads-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/voice-event-payloads-shape.test.ts
     note: |
       RFC 0106 §F INV-2. Every live-transcript emission (interim AND final) —
       `voice.transcript` and `voice.turn_commit.finalText` — is UNTRUSTED ingress
@@ -3836,7 +3844,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/voice-interim-not-durable.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/voice-interim-not-durable.test.ts
     note: |
       RFC 0106 §F INV-1. Non-final transcript (`voice.transcript` with
       `isFinal: false`) MUST NOT be persisted to durable memory, the
@@ -3861,7 +3869,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/voice-bargein-no-partial-leak.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/voice-bargein-no-partial-leak.test.ts
     note: |
       RFC 0106 §F INV-3. A barge-in / stream cancellation (`voice.cancelled`)
       MUST NOT emit partial tool outputs or partial un-guardrailed model output,
@@ -3881,7 +3889,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/voice-streamref-tenant-bound.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/voice-streamref-tenant-bound.test.ts
     note: |
       RFC 0106 §F INV-4. A `streamRef` MUST be bound to exactly one tenant +
       session for its lifetime; no buffered audio or interim transcript may be
@@ -3906,7 +3914,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/frontend-plugin-packs.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/frontend-plugin-packs.test.ts
       - conformance/src/scenarios/v2-ui-plugin-boundary.test.ts
     note: |
       `frontend-plugin-packs.md` §Isolation (amended by RFC 0119): a host
@@ -3944,7 +3952,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/frontend-plugin-packs.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/frontend-plugin-packs.test.ts
       - conformance/src/scenarios/v2-ui-plugin-boundary.test.ts
     note: |
       `frontend-plugin-packs.md` §Security: absent declared `connectSrc`
@@ -3968,7 +3976,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/frontend-plugin-packs.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/frontend-plugin-packs.test.ts
       - conformance/src/scenarios/v2-ui-plugin-boundary.test.ts
     note: |
       `frontend-plugin-packs.md` §Host-RPC: the host MUST reject any `ui-plugin/1`
@@ -3992,7 +4000,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/frontend-plugin-packs.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/frontend-plugin-packs.test.ts
       - conformance/src/scenarios/v2-ui-plugin-boundary.test.ts
     note: |
       `frontend-plugin-packs.md` §Security: no BYOK credential material EVER
@@ -4016,7 +4024,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/test-seam-unauthenticated.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/test-seam-unauthenticated.test.ts
     note: |
       `host-sample-test-seams.md` §"Production safety (normative)": an ENABLED
       seam MUST apply the same authentication and tenant resolution as the
@@ -4063,7 +4071,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/a2a-card-runtime-consistency.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/a2a-card-runtime-consistency.test.ts
     note: |
       RFC 0152 §C. The Agent Card a host publishes and the runtime it
       actually serves MUST NOT drift: supportedInterfaces[].protocolVersion
@@ -4082,7 +4090,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/a2a-peer-authority.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/a2a-peer-authority.test.ts
       - conformance/src/scenarios/v2-a2a-operation-map.test.ts
     note: |
       RFC 0152 §E. Content a peer returns — a message asserting an approval,
@@ -4102,7 +4110,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
-      - conformance/src/scenarios/mcp-cache-tenant-scope.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-cache-tenant-scope.test.ts
       - conformance/src/scenarios/v2-mcp-mount-map.test.ts
     note: |
       RFC 0153 §D. A cacheable MCP list result MUST be labelled honestly:
@@ -4122,7 +4130,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/mcp-extension-opacity.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-extension-opacity.test.ts
       - conformance/src/scenarios/v2-mcp-mount-map.test.ts
     note: |
       RFC 0153 §D. An MCP extension is opaque by default: an unknown _meta
@@ -4141,8 +4149,8 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/mcp-extension-opacity.test.ts
-      - conformance/src/scenarios/mcp-current-auth-boundary.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-extension-opacity.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-current-auth-boundary.test.ts
       - conformance/src/scenarios/v2-mcp-mount-map.test.ts
     note: |
       RFC 0153 §E — the MCP counterpart of a2a-peer-no-authority-escalation.
@@ -4160,8 +4168,8 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-prompt-injection.md
     tests:
-      - conformance/src/scenarios/mcp-2026-07-28-discover.test.ts
-      - conformance/src/scenarios/mcp-stateless-request.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-2026-07-28-discover.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/mcp-stateless-request.test.ts
       - conformance/src/scenarios/v2-mcp-mount-map.test.ts
     note: |
       RFC 0153 §B. Under 2026-07-28 the routing headers MUST agree with the
@@ -4189,7 +4197,7 @@ invariants:
     severity: critical
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/owner-subject-shape.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/owner-subject-shape.test.ts
       - conformance/src/scenarios/v2-owner-subject-required.test.ts
     note: |
       RFC 0165 §B.2. `owner.subject.subjectId` MUST be an opaque, stable,
@@ -4207,7 +4215,7 @@ invariants:
     severity: high
     threat_model: SECURITY/threat-model-auth-profiles.md
     tests:
-      - conformance/src/scenarios/auth-subject-link.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/auth-subject-link.test.ts
     note: |
       RFC 0165 §B.3, §B.6. A synthesized legacy subject (`issuer:
       "urn:openwop:legacy"`, minted for runs that predate `owner.subject`
@@ -4932,7 +4940,7 @@ invariants:
     threat_model: SECURITY/threat-model-secret-leakage.md
     tests:
       - conformance/src/scenarios/v2-telemetry-export.test.ts
-      - conformance/src/scenarios/otel-collector-canary-inspection.test.ts
+      - openwop@v2.49.16:conformance/src/scenarios/otel-collector-canary-inspection.test.ts
     note: |
       RFC 0262 §E. A host advertising the v2 `telemetry` family MUST NOT put
       credential material or a resolved secret in any span name, span

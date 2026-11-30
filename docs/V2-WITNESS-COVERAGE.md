@@ -12,7 +12,7 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 - **At v1 end-of-support:** the 0 v1-only families, and the 0 obligation units attributed to them, lose their only witness.
 - **Obligation units (900 in `spec/v2/core/`):** 640 (71%) sit in a section a major-2 scenario cites; 260 sit in 95 sections no major-2 scenario cites.
 - **Declaration links:** 0 core families declare `floorScenarios`; 2 declare `requirementIds`. The family-to-test link exists only in scenario code and citations, although `overview.md` §What a MUST means says every core MUST has an id in `requirements.json`.
-- **Scenarios:** 679 registered, 239 run at major 2. 39 major-2 citations name a v2 core section this script cannot match to a heading (see Citation gaps).
+- **Scenarios:** 240 registered, 240 run at major 2. 46 major-2 citations name a v2 core section this script cannot match to a heading (see Citation gaps).
 
 ## How to read it
 
@@ -26,76 +26,76 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 
 | Family | Witness class | Verdict | Units (v2-cited) | Major-2 witnesses | Major-1-only witnesses |
 | --- | --- | --- | --- | --- | --- |
-| `interrupt` | witnessable-gated | **v2-witnessed** | 49 (46) | `v2-approval-reject-disposition`, `v2-approver-enforced`, `v2-attribution-host-derived`, `v2-bound-id-kinds` +7 | `interrupt-approver-routing` |
-| `production` | witnessable-gated | **v2-witnessed** | 49 (34) | `jcs-vectors`, `v2-bundle-v3-signed`, `v2-coherence-not-in-bundle`, `v2-production-backpressure` +2 | `grpc-transport`, `production-backpressure`, `production-retention-expiry` |
-| `webhooks` | witnessable-gated | **v2-witnessed** | 38 (38) | `inbound-credential-no-passthrough`, `v2-a2a-operation-map`, `v2-bound-id-kinds`, `v2-host-event-delivery` +14 | `webhook-negative`, `webhook-sig-algorithm`, `webhook-signed-delivery`, `webhook-tenant-isolation` |
-| `packs` | claims-check | **v2-witnessed** | 36 (30) | `v2-manifest-ceiling-refused`, `v2-manifest-hatch-carried`, `v2-peer-dependency-declared`, `v2-registry-lifecycle` +1 | `pack-registry-isolation` |
-| `replay` | witnessable-gated | **v2-witnessed** | 36 (20) | `v2-a2a-push-delivery`, `v2-all-terminals-skipped`, `v2-approval-reject-disposition`, `v2-bounded-loopback` +13 | `conversationReplayDeterminism`, `feedback-fork-not-copied`, `replay-fanout-suppression`, `replay-side-effect-suppression` |
-| `eventLog` | claims-check | **v2-witnessed** | 35 (28) | `v2-era-2-append-vocabulary`, `v2-era-key`, `v2-era-stamp-universal`, `v2-event-log-family` +4 | `cross-engine-append-behavior`, `cross-engine-append-ordering`, `multi-region-idempotency` |
-| `aiProviders` | witnessable-gated | **v2-witnessed** | 27 (13) | `v2-ai-providers-advertisement`, `v2-provider-output-reliability`, `v2-structured-output-advertisement` | `ai-envelope-shape`, `aiproviders-selfhosted-honesty`, `aiproviders-subscription-scope`, `byok-auth-modes` +12 |
-| `idempotency` | witnessable-gated | **v2-witnessed** | 25 (20) | `v2-bound-id-kinds`, `v2-compensation-unwind`, `v2-effect-identity-business-key`, `v2-effect-ledger-keying` +3 | `compensation-recovery`, `multi-region-idempotency-behavior`, `multi-region-idempotency`, `replay-llm-cache-key` +1 |
-| `multiAgent` | claims-check | **v2-witnessed** | 19 (0) | `context-budget-transcript-bound`, `context-summarization-replay`, `v2-dispatch-input-mapping`, `v2-dispatch-loop` +4 | `agent-loop-iteration-monotonic`, `agent-loop-stateful-resume`, `agent-loop-version5-shape`, `agent-loop-workspace-snapshot` +11 |
-| `i18n` | witnessable-gated | **v2-witnessed** | 17 (4) | `v2-i18n-negotiation`, `v2-localized-content-delivery` | `i18n-negotiation`, `localized-content-delivery` |
-| `prompts` | witnessable-gated | **v2-witnessed** | 16 (6) | `v2-prompt-all-four-kinds-events`, `v2-prompt-end-to-end-events`, `v2-prompt-list-and-fetch`, `v2-prompt-mutable-lifecycle` +4 | `prompt-all-four-kinds-events`, `prompt-composed-secret-redaction`, `prompt-composed-trust-marker`, `prompt-end-to-end-events` +11 |
-| `secrets` | witnessable-gated | **v2-witnessed** | 16 (16) | `v2-secret-canary-absent`, `v2-secrets-run-witness`, `v2-telemetry-export` | `envelope-reasoning-secret-redaction`, `secret-leakage-otel-attribute` |
-| `toolCatalog` | witnessable-gated | **v2-witnessed** | 14 (11) | `auth-challenge-no-oracle`, `tool-catalog-compact-projection`, `tool-catalog-projection`, `tool-descriptor-shape` +2 | `tool-session-lifecycle` |
-| `oauth` | witnessable-gated | **v2-witnessed** | 13 (11) | `v2-a2a-operation-map`, `v2-credential-interrupt`, `v2-mcp-mount-map`, `v2-oauth-client-pkce-state-iss` +1 | `byok-auth-modes`, `oauth-authorization-code-roundtrip`, `oauth-capability-shape`, `oauth-connector-redaction` |
-| `memory` | witnessable-gated | **v2-witnessed** | 12 (12) | `context-budget-transcript-bound`, `context-summarization-replay`, `memory-attribution-replay-stable`, `v2-memory-cross-tenant-isolation` | `agentMemoryRedactionContract`, `agentMemoryRoundTrip`, `distillation-index-roundtrip`, `distillation-secret-carryforward` +14 |
-| `forms` | claims-check | **v2-witnessed** | 11 (1) | `v2-form-when-reuses-edge-conditions` | `form-content-instantiation` |
-| `artifactTypes` | witnessable-gated | **v2-witnessed** | 10 (0) | `v2-artifact-type-schema-url`, `v2-artifact-types-advertisement` | `artifact-type-pack-install`, `artifact-type-registration-source`, `artifact-type-store-emission`, `artifact-type-store-without-render` +1 |
-| `connections` | witnessable-gated | **v2-witnessed** | 10 (0) | `fixtures-valid`, `v2-provider-conflict` | `connection-pack-apihosts`, `connection-pack-manifest-valid`, `connection-pack-no-credential-material`, `connection-pack-write-reconsent` +1 |
-| `portability` | witnessable-gated | **v2-witnessed** | 8 (0) | `v2-portability-advertisement` | `export-bundle-portability` |
-| `selfHostedRunner` | witnessable-gated | **v2-witnessed** | 8 (0) | `v2-runner-frame-credential-free`, `v2-self-hosted-runner-advertisement` | `self-hosted-runner` |
-| `anonymousActor` | seam-gated | **v2-witnessed** | 7 (0) | `v2-mcp-mount-map` | `anonymous-actor-audit-opaque`, `anonymous-actor-default-deny`, `anonymous-actor-egress-guarded`, `anonymous-actor-no-secret-reach` +4 |
-| `httpClient` | witnessable-gated | **v2-witnessed** | 7 (7) | `v2-safefetch-ssrf-refused` | `egress-audience-binding`, `egress-decision-content-free`, `http-client-ssrf`, `safefetch-behavior` +1 |
+| `interrupt` | witnessable-gated | **v2-witnessed** | 49 (46) | `v2-approval-reject-disposition`, `v2-approver-enforced`, `v2-attribution-host-derived`, `v2-bound-id-kinds` +7 | – |
+| `production` | witnessable-gated | **v2-witnessed** | 49 (34) | `jcs-vectors`, `v2-bundle-v3-signed`, `v2-coherence-not-in-bundle`, `v2-production-backpressure` +2 | – |
+| `webhooks` | witnessable-gated | **v2-witnessed** | 38 (38) | `inbound-credential-no-passthrough`, `v2-a2a-operation-map`, `v2-bound-id-kinds`, `v2-host-event-delivery` +14 | – |
+| `packs` | claims-check | **v2-witnessed** | 36 (30) | `v2-manifest-ceiling-refused`, `v2-manifest-hatch-carried`, `v2-peer-dependency-declared`, `v2-registry-lifecycle` +1 | – |
+| `replay` | witnessable-gated | **v2-witnessed** | 36 (20) | `v2-a2a-push-delivery`, `v2-all-terminals-skipped`, `v2-approval-reject-disposition`, `v2-bounded-loopback` +13 | – |
+| `eventLog` | claims-check | **v2-witnessed** | 35 (28) | `v2-era-2-append-vocabulary`, `v2-era-key`, `v2-era-stamp-universal`, `v2-event-log-family` +4 | – |
+| `aiProviders` | witnessable-gated | **v2-witnessed** | 27 (13) | `v2-ai-providers-advertisement`, `v2-provider-output-reliability`, `v2-structured-output-advertisement` | – |
+| `idempotency` | witnessable-gated | **v2-witnessed** | 25 (20) | `v2-bound-id-kinds`, `v2-compensation-unwind`, `v2-effect-identity-business-key`, `v2-effect-ledger-keying` +3 | – |
+| `multiAgent` | claims-check | **v2-witnessed** | 19 (0) | `context-budget-transcript-bound`, `context-summarization-replay`, `v2-dispatch-input-mapping`, `v2-dispatch-loop` +4 | – |
+| `i18n` | witnessable-gated | **v2-witnessed** | 17 (4) | `v2-i18n-negotiation`, `v2-localized-content-delivery` | – |
+| `prompts` | witnessable-gated | **v2-witnessed** | 16 (6) | `v2-prompt-all-four-kinds-events`, `v2-prompt-end-to-end-events`, `v2-prompt-list-and-fetch`, `v2-prompt-mutable-lifecycle` +4 | – |
+| `secrets` | witnessable-gated | **v2-witnessed** | 16 (16) | `v2-secret-canary-absent`, `v2-secrets-run-witness`, `v2-telemetry-export` | – |
+| `toolCatalog` | witnessable-gated | **v2-witnessed** | 14 (11) | `auth-challenge-no-oracle`, `tool-catalog-compact-projection`, `tool-catalog-projection`, `tool-descriptor-shape` +2 | – |
+| `oauth` | witnessable-gated | **v2-witnessed** | 13 (11) | `v2-a2a-operation-map`, `v2-credential-interrupt`, `v2-mcp-mount-map`, `v2-oauth-client-pkce-state-iss` +1 | – |
+| `memory` | witnessable-gated | **v2-witnessed** | 12 (12) | `context-budget-transcript-bound`, `context-summarization-replay`, `memory-attribution-replay-stable`, `v2-memory-cross-tenant-isolation` | – |
+| `forms` | claims-check | **v2-witnessed** | 11 (1) | `v2-form-when-reuses-edge-conditions` | – |
+| `artifactTypes` | witnessable-gated | **v2-witnessed** | 10 (0) | `v2-artifact-type-schema-url`, `v2-artifact-types-advertisement` | – |
+| `connections` | witnessable-gated | **v2-witnessed** | 10 (0) | `fixtures-valid`, `v2-provider-conflict` | – |
+| `portability` | witnessable-gated | **v2-witnessed** | 8 (0) | `v2-portability-advertisement` | – |
+| `selfHostedRunner` | witnessable-gated | **v2-witnessed** | 8 (0) | `v2-runner-frame-credential-free`, `v2-self-hosted-runner-advertisement` | – |
+| `anonymousActor` | seam-gated | **v2-witnessed** | 7 (0) | `v2-mcp-mount-map` | – |
+| `httpClient` | witnessable-gated | **v2-witnessed** | 7 (7) | `v2-safefetch-ssrf-refused` | – |
 | `telemetry` | witnessable-gated | **v2-witnessed** | 7 (0) | `v2-telemetry-export` | – |
-| `workspace` | witnessable-gated | **v2-witnessed** | 7 (7) | `v2-workspace-scope-from-identity` | `agent-loop-iteration-monotonic`, `agent-loop-stateful-resume`, `agent-loop-version5-shape`, `agent-loop-workspace-snapshot` +4 |
-| `queueBus` | witnessable-gated | **v2-witnessed** | 5 (5) | `v2-queue-cross-tenant-isolation` | `queue-ack-nack-dlq`, `queue-cross-tenant-isolation`, `queue-publish-consume-roundtrip`, `stream-subscribe-from-beginning` |
-| `subWorkflow` | claims-check | **v2-witnessed** | 5 (5) | `v2-all-terminals-skipped`, `v2-sub-workflow-advertisement` | `dispatch-input-mapping`, `dispatchLoop` |
-| `workflowChainPacks` | witnessable-gated | **v2-witnessed** | 5 (1) | `v2-chain-pin-exact` | `chain-subchain-fanout`, `workflow-chain-deferred-parameters`, `workflow-chain-expansion`, `workflow-chain-host-expansion` +2 |
+| `workspace` | witnessable-gated | **v2-witnessed** | 7 (7) | `v2-workspace-scope-from-identity` | – |
+| `queueBus` | witnessable-gated | **v2-witnessed** | 5 (5) | `v2-queue-cross-tenant-isolation` | – |
+| `subWorkflow` | claims-check | **v2-witnessed** | 5 (5) | `v2-all-terminals-skipped`, `v2-sub-workflow-advertisement` | – |
+| `workflowChainPacks` | witnessable-gated | **v2-witnessed** | 5 (1) | `v2-chain-pin-exact` | – |
 | `hostEvents` | witnessable-gated | **v2-witnessed** | 4 (4) | `v2-host-event-delivery`, `v2-host-event-strict-replay`, `v2-stream-mode-refusal` | – |
-| `mcp` | seam-gated | **v2-witnessed** | 4 (4) | `v2-interop-trace-context`, `v2-mcp-client-results`, `v2-mcp-mount-map`, `v2-mcp-tasks` +6 | `mcp-2026-07-28-discover`, `mcp-cache-tenant-scope`, `mcp-current-auth-boundary`, `mcp-extension-opacity` +9 |
-| `providerUsage` | witnessable-gated | **v2-witnessed** | 4 (0) | `v2-provider-usage-advertisement`, `v2-provider-usage-emission` | `provider-usage` |
-| `toolHooks` | witnessable-gated | **v2-witnessed** | 4 (4) | `v2-tool-authorization-fail-closed` | `safefetch-behavior`, `safefetch-live-audit`, `tool-hooks-authorization-fail-closed`, `tool-hooks-content-free` +4 |
-| `budget` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-budget-accounting`, `v2-budget-enforcement`, `v2-budget-exhaustion-facet`, `v2-configurable-closed` +1 | `budget-enforcement`, `budget-policy-shape` |
-| `fs` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-fs-sandbox-escape-refused` | `fs-path-traversal` |
-| `heartbeat` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-stream-mode-refusal` | `heartbeat-capability-shape`, `heartbeat-fires-once-per-tick`, `heartbeat-idempotent-no-spam`, `heartbeat-runtime-bound` |
+| `mcp` | seam-gated | **v2-witnessed** | 4 (4) | `v2-interop-trace-context`, `v2-mcp-client-results`, `v2-mcp-mount-map`, `v2-mcp-tasks` +6 | – |
+| `providerUsage` | witnessable-gated | **v2-witnessed** | 4 (0) | `v2-provider-usage-advertisement`, `v2-provider-usage-emission` | – |
+| `toolHooks` | witnessable-gated | **v2-witnessed** | 4 (4) | `v2-tool-authorization-fail-closed` | – |
+| `budget` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-budget-accounting`, `v2-budget-enforcement`, `v2-budget-exhaustion-facet`, `v2-configurable-closed` +1 | – |
+| `fs` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-fs-sandbox-escape-refused` | – |
+| `heartbeat` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-stream-mode-refusal` | – |
 | `loopback` | witnessable-gated | **v2-witnessed** | 3 (0) | `v2-bounded-loopback` | – |
-| `modelCapabilities` | witnessable-gated | **v2-witnessed** | 3 (0) | `v2-model-capabilities-advertisement`, `v2-model-capability-insufficient` | `envelope-variant-discriminator-static`, `model-capability-insufficient`, `model-capability-substituted`, `node-module-required-capabilities-shape` |
-| `multiPartyConversation` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-multi-party-conversation-advertisement`, `v2-multi-party-council` | `multi-party-conversation-behavioral`, `multi-party-conversation-shape` |
-| `nodePackRuntimes` | claims-check | **v2-witnessed** | 3 (2) | `v2-node-pack-runtimes-advertisement`, `v2-wasm-abi-reject`, `v2-wasm-memory-cap` | `wasm-pack-abi-version-rejection`, `wasm-pack-invoke-completed`, `wasm-pack-invoke-suspended`, `wasm-pack-load` +2 |
+| `modelCapabilities` | witnessable-gated | **v2-witnessed** | 3 (0) | `v2-model-capabilities-advertisement`, `v2-model-capability-insufficient` | – |
+| `multiPartyConversation` | witnessable-gated | **v2-witnessed** | 3 (3) | `v2-multi-party-conversation-advertisement`, `v2-multi-party-council` | – |
+| `nodePackRuntimes` | claims-check | **v2-witnessed** | 3 (2) | `v2-node-pack-runtimes-advertisement`, `v2-wasm-abi-reject`, `v2-wasm-memory-cap` | – |
 | `nosql` | claims-check | **v2-witnessed** | 3 (0) | `v2-storage-cross-tenant-isolation` | – |
-| `sql` | witnessable-gated | **v2-witnessed** | 3 (0) | `v2-storage-cross-tenant-isolation` | `sql-injection-rejection`, `sql-transaction-atomicity` |
-| `agents` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-a2a-agent-cards`, `v2-agent-org-chart-served-shape`, `v2-agents-fan-out-waves`, `v2-agents-fan-out` +2 | `agent-capability-degraded-projection`, `agent-channel-dispatch`, `agent-deployment-lifecycle`, `agent-eval-run` +17 |
-| `channelPresence` | witnessable-gated | **v2-witnessed** | 2 (2) | `v2-channel-presence-advertisement`, `v2-channel-presence-delivery`, `v2-host-event-delivery` | `channel-presence-behavioral`, `channel-presence-shape` |
-| `conversationPrimitive` | claims-check | **v2-witnessed** | 2 (0) | `v2-conversation-turn-model-provenance`, `v2-conversation-turn-parts` | `conversationCapabilityNegotiation`, `conversationLifecycle`, `conversationReplayDeterminism`, `conversationVsLegacySuspend` +1 |
-| `dataResidency` | witnessable-gated | **v2-witnessed** | 2 (2) | `v2-data-residency-admission`, `v2-data-residency-advertisement` | `data-residency-admission` |
-| `feedback` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-run-annotation-not-event` | `feedback-capability-shape`, `feedback-correction-redaction`, `feedback-cross-tenant-isolation`, `feedback-fork-not-copied` +3 |
-| `kvStorage` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | `kv-atomic-increment`, `kv-cas`, `kv-cross-tenant-isolation`, `kv-ttl-expiry` |
-| `scheduling` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-scheduling-advertisement` | `scheduling-capability-shape`, `scheduling-cron-fires-once` |
-| `searchIndex` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | `search-bm25-roundtrip` |
-| `tableStorage` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | `table-cross-tenant-isolation`, `table-cursor-pagination`, `table-schema-enforcement` |
-| `vectorStore` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | `vector-knn-roundtrip` |
+| `sql` | witnessable-gated | **v2-witnessed** | 3 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `agents` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-a2a-agent-cards`, `v2-agent-org-chart-served-shape`, `v2-agents-fan-out-waves`, `v2-agents-fan-out` +2 | – |
+| `channelPresence` | witnessable-gated | **v2-witnessed** | 2 (2) | `v2-channel-presence-advertisement`, `v2-channel-presence-delivery`, `v2-host-event-delivery` | – |
+| `conversationPrimitive` | claims-check | **v2-witnessed** | 2 (0) | `v2-conversation-turn-model-provenance`, `v2-conversation-turn-parts` | – |
+| `dataResidency` | witnessable-gated | **v2-witnessed** | 2 (2) | `v2-data-residency-admission`, `v2-data-residency-advertisement` | – |
+| `feedback` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-run-annotation-not-event` | – |
+| `kvStorage` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `scheduling` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-scheduling-advertisement` | – |
+| `searchIndex` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `tableStorage` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `vectorStore` | witnessable-gated | **v2-witnessed** | 2 (0) | `v2-storage-cross-tenant-isolation` | – |
 | `agentRuntime` | claims-check | **v2-witnessed** | 1 (0) | `v2-agent-runtime-advertisement` | – |
-| `blobStorage` | witnessable-gated | **v2-witnessed** | 1 (0) | `v2-storage-cross-tenant-isolation` | `blob-cross-tenant-isolation`, `blob-presign-expiry`, `blob-roundtrip` |
-| `conversationTurnModelProvenance` | witnessable-gated | **v2-witnessed** | 1 (1) | `v2-conversation-turn-model-provenance-advertisement`, `v2-conversation-turn-model-provenance` | `conversation-turn-model-provenance-shape` |
+| `blobStorage` | witnessable-gated | **v2-witnessed** | 1 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `conversationTurnModelProvenance` | witnessable-gated | **v2-witnessed** | 1 (1) | `v2-conversation-turn-model-provenance-advertisement`, `v2-conversation-turn-model-provenance` | – |
 | `promptLibrary` | claims-check | **v2-witnessed** | 1 (0) | `v2-prompt-library-advertisement` | – |
-| `a2a` | seam-gated | **v2-witnessed** | 0 (0) | `v2-a2a-agent-cards`, `v2-a2a-client-error-details`, `v2-a2a-operation-map`, `v2-a2a-push-delivery` +7 | `a2a-1-0-agent-card`, `a2a-1-0-task-roundtrip`, `a2a-card-runtime-consistency`, `a2a-peer-authority` +2 |
-| `auditLogIntegrity` | witnessable-gated | **v2-witnessed** | 0 (0) | `audit-checkpoint-signature`, `audit-log-integrity` | `strict-behavior-gate` |
-| `auth` | seam-gated | **v2-witnessed** | 0 (0) | `audit-checkpoint-signature`, `audit-log-integrity`, `v2-assurance-downgrade-audited`, `v2-auth-subject-link-key` +4 | `auth-api-key-rotation`, `auth-mtls`, `auth-oauth2-client-credentials`, `auth-oidc-user-bearer` +6 |
-| `authorization` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-authorization-advertisement` | `approval-gate-flow`, `authorization-fail-closed`, `authorization-roles-shape`, `compensation-recovery` |
-| `cache` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-storage-cross-tenant-isolation` | `cache-cross-tenant-isolation`, `cache-ttl-expiry` |
-| `compensation` | seam-gated | **v2-witnessed** | 0 (0) | `v2-compensation-read-projection`, `v2-compensation-unwind` | `chain-compensation-expansion`, `compensation-behavior`, `compensation-recovery`, `workflow-chain-host-expansion` |
-| `content` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-content-locale-keys`, `v2-localized-content-delivery` | `localized-content-delivery` |
-| `credentials` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-credentials-advertisement` | `credential-payload-redaction`, `credentials-capability-shape` |
-| `deadLetter` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-dead-letter-advertisement` | `deadletter-capability-shape`, `deadletter-retry-exhaustion` |
-| `limits` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-run-execution-bounds` | `aiEnvelope.capBreached`, `run-execution-bounds-shape` |
-| `nondeterminismPolicy` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-nondeterminism-policy-advertisement`, `v2-nondeterminism-sources` | `agent-platform-profile` |
-| `purposePropagation` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-purpose-propagation-advertisement`, `v2-purpose-propagation-onward` | `purpose-propagation` |
+| `a2a` | seam-gated | **v2-witnessed** | 0 (0) | `v2-a2a-agent-cards`, `v2-a2a-client-error-details`, `v2-a2a-operation-map`, `v2-a2a-push-delivery` +7 | – |
+| `auditLogIntegrity` | witnessable-gated | **v2-witnessed** | 0 (0) | `audit-checkpoint-signature`, `audit-log-integrity` | – |
+| `auth` | seam-gated | **v2-witnessed** | 0 (0) | `audit-checkpoint-signature`, `audit-log-integrity`, `v2-assurance-downgrade-audited`, `v2-auth-subject-link-key` +4 | – |
+| `authorization` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-authorization-advertisement` | – |
+| `cache` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-storage-cross-tenant-isolation` | – |
+| `compensation` | seam-gated | **v2-witnessed** | 0 (0) | `v2-compensation-read-projection`, `v2-compensation-unwind` | – |
+| `content` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-content-locale-keys`, `v2-localized-content-delivery` | – |
+| `credentials` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-credentials-advertisement` | – |
+| `deadLetter` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-dead-letter-advertisement` | – |
+| `limits` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-run-execution-bounds` | – |
+| `nondeterminismPolicy` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-nondeterminism-policy-advertisement`, `v2-nondeterminism-sources` | – |
+| `purposePropagation` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-purpose-propagation-advertisement`, `v2-purpose-propagation-onward` | – |
 | `runList` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-mcp-mount-map`, `v2-mcp-tasks`, `v2-run-list`, `v2-secret-canary-absent` | – |
-| `sandbox` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-pack-isolation` | `sandbox-memory-cap`, `sandbox-mvp-behavior`, `sandbox-no-host-fs-escape`, `sandbox-timeout-cap` +2 |
-| `triggerBridge` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-trigger-bridge-delivery`, `v2-trigger-dead-letter-read` | `agent-roster-attribution`, `trigger-bridge-delivery`, `trigger-dead-letter-read`, `trigger-ingestion` +2 |
-| `uiPlugins` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-ui-plugins-advertisement` | `frontend-plugin-packs` |
+| `sandbox` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-pack-isolation` | – |
+| `triggerBridge` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-trigger-bridge-delivery`, `v2-trigger-dead-letter-read` | – |
+| `uiPlugins` | witnessable-gated | **v2-witnessed** | 0 (0) | `v2-ui-plugins-advertisement` | – |
 
 ## Per-document coverage
 
@@ -169,10 +169,11 @@ Sections with the most obligation units and no major-2 citation. A doc-level cit
 
 These 81 major-2 scenarios cite no `spec/v2/core` document (only RFCs, schemas or the interop map). Whatever they witness is invisible to the section counts above; `v2-durability-recovery`, for one, witnesses `persistence.md` §Durable acceptance through RFC 0158 only.
 
-`audit-anomaly-shape`, `audit-checkpoint-vectors`, `context-budget-transcript-bound`, `context-summarization-replay`, `otel-mcp-semconv-projection`, `v2-advertised-fixtures-exist`, `v2-agent-org-chart-served-shape`, `v2-agent-runtime-advertisement`, `v2-agents-fan-out-waves`, `v2-agents-fan-out`, `v2-ai-providers-advertisement`, `v2-artifact-type-schema-url`, `v2-artifact-types-advertisement`, `v2-auth-challenge`, `v2-auth-subject-link-key`, `v2-authorization-advertisement`, `v2-bounded-loopback`, `v2-budget-accounting`, `v2-budget-enforcement`, `v2-budget-exhaustion-facet`, `v2-callai-attempt-accounting`, `v2-channel-presence-advertisement`, `v2-content-locale-keys`, `v2-conversation-turn-model-provenance-advertisement`, `v2-conversation-turn-parts`, `v2-credentials-advertisement`, `v2-data-residency-advertisement`, `v2-dead-letter-advertisement`, `v2-deployment-eval-gate`, `v2-deployment-lifecycle`, `v2-dispatch-input-mapping`, `v2-dispatch-loop`, `v2-durability-recovery`, `v2-envelope-surfaces-absent`, `v2-eval-recorded-fixtures`, `v2-eval-regression-baseline`, `v2-eval-trajectory-trials`, `v2-ext-family-claims`, `v2-ext-rest-transport`, `v2-host-event-strict-replay`, `v2-i18n-negotiation`, `v2-interrupt-resolved-via`, `v2-limits-clarification-rounds-advertisement`, `v2-model-capabilities-advertisement`, `v2-model-capability-insufficient`, `v2-multi-agent-advertisement`, `v2-multi-party-conversation-advertisement`, `v2-negotiation-authenticated`, `v2-negotiation-decided-emitted`, `v2-node-pack-runtimes-advertisement`, `v2-payload-seats-0186`, `v2-payload-vendor-hatch`, `v2-portability-advertisement`, `v2-production-backpressure`, `v2-prompt-all-four-kinds-events`, `v2-prompt-end-to-end-events`, `v2-prompt-library-advertisement`, `v2-prompt-list-and-fetch`, `v2-prompt-mutable-lifecycle`, `v2-prompt-pack-install`, `v2-prompt-render-deterministic`, `v2-prompt-resolution-chain-event`, `v2-proposal-lifecycle`, `v2-proposal-pack-readback`, `v2-protected-resource-metadata`, `v2-provider-conflict`, `v2-provider-usage-advertisement`, `v2-provider-usage-emission`, `v2-purpose-propagation-advertisement`, `v2-replay-llm-cache-key`, `v2-run-execution-bounds`, `v2-scheduling-advertisement`, `v2-self-hosted-runner-advertisement`, `v2-structured-output-advertisement`, `v2-sub-workflow-advertisement`, `v2-subworkflow-input-mapping`, `v2-subworkflow-linkage`, `v2-table-schema-enforcement`, `v2-trigger-dead-letter-read`, `v2-ui-plugins-advertisement`, `v2-webhook-message-id-stable`
+`audit-checkpoint-vectors`, `context-budget-transcript-bound`, `context-summarization-replay`, `otel-mcp-semconv-projection`, `registry-public`, `v2-advertised-fixtures-exist`, `v2-agent-org-chart-served-shape`, `v2-agent-runtime-advertisement`, `v2-agents-fan-out-waves`, `v2-agents-fan-out`, `v2-ai-providers-advertisement`, `v2-artifact-type-schema-url`, `v2-artifact-types-advertisement`, `v2-auth-challenge`, `v2-auth-subject-link-key`, `v2-authorization-advertisement`, `v2-bounded-loopback`, `v2-budget-accounting`, `v2-budget-enforcement`, `v2-budget-exhaustion-facet`, `v2-callai-attempt-accounting`, `v2-channel-presence-advertisement`, `v2-content-locale-keys`, `v2-conversation-turn-model-provenance-advertisement`, `v2-conversation-turn-parts`, `v2-credentials-advertisement`, `v2-data-residency-advertisement`, `v2-dead-letter-advertisement`, `v2-deployment-eval-gate`, `v2-deployment-lifecycle`, `v2-dispatch-input-mapping`, `v2-dispatch-loop`, `v2-durability-recovery`, `v2-envelope-surfaces-absent`, `v2-eval-recorded-fixtures`, `v2-eval-regression-baseline`, `v2-eval-trajectory-trials`, `v2-ext-family-claims`, `v2-ext-rest-transport`, `v2-host-event-strict-replay`, `v2-i18n-negotiation`, `v2-interrupt-resolved-via`, `v2-limits-clarification-rounds-advertisement`, `v2-model-capabilities-advertisement`, `v2-model-capability-insufficient`, `v2-multi-agent-advertisement`, `v2-multi-party-conversation-advertisement`, `v2-negotiation-authenticated`, `v2-negotiation-decided-emitted`, `v2-node-pack-runtimes-advertisement`, `v2-payload-seats-0186`, `v2-payload-vendor-hatch`, `v2-portability-advertisement`, `v2-production-backpressure`, `v2-prompt-all-four-kinds-events`, `v2-prompt-end-to-end-events`, `v2-prompt-library-advertisement`, `v2-prompt-list-and-fetch`, `v2-prompt-mutable-lifecycle`, `v2-prompt-pack-install`, `v2-prompt-render-deterministic`, `v2-prompt-resolution-chain-event`, `v2-proposal-lifecycle`, `v2-proposal-pack-readback`, `v2-protected-resource-metadata`, `v2-provider-conflict`, `v2-provider-usage-advertisement`, `v2-provider-usage-emission`, `v2-purpose-propagation-advertisement`, `v2-replay-llm-cache-key`, `v2-run-execution-bounds`, `v2-scheduling-advertisement`, `v2-self-hosted-runner-advertisement`, `v2-structured-output-advertisement`, `v2-sub-workflow-advertisement`, `v2-subworkflow-input-mapping`, `v2-subworkflow-linkage`, `v2-table-schema-enforcement`, `v2-trigger-dead-letter-read`, `v2-ui-plugins-advertisement`, `v2-webhook-message-id-stable`
 
-39 major-2 citations name a v2 core section that matches no heading (most are `tool-catalog.md` §A–§F, RFC section letters):
+46 major-2 citations name a v2 core section that matches no heading (most are `tool-catalog.md` §A–§F, RFC section letters):
 
+- spec/v2/core/interrupt.md §Per-kind payloads (7)
 - spec/v2/core/tool-catalog.md §B (6)
 - spec/v2/core/execution.md §Self-hosted runners (5)
 - spec/v2/core/tool-catalog.md §C (5)
@@ -421,10 +422,10 @@ node scripts/report-v2-witness-coverage.mjs --write  # regenerate this file
     "familiesWithRequirementIds": 2
   },
   "scenarios": {
-    "registered": 679,
-    "major2": 239
+    "registered": 240,
+    "major2": 240
   },
-  "unresolvedV2Citations": 39,
+  "unresolvedV2Citations": 46,
   "major2ScenariosCitingNoCoreDoc": 81,
   "risks": {
     "listed": 20,

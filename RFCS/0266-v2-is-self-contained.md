@@ -7,7 +7,7 @@
 | **Status**        | `Active`                                                        |
 | **Author(s)**     | David Tufts (@davidscotttufts)                                  |
 | **Created**       | 2026-11-25                                                      |
-| **Updated**       | 2026-11-25 — filed straight to **`Active`**; comment window waived, not run, by the maintainer directly. **STEWARD OVERRIDE of RFC 0147 §A.6 — outside this grant** (recorded in `MAINTAINERS.md` §"Bootstrap-phase RFC waivers"). RFC 0001 §5: the cross-organization review this would otherwise get is deferred while the maintainer set is one organization. 2026-11-25 — UQ 1 and UQ 2 resolved during §B.2 (note under Unresolved questions). 2026-11-25 — §C.1 cut over and §C.2 done (note under §C). |
+| **Updated**       | 2026-11-25 — filed straight to **`Active`**; comment window waived, not run, by the maintainer directly. **STEWARD OVERRIDE of RFC 0147 §A.6 — outside this grant** (recorded in `MAINTAINERS.md` §"Bootstrap-phase RFC waivers"). RFC 0001 §5: the cross-organization review this would otherwise get is deferred while the maintainer set is one organization. 2026-11-25 — UQ 1 and UQ 2 resolved during §B.2 (note under Unresolved questions). 2026-11-25 — §C.1 cut over and §C.2 done (note under §C). 2026-11-29 — §D.1 trigger corrected and §D shipped in corpus 2.50.0 (note under §D). |
 | **Affects**       | new `spec/v2/deprecations.json` + schema, new `spec/v2/major-1-migrations.json` + schema; `spec/v2/core/overview.md`, `capabilities.md`, `versioning.md`, `security-defaults.md`, `packs.md` (register and registry-tree citations); prose homes in `spec/v2/core/*` or `schemas/v2/*` descriptions for the concepts in §B.2; `scripts/derive-v2-api.py`, `scripts/derive-v2-schemas.mjs`; new gate `scripts/check-v2-self-contained.mjs`; `spec-artifacts/` package contents; `registry/.well-known/openwop-registry.json` (openwop-registry) |
 | **Compatibility** | `additive` on the wire (no request, response, event or discovery shape changes for a v2 host). §D changes the contents of the `@openwop/spec-artifacts` package and §E changes registry discovery after a dated floor; both carry a migration below. |
 | **Supersedes**    | —                                                               |
@@ -93,9 +93,15 @@ A concept that no v2 schema, operation or event uses is not re-homed; its v2 ref
 
 ### §D. The published package stops shipping v1
 
-**§D.1** From the first `@openwop/spec-artifacts` release after this RFC is `Accepted`, the 2.x package ships v2 contents only: no flat `schemas/*.schema.json`, no `api/openapi.yaml`, `api/asyncapi.yaml` or `api/grpc/openwop.proto` (v1), no `spec/v1/*.json`. Its description stops saying "v1 and v2".
+**§D.1** From the release that ships §D, the 2.x package ships v2 contents only: no flat `schemas/*.schema.json`, no `api/openapi.yaml`, `api/asyncapi.yaml` or `api/grpc/openwop.proto` (v1), no `spec/v1/*.json`. Its description stops saying "v1 and v2".
 
 **§D.2** The frozen v1 contents stay installable from the last 2.x release that ships them, which is named in the CHANGELOG entry for §D.1. Earlier 1.x and 2.x releases are never unpublished, so the 12-month installability floor of `overview.md:74` (to 2027-09-05) is met.
+
+> **Correction (2026-11-29) — the §D.1 trigger, and §D shipped (corpus 2.50.0).** §D.1 read "From the first `@openwop/spec-artifacts` release after this RFC is `Accepted`", while the Acceptance criteria require §D shipped before `Accepted`: each waited on the other. The maintainer decided (2026-11-29) that §D lands as one release, so §D.1 now reads "From the release that ships §D". Nothing else in §D changed.
+>
+> - **§D.1 shipped in 2.50.0.** `scripts/generate-spec-artifacts.mjs` copies only `api/v2/`, `api/seams-v2.yaml`, `schemas/v2/` and `spec/v2/`. The tarball drops 111 files (82 flat schemas, 8 `schemas/envelopes/`, `schemas/README.md`, `api/openapi.yaml`, `api/asyncapi.yaml`, `api/grpc/openwop.proto`, the two v1 lint configs and 15 `spec/v1/*.json`) and goes from 370 to 259 files. Its description no longer says "v1 and v2". The witness is `check-v2-self-contained --package` in `openwop-check.sh`; `v2-normative-home-gate.test.ts` holds its live and sabotage legs, and `evidence/sabotage-ledger.json` records the red run.
+> - **§D.2.** The CHANGELOG names **2.49.16** as the last release that ships the v1 files.
+> - **The suite.** In the same release the conformance suite stopped running at major 1. Its 439 major-1-only scenario files read the flat v1 schemas, so they went with them. They are listed in `conformance/major-1-retired.json`; `--target-major 1` is refused and names 2.49.16, the last suite that measures major 1. The fifteen files that ran at both majors run at major 2 only, and the major-2 files that read a flat schema by mistake now read `schemas/v2/`. Coverage lost with them is recorded, not re-pointed: 96 protocol-tier security invariants are listed in `SECURITY/invariant-witness-retired.json`, and the RFC rows that named a removed file carry a dated note.
 
 ### §E. Registry discovery names v2 first
 
@@ -118,7 +124,7 @@ A concept that no v2 schema, operation or event uses is not re-homed; its v2 ref
 
 Two published surfaces change, each with a migration:
 
-- **`@openwop/spec-artifacts` (§D).** A consumer that reads v1 files from the 2.x package pins the last release that ships them (named in the CHANGELOG), or moves to the v2 file. openwop-app is the one known steward consumer (its CORS header generator and its flat-schema loaders); it migrates before §D.1 ships (Acceptance criteria).
+- **`@openwop/spec-artifacts` (§D).** A consumer that reads v1 files from the 2.x package pins the last release that ships them (2.49.16, named in the CHANGELOG), or moves to the v2 file. openwop-app is the one known steward consumer (its CORS header generator and its flat-schema loaders); it migrates before §D.1 ships (Acceptance criteria). *(2026-11-29: its CORS generator reads `api/v2/openapi.yaml` only and its `check-v1-reliance` holds shipped code at zero flat-schema reads; about ten test files still read flat schemas through `@openwop/spec-artifacts/schemas/`, so it stays on 2.49.x until they move. Gap G4.)*
 - **Registry discovery (§E).** Nothing changes for a client before 2027-09-05 except `protocolVersion` and the deprecation row. After the floor, a client that still resolves the flat v1 keys must resolve `endpoints.v2`.
 
 ## Conformance
@@ -133,7 +139,7 @@ These are corpus rules, so most are witnessed by the corpus gate rather than a h
 | §B.1 no v1 rule citation (`openwop.requirement.0266.no-v1-rule-citation`) | `check-v2-self-contained` lists every v1 reference in `spec/v2`, `schemas/v2`, `api/v2`; an unlisted one, or a stale allow-list row, fails it (`v2-normative-home-gate.test.ts`) | the gate, unaided (sabotage: add a `spec/v1/` citation to a v2 doc) | witnessable (corpus gate) |
 | §B.2 prose homes (`openwop.requirement.0266.prose-homes`) | `check-v2-self-contained` (planned): each concept's v2 home exists; `check-v2-self-contained` finds no v1 doc name for it | the gate | witnessable (corpus gate) |
 | §C.1 v2 generated from v2 (`openwop.requirement.0266.v2-from-v2`) | `check-v2-self-contained` (planned): no `x-openwop-seeded-from: v1`; `openwop-check.sh` reads no v1 input | the gate (sabotage: re-add the stamp) | witnessable (corpus gate) |
-| §D.1 package contents (`openwop.requirement.0266.package-v2-only`) | `check-v2-self-contained --package` (planned): `npm pack` of `@openwop/spec-artifacts` lists no v1 file | anyone, from the published tarball | witnessable |
+| §D.1 package contents (`openwop.requirement.0266.package-v2-only`) | `check-v2-self-contained --package`: `npm pack` of `@openwop/spec-artifacts` lists only `api/v2/`, `api/seams-v2.yaml`, `schemas/v2/`, `spec/v2/` and the package files, and a planted flat schema, v1 OpenAPI or `spec/v1` registry fails it (`v2-normative-home-gate.test.ts`) | anyone, from the published tarball; the gate, unaided (sabotage: plant a v1 file in a copy of the package) | witnessable |
 | §E.1 registry discovery (`openwop.requirement.0266.registry-v2-first`) | `check-v2-self-contained --registry` (planned): `GET packs.openwop.dev/.well-known/openwop-registry.json` names `endpoints.v2` and `protocolVersion: "2.0"`; the alias-key deprecation row exists | anyone, unaided | witnessable |
 
 A host-side witness for acceptance: a host's certified major-2 cut on a suite release that carries this RFC, with the host reading no v1 corpus file (below).
@@ -163,14 +169,14 @@ A host-side witness for acceptance: a host's certified major-2 cut on a suite re
 
 ## Acceptance criteria
 
-- [ ] §A registers merged, schemas validate, the four citing sites updated.
-- [ ] `check-v2-self-contained` in `openwop-check.sh`, sabotage-witnessed, with zero `to-rehome` rows.
-- [ ] §B.2 homes merged (or UQ-1 deletions recorded); `check-core-budget` green.
+- [x] §A registers merged, schemas validate, the four citing sites updated. (2.49.10: `spec/v2/deprecations.json` and `spec/v2/major-1-migrations.json` validate against their schemas; `check-deprecations` reads the v2 register; the citing sites in `overview.md`, `capabilities.md`, `versioning.md` and `security-defaults.md` name the v2 registers, and `capabilities.md`'s one remaining `spec/v1/deprecations.json` mention is an allow-listed history sentence.)
+- [x] `check-v2-self-contained` in `openwop-check.sh`, sabotage-witnessed, with zero `to-rehome` rows. (2.49.11–2.49.13: in `openwop-check.sh` step 6 with `--self-test`; two red runs for `openwop.requirement.0266.no-v1-rule-citation` in `evidence/sabotage-ledger.json`; `--require-zero-rehome` passes, 131 rows all `history`.)
+- [x] §B.2 homes merged (or UQ-1 deletions recorded); `check-core-budget` green. (2.49.12: homes in the v2 schema descriptions and existing core sections, UQ 1 and UQ 2 resolved in register G2 and G3; `check-core-budget` 37,191 of 37,200 words.)
 - [x] §C: no v2 artifact generated from a v1 input; no `x-openwop-seeded-from: v1`; PROTOCOL-STATUS counts from the v2 tree. (2026-11-25.)
-- [ ] §D: an `@openwop/spec-artifacts` release ships no v1 file; CHANGELOG names the last release that does.
+- [x] §D: an `@openwop/spec-artifacts` release ships no v1 file; CHANGELOG names the last release that does. (2.50.0; the last release that ships v1 files is 2.49.16. Note under §D.)
 - [x] §E: openwop-registry discovery updated and deployed; the alias-key deprecation row in `spec/v2/deprecations.json`. (2026-11-25: openwop-registry #112; §E.2, §E.3 in corpus 2.49.15.)
 - [ ] **Host evidence (tier-1):** openwop-app's certified major-2 production cut on the suite release that ships §D, with the app's build and runtime reading no v1 corpus file (its `check-v1-reliance` extended to corpus inputs).
-- [ ] CHANGELOG entry; register sweep (`RFCS/registers/0266-*.gaps.md`, `.risks.md`).
+- [x] CHANGELOG entry; register sweep (`RFCS/registers/0266-*.gaps.md`, `.risks.md`). (2.50.0.)
 
 ## References
 

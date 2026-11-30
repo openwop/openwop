@@ -37,13 +37,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import Ajv2020 from 'ajv/dist/2020.js';
-import addFormats from 'ajv-formats';
 import { driver } from '../lib/driver.js';
-import { SCHEMAS_DIR } from '../lib/paths.js';
-import { targetMajor } from '../lib/seams.js';
 import { v2Validator } from '../lib/v2.js';
 import {
   toolCatalogGate,
@@ -57,17 +51,12 @@ import {
 import { req } from '../lib/requirement-ids.js';
 import { softSkip, seamAbsent } from '../lib/soft-skip.js';
 
-function loadSchema(name: string): Record<string, unknown> {
-  return JSON.parse(readFileSync(join(SCHEMAS_DIR, name), 'utf8')) as Record<string, unknown>;
-}
-
-/** The ToolDescriptor validator for the major in play. */
+/**
+ * The ToolDescriptor validator: `schemas/v2/tool-descriptor.schema.json`. The flat v1 copy this
+ * read at major 1 left with RFC 0266 §D (suite 2.50.0); the file runs at major 2 only.
+ */
 function descriptorValidator(): (d: unknown) => { ok: boolean; errors: string } {
-  if (targetMajor() === 2) return v2Validator('tool-descriptor');
-  const ajv = new Ajv2020({ strict: false, allErrors: true });
-  addFormats(ajv);
-  const validate = ajv.compile(loadSchema('tool-descriptor.schema.json'));
-  return (d: unknown) => ({ ok: validate(d) as boolean, errors: ajv.errorsText(validate.errors) });
+  return v2Validator('tool-descriptor');
 }
 
 function expectContentFree(d: Record<string, unknown>, where: string): void {

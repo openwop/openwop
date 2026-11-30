@@ -4056,6 +4056,18 @@
       "suiteVersion": "2.49.14",
       "result": "executed-fail",
       "date": "2026-11-25"
+    },
+    {
+      "requirementId": "openwop.requirement.0266.package-v2-only",
+      "scenario": "v2-normative-home-gate.test.ts",
+      "sabotage": "packageViolations returned no refusal for any file list, so a flat v1 schema, the v1 OpenAPI and a spec/v1 registry planted in a scratch copy of spec-artifacts/ packed and passed --package.",
+      "subject": {
+        "host": "openwop corpus",
+        "build": "7e14a327d + release/rfc0266-d (suite 2.50.0), scripts/check-v2-self-contained.mjs sabotaged locally"
+      },
+      "suiteVersion": "2.50.0",
+      "result": "executed-fail",
+      "date": "2026-11-29"
     }
   ]
 }

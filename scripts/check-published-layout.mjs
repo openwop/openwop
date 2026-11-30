@@ -59,8 +59,11 @@ const CONFORMANCE = join(ROOT, 'conformance');
 // the corpus-coherence scenarios (src/coherence/, never packed) and every src/lib self-test: 1430 tests / 324
 // files collected in the published layout. Floors sit ~5% under the measurement
 // so a packaging regression that drops a whole file is caught, not absorbed.
-const MIN_TESTS = 1350;
-const MIN_FILES = 300;
+// Re-measured 2026-11-29 (suite 2.50.0) after RFC 0266 §D removed the 439
+// major-1-only scenario files: 963 tests / 240 files, collected against the
+// v2-only @openwop/spec-artifacts. Same ~5% margin.
+const MIN_TESTS = 910;
+const MIN_FILES = 228;
 
 function run(cmd, args, cwd) {
   return execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

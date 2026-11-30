@@ -95,14 +95,14 @@ assert(
 // @openwop/openwop-conformance tracks its own minor cadence per
 // PUBLISHING.md §"Versioning alignment"; bump alongside the
 // EXPECTED_CONFORMANCE_VERSION in openwop-check-publish-metadata.sh.
-assert(conformancePack.version === '2.49.16', `unexpected conformance package version: ${conformancePack.version}`);
+assert(conformancePack.version === '2.50.0', `unexpected conformance package version: ${conformancePack.version}`);
 assertNoCommonLeaks(conformancePack.name, conformanceFiles);
 assertAllowedRoots(
   conformancePack.name,
   conformanceFiles,
   // Suite 2.0.1 (RFC 0168 §D.2): api/ and the schemas are the @openwop/spec-artifacts peer, not
   // tarball contents; schemas/ carries ONLY the provenance stamp copy hosts read.
-  new Set(['CHANGELOG.md', 'LICENSE', 'README.md', 'coverage.md', 'dist', 'fixtures', 'fixtures.md', 'package.json', 'requirement-aliases.json', 'requirements.json', 'scenario-majors.json', 'schemas', 'src', 'vectors', 'vitest.config.ts']),
+  new Set(['CHANGELOG.md', 'LICENSE', 'README.md', 'coverage.md', 'dist', 'fixtures', 'fixtures.md', 'major-1-retired.json', 'package.json', 'requirement-aliases.json', 'requirements.json', 'scenario-majors.json', 'schemas', 'src', 'vectors', 'vitest.config.ts']),
 );
 assertIncludes(conformancePack.name, conformanceFiles, [
   'LICENSE',
@@ -111,6 +111,9 @@ assertIncludes(conformancePack.name, conformanceFiles, [
   'dist/cli.js',
   'dist/spec-artifacts.lock.json',
   'scenario-majors.json',
+  // RFC 0266 §D (2.50.0): the CLI reads it to refuse --target-major 1 naming the
+  // last release that measures major 1.
+  'major-1-retired.json',
   // The contract copies a host is told to depend on instead of hand-vendoring
   // (conformance/README.md §"Resolving the contract"). Pinned by path because a
   // packaging change that dropped them would silently push hosts back to copying
@@ -149,6 +152,31 @@ if [[ -e "$SPEC_ROOT/conformance/api" || -e "$SPEC_ROOT/conformance/schemas" ]];
   exit 1
 fi
 echo "  ok: conformance postpack removed vendored api/ and schemas/ directories."
+
+# RFC 0266 §D.1 (2.50.0): @openwop/spec-artifacts ships v2 contents only. The
+# closed allow-list lives in check-v2-self-contained.mjs (--package); this runs the
+# same check and pins the paths a consumer of the v2 contract reads first.
+SPEC_ARTIFACTS_JSON="$TMP_DIR/spec-artifacts-pack.json"
+pack_json "$SPEC_ROOT/spec-artifacts" "$SPEC_ARTIFACTS_JSON"
+node - "$SPEC_ARTIFACTS_JSON" "$(cd "$SPEC_ROOT" && pwd)" <<'NODE'
+(async () => {
+const { readFileSync } = require('node:fs');
+const [packPath, root] = process.argv.slice(2);
+const { packageViolations } = await import(`${root}/scripts/check-v2-self-contained.mjs`);
+const raw = readFileSync(packPath, 'utf8');
+const pack = JSON.parse(raw.slice(raw.indexOf('[')))[0];
+const files = pack.files.map((f) => f.path).sort();
+const fail = (m) => { console.error(`  FAIL: ${m}`); process.exit(1); };
+if (pack.name !== '@openwop/spec-artifacts') fail(`unexpected spec-artifacts package name: ${pack.name}`);
+if (pack.version !== JSON.parse(readFileSync(`${root}/spec-artifacts/package.json`, 'utf8')).version) fail(`packed version ${pack.version} differs from spec-artifacts/package.json`);
+const bad = packageViolations(files);
+if (bad.length) fail(`${pack.name} packs ${bad.length} file(s) outside the v2 contract (RFC 0266 §D.1): ${bad.slice(0, 10).join('; ')}`);
+for (const p of ['CORPUS-STAMP.json', 'package.json', 'api/v2/openapi.yaml', 'api/v2/asyncapi.yaml', 'api/seams-v2.yaml', 'schemas/v2/capabilities.schema.json', 'spec/v2/release.json', 'spec/v2/declaration.json', 'spec/v2/errors.json']) {
+  if (!files.includes(p)) fail(`${pack.name} tarball is missing required path: ${p}`);
+}
+console.log(`  ok: ${pack.name}@${pack.version} packs ${files.length} files, v2 contents only (RFC 0266 §D.1).`);
+})().catch((e) => { console.error(e); process.exit(1); });
+NODE
 
 echo
 echo "=== check-npm-pack-contents OK — npm package contents are release-ready ==="
