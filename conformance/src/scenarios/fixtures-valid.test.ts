@@ -411,12 +411,19 @@ describe('fixtures: v2 event-log example (fixtures/event-logs/)', () => {
   for (const file of files) {
     const doc = JSON.parse(readFileSync(join(dir, file), 'utf8')) as Doc;
 
-    it(`event-logs/${file}: every event validates against run-event.schema.json and its payload $defs`, () => {
+    it(`event-logs/${file}: every event validates against run-event.schema.json`, () => {
       const envelope = v2('run-event.schema.json');
       for (const run of doc.runs) {
         for (const ev of run.events) {
+          expect(envelope(ev), req('openwop.it.fixtures-valid.event-log-envelope-valid', 'schemas/v2/run-event.schema.json', `${run.label} seq ${ev.sequence} (${ev.type}) fails the envelope:\n${errs(envelope)}`)).toBe(true);
+        }
+      }
+    });
+
+    it(`event-logs/${file}: every payload validates against the $defs entry _typeIndex names`, () => {
+      for (const run of doc.runs) {
+        for (const ev of run.events) {
           const where = `${run.label} seq ${ev.sequence} (${ev.type})`;
-          expect(envelope(ev), req('openwop.it.fixtures-valid.event-log-envelope-valid', 'schemas/v2/run-event.schema.json', `${where} fails the envelope:\n${errs(envelope)}`)).toBe(true);
           const ref = payloads._typeIndex.properties[ev.type]?.$ref;
           expect(ref, req('openwop.it.fixtures-valid.event-log-payload-valid', 'schemas/v2/run-event-payloads.schema.json _typeIndex', `${where}: no _typeIndex entry`)).toBeDefined();
           const payload = v2(`run-event-payloads.schema.json${String(ref)}`);

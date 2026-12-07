@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 325,
-    "tests": 1257,
-    "withStableId": 1257,
+    "tests": 1258,
+    "withStableId": 1258,
     "interpolatedTitles": 0,
-    "explicitIds": 1230
+    "explicitIds": 1231
   },
   "records": [
     {
@@ -674,7 +674,16 @@
           "section": "schemas/v2/run-event.schema.json",
           "requirement": null,
           "interpolated": true
-        },
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-payload-valid",
+      "file": "fixtures-valid.test.ts",
+      "line": 423,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-payload-valid",
+      "citations": [
         {
           "section": "schemas/v2/run-event-payloads.schema.json _typeIndex",
           "requirement": null,
@@ -690,7 +699,7 @@
     {
       "id": "openwop.it.fixtures-valid.event-log-run-shape",
       "file": "fixtures-valid.test.ts",
-      "line": 428,
+      "line": 435,
       "title": null,
       "explicitId": "openwop.it.fixtures-valid.event-log-run-shape",
       "citations": [
@@ -729,7 +738,7 @@
     {
       "id": "openwop.it.fixtures-valid.event-log-interrupt-binding",
       "file": "fixtures-valid.test.ts",
-      "line": 444,
+      "line": 451,
       "title": null,
       "explicitId": "openwop.it.fixtures-valid.event-log-interrupt-binding",
       "citations": [
@@ -758,7 +767,7 @@
     {
       "id": "openwop.it.fixtures-valid.event-log-fork-lineage",
       "file": "fixtures-valid.test.ts",
-      "line": 464,
+      "line": 471,
       "title": null,
       "explicitId": "openwop.it.fixtures-valid.event-log-fork-lineage",
       "citations": [
@@ -801,7 +810,7 @@
     {
       "id": "openwop.it.fixtures-valid.event-log-effect-suppressed",
       "file": "fixtures-valid.test.ts",
-      "line": 481,
+      "line": 488,
       "title": null,
       "explicitId": "openwop.it.fixtures-valid.event-log-effect-suppressed",
       "citations": [
