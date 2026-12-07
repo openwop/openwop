@@ -8,7 +8,7 @@
 | **Author(s)**     | David Tufts (@davidscotttufts)                                  |
 | **Created**       | 2026-12-06                                                      |
 | **Updated**       | 2026-12-06 — filed as `Draft`. The PR carries the proposed schema and prose edits so reviewers read the exact text; the 7-day normative-addition window applies. |
-| **Affects**       | `schemas/v2/run-event-payloads.schema.json` `$defs/interruptResolved` (new optional `decidedAt`) · `schemas/v2/run-event.schema.json` `properties.nodeId` (description only) · `schemas/v2/run-snapshot.schema.json` (new optional `forkMode`, `fromSeq`; `dependentRequired` on `parentRunId`) · `spec/v2/core/interrupt.md` §Events, §Approval · `spec/v2/core/runs.md` §Fork · `spec/v2/core/replay.md` §The surface (one sentence) · CHANGELOG. Each core doc's *Sources:* line gains 0267. No capability, facet, endpoint, event type or error code changes. v1 is frozen and not touched. |
+| **Affects**       | `schemas/v2/run-event-payloads.schema.json` `$defs/interruptResolved` (new optional `decidedAt`) · `schemas/v2/run-event.schema.json` `properties.nodeId` (description only) · `schemas/v2/run-snapshot.schema.json` (new optional `forkMode`, `fromSeq`; `dependentRequired` on `parentRunId`) · `spec/v2/core/interrupt.md` §Events, §Approval · `spec/v2/core/runs.md` §Fork · `spec/v2/core/replay.md` §The surface (drops a restated sentence) · `$defs/runRestoredFromSnapshot` (description only) · CHANGELOG. Each core doc's *Sources:* line gains 0267. No capability, facet, endpoint, event type or error code changes. v1 is frozen and not touched. |
 | **Compatibility** | `additive` per `COMPATIBILITY.md` §2.4: three optional properties on closed v2 objects and two SHOULDs. No existing requirement is tightened. |
 | **Supersedes**    | —                                                               |
 | **Superseded by** | —                                                               |
@@ -58,12 +58,11 @@ Add an optional property to `$defs/interruptResolved`:
          "resolvedBy": {
 ```
 
-Replace the interrupt.md §Approval sentence:
+Replace the interrupt.md §Approval sentence. The full rules are in the schema description, their normative home, as RFC 0259 did for `resolvedVia`:
 
 ```diff
 -- Every resume carries `decidedAt`. `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
-+- A host SHOULD record `decidedAt` (RFC 3339) on the `interrupt.resolved` of every approval: the instant it accepted the deciding vote, resume or timeout. A resume value need not carry it. Replay and `forkRun` MUST copy a recorded `decidedAt` verbatim.
-+- `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
++- `interrupt.resolved` SHOULD carry `decidedAt`, copied verbatim on replay. `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
 ```
 
 Normative content:
@@ -82,11 +81,11 @@ Why SHOULD, not MUST: the prose said "every resume carries" but no schema let a 
 
 ### §B — the envelope `nodeId` on `interrupt.*`
 
-No schema shape changes. The envelope `nodeId` description in `run-event.schema.json` adds `interrupt.*` to the node-scoped list and states the SHOULD. interrupt.md §Events gains one bullet:
+No schema shape changes. The envelope `nodeId` description in `run-event.schema.json` adds `interrupt.*` to the node-scoped list and states the SHOULD and the rationale (`InterruptPayload` carries no `nodeId`, so on `interrupt.requested` the envelope is the only in-event binding; without it a reader pairs the event with the preceding `node.suspended`). interrupt.md §Events gains one bullet:
 
 ```diff
  - `interrupt.requested` — the payload is the `InterruptPayload` verbatim.
-+- A host SHOULD set the envelope `nodeId` on both events to the node that raised the interrupt. `InterruptPayload` carries no `nodeId`, so on `interrupt.requested` the envelope is the event's only binding to its node; without it a reader pairs the event with the preceding `node.suspended`.
++- Both SHOULD set the envelope `nodeId` to the raising node.
  - `interrupt.resolved` — the closed payload is `interruptResolved`. …
 ```
 
@@ -123,15 +122,16 @@ Add two optional properties to `run-snapshot.schema.json`, named after the fork 
    "additionalProperties": false
 ```
 
-runs.md §Fork gains one paragraph, and replay.md §The surface one sentence:
+runs.md §Fork gains one clause. replay.md §The surface drops its restatement of the `fromSeq` rule, which runs.md §Fork owns:
 
 ```diff
-+On the child's `RunSnapshot`, `parentRunId` names the source run (the `sourceRunId`). A host SHOULD also set `forkMode` (the `mode`) and `fromSeq` (the effective fork point, `0` for a `replay` that omitted it); neither appears without `parentRunId`.
+-… The child's `owner` is copied verbatim from the parent. Determinism, …
++… The child's `owner` is copied verbatim from the parent; its snapshot SHOULD carry `forkMode` and `fromSeq`. Determinism, …
 ```
 
 ```diff
--The request body, `fromSeq` defaults and `201` response are [runs.md §Fork](runs.md). Events with …
-+The request body, `fromSeq` defaults and `201` response are [runs.md §Fork](runs.md). A fork emits no lineage event: its lineage is the `201` and the child's snapshot. `run.restored-from-snapshot` records recovery of the same run, not a fork. Events with …
+-The request body, `fromSeq` defaults and `201` response are [runs.md §Fork](runs.md). Events with `sequence < fromSeq` are fixed history; events `>= fromSeq` are re-executed.
++The request body, `fromSeq` semantics and `201` response are [runs.md §Fork](runs.md).
 ```
 
 Normative content:
@@ -149,7 +149,7 @@ Normative content:
 
 ### The `run.restored-from-snapshot` clarification
 
-`run.restored-from-snapshot` (`$defs/runRestoredFromSnapshot`) is emitted, at a host's option, when an in-flight run is recovered from its own log on a fresh boot. It has been read as a fork marker; it is not one. The sentence added to replay.md says so. It adds no requirement.
+`run.restored-from-snapshot` (`$defs/runRestoredFromSnapshot`) is emitted, at a host's option, when an in-flight run is recovered from its own log on a fresh boot. It has been read as a fork marker; it is not one. The `runRestoredFromSnapshot` description now says so, and that a fork emits no lineage event. It adds no requirement.
 
 ## Compatibility
 
@@ -207,6 +207,7 @@ No new data class. `decidedAt` is a timestamp of an event the log already record
 
 ## Implementation notes (non-normative)
 
+- The core-prose budget (RFC 0190 §A, `scripts/check-core-budget.mjs`) was 9 words under its 37,200 cap on `main`. That is why the prose edits are one-liners and the detail lives in schema descriptions; this PR lands at 37,200 / 37,200. A later RFC adding core prose will need to cut elsewhere.
 - openwop-app holds `decidedAt` in its review-decision ledger; the natural source for §A is the winning vote's ledger row, or the timer's `resolvedAt` on a timeout. Its derived replay resolutions already copy the source payload (`executor/forkReplayResolutions.ts`), so §A.3 follows once §A.1 is implemented.
 - openwop-app already sets the envelope `nodeId` at every `interrupt.*` emit site (§Motivation).
 - openwop-app stores `forkMode` on the run; §C needs the effective `fromSeq` stored beside it and both projected onto `GET /runs/{runId}`.

@@ -16748,8 +16748,8 @@
       "surface": "**High.** Whether the 7-day comment window runs or is waived.",
       "witness": "unclassified",
       "requirementId": null,
-      "disposition": "open",
-      "target": null,
+      "disposition": "externally-gated",
+      "target": "maintainer-comment-window",
       "sources": [
         {
           "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
@@ -16765,8 +16765,8 @@
       "surface": "**Medium.** No scenario exists yet for any `0267.*` id; the table in §Conformance is a plan.",
       "witness": "unclassified",
       "requirementId": null,
-      "disposition": "open",
-      "target": null,
+      "disposition": "transferred",
+      "target": "RFC",
       "sources": [
         {
           "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
@@ -16782,8 +16782,8 @@
       "surface": "**Medium.** The envelope `nodeId` on `interrupt.*` is measured on one host only (openwop-app sets it at every emit site). Other hosts are unmeasured.",
       "witness": "unclassified",
       "requirementId": null,
-      "disposition": "open",
-      "target": null,
+      "disposition": "transferred",
+      "target": "RFC",
       "sources": [
         {
           "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",

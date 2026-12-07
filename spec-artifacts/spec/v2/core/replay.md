@@ -19,7 +19,7 @@ The `replay` facet (`spec/v2/facets/replay.schema.json`) is `{ modes[], retentio
 
 Suppression is the only conforming replay behavior; no field turns it off, and `none` is not a value.
 
-The request body, `fromSeq` defaults and `201` response are [runs.md §Fork](runs.md). A fork emits no lineage event: its lineage is the `201` and the child's snapshot. `run.restored-from-snapshot` records recovery of the same run, not a fork. Events with `sequence < fromSeq` are fixed history; events `>= fromSeq` are re-executed.
+The request body, `fromSeq` semantics and `201` response are [runs.md §Fork](runs.md).
 
 Refusals:
 
@@ -131,4 +131,4 @@ A host advertising `replay` MUST document retention for source snapshots, source
 
 `nondeterminismPolicy.sources` lists the sources a host declares rather than suppresses: `clock`, `random`, `id`, `env` or `x-*`. A host MUST record each value drawn from a listed source where it is read, and a `replay` fork MUST reproduce it. An unlisted, unsuppressed source is a replay defect. `declared: false` is not a v2 state.
 
-*Sources: RFCs 0036, 0039, 0041, 0057, 0104, 0111, 0140, 0173, 0176, 0194, 0228, 0260, 0267.*
+*Sources: RFCs 0036, 0039, 0041, 0057, 0104, 0111, 0140, 0173, 0176, 0194, 0228, 0260.*

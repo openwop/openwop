@@ -1819,7 +1819,7 @@
     },
     "workflowRestored": {
       "type": "object",
-      "description": "Emitted when an in-flight run is recovered from the event log on a fresh engine boot.",
+      "description": "Emitted when an in-flight run is recovered from the event log on a fresh engine boot. RFC 0267: it records recovery of the same run, never a fork; a fork emits no lineage event, and its lineage is the `forkRun` `201` and the child snapshot's `parentRunId`, `forkMode` and `fromSeq`.",
       "properties": {
         "fromSnapshotSeq": {
           "type": "integer",
