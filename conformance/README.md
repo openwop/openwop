@@ -163,6 +163,7 @@ The v2 scenarios (`src/scenarios/v2-*.test.ts`) cover, by area:
 Three kinds of scenario share the tree:
 
 - **Server-free** checks validate fixtures, vectors and documents against the packaged contract. `fixtures-valid.test.ts` is the declared `--offline` set.
+  Among them, `fixtures/event-logs/v2-event-log-example.json` is a synthetic v2 event log (a run start to finish, an approval accepted and rejected, a replay fork with its source's lineage, and effect ledgers showing an effect performed once and suppressed on replay) that a log reader can be tested against; see [`fixtures.md`](./fixtures.md) §Event-log example fixtures.
 - **Host** checks drive a live host over HTTP.
 - **Gated** checks run only when the host advertises the family, profile or fixture they need, and otherwise record `inapplicable` or `blocked` with a reason. `--require-behavior` turns an advertised-but-unwitnessable behaviour into a failure.
 

@@ -1021,6 +1021,7 @@ conformance/
     *.json                   workflow fixtures (WorkflowDefinition), seeded by the host
     a2ui-v09/                A2UI v0.9 surface payloads (not seeded)
     connection-packs/        connection-pack manifests
+    event-logs/              synthetic v2 event-log examples (not seeded)
     frontend-plugin-packs/   front-end plugin packs
     interrupt-payloads/      InterruptPayload documents (not seeded)
     node-pack-runtime/       node-pack runtime fixtures
@@ -1142,6 +1143,14 @@ The `fixtures/trigger-events/` sub-directory holds canonical external-event inge
 Negative cases (cross-source sub-objects, raw attachment URLs, `Authorization` headers) are inline test data in `trigger-ingestion.test.ts` per suite convention — a deliberately-invalid fixture file would fail the automatic sweep.
 
 ---
+
+## Event-log example fixtures
+
+The `fixtures/event-logs/` sub-directory holds synthetic, public-safe v2 event logs: invented ids, timestamps and values, for a host or tool author to read and to test a log reader against. They are NOT `WorkflowDefinition`s, are NOT seeded into a server and add no rule; the normative text stays in `spec/v2/core/events.md`, `interrupt.md`, `runs.md` §Fork and `replay.md` §Suppression. The `fixtures-valid.test.ts` sweep (the `--offline` set) validates every event against `../schemas/v2/run-event.schema.json` and its payload against the `$defs` entry `run-event-payloads.schema.json` `_typeIndex` names, and checks that each run's log opens with `run.started`, has contiguous sequences from 0 and ends in exactly one terminal event, and that every `node.*` and `interrupt.*` event carries the envelope `nodeId`.
+
+| Fixture | Contents |
+| --- | --- |
+| `v2-event-log-example` | Runs: `simple-complete` (start → node → `run.completed`); `approval-accept` (`node.suspended` + `interrupt.requested` → `interrupt.resolved` `action: accept`, `decision: granted` → `run.completed`); `approval-reject` (`action: reject` → `node.failed` `approval_rejected`, `retryable: false` → `run.failed` with `failedNodeId`); `replay-source` and `replay-fork`. `fork` holds the `forkRun` request, its `201` response and the child's `RunSnapshot` (validated against `run-snapshot.schema.json`), whose `parentRunId` names the source. `effectLedgers` holds both runs' `GET /runs/{runId}/effects` projections (`effect-ledger-projection.schema.json`): one `completed` attempt on the source and none on the replay fork, which is suppression as `v2-effect-seam-no-refire` reads it. No event records the fork itself: lineage is the `201` and the snapshot. |
 
 ## Interrupt-payload fixtures
 
