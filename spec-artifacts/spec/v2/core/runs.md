@@ -236,7 +236,9 @@ Rules:
 - `runOptionsOverlay` is `branch`-only. A `replay` with a non-empty overlay MUST be rejected with `400`.
 - A `fromSeq` not in the source log MUST be rejected with `422 fork_point_invalid`.
 
-The `201` response is `{ runId, sourceRunId, fromSeq?, mode, status, eventsUrl }`. The child's `owner` is copied verbatim from the parent. Determinism, side-effect suppression, and forking an era-2 parent are in [replay.md](replay.md).
+The `201` response is `{ runId, sourceRunId, fromSeq?, mode, status, eventsUrl }`. The child's `owner` is copied verbatim from the parent.
+
+On the child's `RunSnapshot`, `parentRunId` names the source run (the `sourceRunId`). A host SHOULD also set `forkMode` (the `mode`) and `fromSeq` (the effective fork point, `0` for a `replay` that omitted it); neither appears without `parentRunId`. Determinism, side-effect suppression, and forking an era-2 parent are in [replay.md](replay.md).
 
 ## Diff and ancestry
 
@@ -301,4 +303,4 @@ Queue messages ([host-services.md](host-services.md) §`queueBus`) and webhook d
 
 A non-terminal run inherited from v1 continues, or is cancelled `v1_pin_unsupported`, per [persistence.md](persistence.md) §"Runs pinned to v1".
 
-*Sources: RFCs 0053, 0058, 0084, 0170, 0171, 0176, 0182, 0228, 0229, 0231, 0235.*
+*Sources: RFCs 0053, 0058, 0084, 0170, 0171, 0176, 0182, 0228, 0229, 0231, 0235, 0267.*

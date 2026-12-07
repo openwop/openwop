@@ -201,7 +201,7 @@
   },
   "risks": {
     "source": "RFCS/registers/*.risks.md + RFCS/*.risks.md (RFC 0166 tokens)",
-    "rowsScanned": 622,
+    "rowsScanned": 625,
     "openCriticalOrHigh": [
       {
         "rfc": "0058",

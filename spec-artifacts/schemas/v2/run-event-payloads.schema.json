@@ -1454,6 +1454,11 @@
           "description": "RFC 0186 §A.2 — WHY this happened without a human, a CAUSE axis disjoint from `kind` (the interrupt kind), RFC 0183 `decision` (what was decided) and `action` (how the resume applied). A string with a documented domain rather than an enum, because the domain is host-grown: `timeout`, `condition`, `false-positive`, `over-threshold`, `quorum-reject`, `timer` are the values two production hosts record today. Measured single-valued `timeout` on one host at `interrupt.resolved`; dropped on 350 rows of `node.suspended` on the other."
         },
         "resumeValue": {},
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "RFC 0267 §A — OPTIONAL. The RFC 3339 instant the host accepted the decision that resolved this interrupt: the deciding vote of a quorum, the resume, or the timer firing. It is the decision time, which the envelope `timestamp` (the append time) approximates on a live resolution and does not record on a derived one. A host SHOULD record it on every approval-kind resolution (interrupt.md §Approval). It is recorded history: replay and `forkRun` MUST copy it verbatim with the rest of the payload and MUST NOT restamp it."
+        },
         "resolvedBy": {
           "$ref": "subject.schema.json",
           "description": "v1 interrupt.md MUST (`decidedBy` on approval.received / `resolvedBy` on interrupt.resolved) carried into v2 as the resolving Subject. RFC 0259 §A.1: it names only a Subject the resolving request authenticated on a lane (identity.md §2.1). A host MUST NOT record here a Subject that the request merely presented a resume token for, named in its body, or was addressed by; when nothing authenticated, it is absent, and the instrument is `resolvedVia`."

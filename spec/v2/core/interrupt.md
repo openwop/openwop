@@ -57,6 +57,7 @@ A `clarification` MAY carry `data.form` (`schemas/v2/interrupt-form.schema.json`
 Every kind uses two registered types ([events.md](events.md)):
 
 - `interrupt.requested` — the payload is the `InterruptPayload` verbatim.
+- A host SHOULD set the envelope `nodeId` on both events to the node that raised the interrupt. `InterruptPayload` carries no `nodeId`, so on `interrupt.requested` the envelope is the event's only binding to its node; without it a reader pairs the event with the preceding `node.suspended`.
 - `interrupt.resolved` — the closed payload is `interruptResolved`. Resolving an approval-kind interrupt MUST record the applied `action` there, with the field §Approval requires.
 
 The kind-specific `approval.*` and `clarification.*` types remain registered; their payloads in `schemas/v2/run-event-payloads.schema.json` are `$ref` aliases of `interruptRequested` and `interruptResolved`. A host emitting `interrupt.requested` MAY also emit the kind-specific type.
@@ -118,7 +119,8 @@ The token grammar and the `interrupt.tokenAlgs[]` / `kid` check are [identity.md
 | `refine` | `refineFeedback { scope: whole \| section \| items, sectionPath?, itemIds?, tags?, text? }` |
 | `edit-accept` | `editedArtifactData` |
 
-- Every resume carries `decidedAt`. `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
+- A host SHOULD record `decidedAt` (RFC 3339) on the `interrupt.resolved` of every approval: the instant it accepted the deciding vote, resume or timeout. A resume value need not carry it. Replay and `forkRun` MUST copy a recorded `decidedAt` verbatim.
+- `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
 - `requiredApprovals` sets the quorum (default 1). `rejectionPolicy` is `single-veto` (default) or `majority`.
 - When `overrideBypassesQuorum` is `true`, a configured override principal MAY release the gate alone; otherwise its vote counts once.
 
@@ -155,4 +157,4 @@ Refs are opaque to the engine. Membership MUST be resolved at decision time and 
 
 The v1 interrupt-token drain is [identity.md](identity.md) §4.
 
-*Sources: RFCs 0170, 0171, 0173, 0187, 0196, 0223.*
+*Sources: RFCs 0170, 0171, 0173, 0187, 0196, 0223, 0267.*

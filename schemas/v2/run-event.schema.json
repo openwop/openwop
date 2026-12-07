@@ -24,7 +24,7 @@
     },
     "nodeId": {
       "$ref": "ids.schema.json#/$defs/nodeId",
-      "description": "Set for node-scoped events (node.*, approval.*, clarification.*). Lifted to top-level so projection code can key per-node state machines without payload type coercion."
+      "description": "Set for node-scoped events (node.*, interrupt.*, approval.*, clarification.*). Lifted to top-level so projection code can key per-node state machines without payload type coercion. RFC 0267 §B: a host SHOULD set it on `interrupt.requested` and `interrupt.resolved`, to the node that raised the interrupt; on `interrupt.requested` it is the only in-event binding to that node, because `InterruptPayload` carries no `nodeId` (interrupt.md §Events)."
     },
     "type": {
       "oneOf": [

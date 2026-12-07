@@ -1,7 +1,7 @@
 {
   "$schema": "./gaps.schema.json",
   "version": 1,
-  "updated": "2026-11-29",
+  "updated": "2026-12-07",
   "witnessClasses": [
     "witnessable-unaided",
     "witnessable-gated",
@@ -16737,6 +16737,91 @@
         {
           "file": "RFCS/registers/0266-v2-is-self-contained.gaps.md",
           "token": "G8"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0267.1",
+      "rfc": "0267",
+      "local": "G1",
+      "section": "§Status",
+      "surface": "**High.** Whether the 7-day comment window runs or is waived.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "open",
+      "target": null,
+      "sources": [
+        {
+          "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
+          "token": "G1"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0267.2",
+      "rfc": "0267",
+      "local": "G2",
+      "section": "§Conformance",
+      "surface": "**Medium.** No scenario exists yet for any `0267.*` id; the table in §Conformance is a plan.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "open",
+      "target": null,
+      "sources": [
+        {
+          "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
+          "token": "G2"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0267.3",
+      "rfc": "0267",
+      "local": "G3",
+      "section": "§B",
+      "surface": "**Medium.** The envelope `nodeId` on `interrupt.*` is measured on one host only (openwop-app sets it at every emit site). Other hosts are unmeasured.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "open",
+      "target": null,
+      "sources": [
+        {
+          "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
+          "token": "G3"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0267.4",
+      "rfc": "0267",
+      "local": "G4",
+      "section": "§A",
+      "surface": "**Low.** `decidedBy` in the same interrupt.md bullet has no v2 seat either.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "transferred",
+      "target": "RFC",
+      "sources": [
+        {
+          "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
+          "token": "G4"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0267.5",
+      "rfc": "0267",
+      "local": "G5",
+      "section": "§Alternatives",
+      "surface": "**Low.** Whether a fork should emit a lineage event.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "transferred",
+      "target": "RFC",
+      "sources": [
+        {
+          "file": "RFCS/registers/0267-interrupt-decision-time-and-fork-lineage.gaps.md",
+          "token": "G5"
         }
       ]
     },

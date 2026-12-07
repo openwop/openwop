@@ -206,6 +206,19 @@
       "$ref": "ids.schema.json#/$defs/runId",
       "description": "RFC 0022 / `runs.md` \u00a7forkRun \u2014 the run this one was forked from, absent on a root run. Declared because the object is closed: a fork\u2019s lineage is real protocol state, and an undeclared field on a closed object is deleted rather than ignored."
     },
+    "forkMode": {
+      "type": "string",
+      "enum": [
+        "replay",
+        "branch"
+      ],
+      "description": "RFC 0267 §C — OPTIONAL. The `mode` of the `forkRun` that created this run, the same value as the fork `201` response's `mode` (runs.md §Fork). Present only with `parentRunId`. Named `forkMode`, not `mode`, because a root snapshot field called `mode` would read as the run's own mode. A host that sets `parentRunId` SHOULD set it."
+    },
+    "fromSeq": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "RFC 0267 §C — OPTIONAL. The effective fork point of the `forkRun` that created this run, in the source run's sequence space: events of `parentRunId` with `sequence < fromSeq` are this run's fixed history. It is the value the host applied, so a `replay` that omitted `fromSeq` records `0` (runs.md §Fork). Present only with `parentRunId`. A host that sets `parentRunId` SHOULD set it."
+    },
     "inputs": {
       "type": "object",
       "description": "RFC 0022 \u00a7A \u2014 the inputs the run was created with. Declared for the same reason as parentRunId: the v1 wire carried it under an open schema, and closing the object without a seat would force every host to drop it.",
@@ -223,6 +236,14 @@
       },
       "description": "RFC 0169 \u00a7A.4 \u2014 the seat for host-specific snapshot state, keyed `<org>.<name>`. Closing an object without an extension seat does not make hosts stop having extra state; it makes them delete it or serve an invalid document. Every other closed v2 surface has this seat and the snapshot was the omission."
     }
+  },
+  "dependentRequired": {
+    "forkMode": [
+      "parentRunId"
+    ],
+    "fromSeq": [
+      "parentRunId"
+    ]
   },
   "additionalProperties": false
 }
