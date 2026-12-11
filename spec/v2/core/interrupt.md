@@ -118,7 +118,7 @@ The token grammar and the `interrupt.tokenAlgs[]` / `kid` check are [identity.md
 | `refine` | `refineFeedback { scope: whole \| section \| items, sectionPath?, itemIds?, tags?, text? }` |
 | `edit-accept` | `editedArtifactData` |
 
-- Every resume carries `decidedAt`. `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
+- `decidedBy` MAY be omitted by an authenticated caller, and every consumer MUST treat it as an opaque string.
 - `requiredApprovals` sets the quorum (default 1). `rejectionPolicy` is `single-veto` (default) or `majority`.
 - When `overrideBypassesQuorum` is `true`, a configured override principal MAY release the gate alone; otherwise its vote counts once.
 
