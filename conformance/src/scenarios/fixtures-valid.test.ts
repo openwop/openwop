@@ -381,3 +381,122 @@ describe('fixtures: interrupt-payload kind binding (v2 suspend-request)', () => 
     }
   });
 });
+
+describe('fixtures: v2 event-log example (fixtures/event-logs/)', () => {
+  // A synthetic, public-safe v2 event log a host or tool author can read and
+  // test a reader against: a run start→complete, an approval interrupt
+  // resolved accept and reject, a replay fork child referencing its source, and
+  // the two runs' effect ledgers (performed once on the source, suppressed on
+  // the replay). Non-normative: it shows the shapes, it does not add a rule.
+  // Every event is judged by the envelope schema AND by its payload `$defs`,
+  // reached through run-event-payloads' normative `_typeIndex` (RFC 0171 §A.4).
+  type Ev = { eventId: string; runId: string; nodeId?: string; type: string; payload: Record<string, unknown>; sequence: number };
+  type Doc = {
+    runs: Array<{ label: string; runId: string; events: Ev[] }>;
+    fork: { request: { sourceRunId: string; body: { mode: string; fromSeq?: number } }; response: Record<string, unknown>; snapshot: Record<string, unknown> };
+    effectLedgers: Array<{ runId: string; effects: Array<{ nodeId: string; attempt: number; at: string; effectId: string }> }>;
+  };
+  const dir = join(FIXTURES_DIR, 'event-logs');
+  const files = readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+  const errs = (fn: { errors?: ErrorObject[] | null }): string => (fn.errors ?? []).map((e) => `${e.instancePath || '/'}: ${e.message}`).join('\n');
+  const TERMINAL = new Set(['run.completed', 'run.failed', 'run.cancelled', 'run.dead-lettered']);
+  const payloads = JSON.parse(readFileSync(join(SCHEMAS_V2_DIR, 'run-event-payloads.schema.json'), 'utf8')) as {
+    _typeIndex: { properties: Record<string, { $ref: string }> };
+  };
+
+  it('finds at least one event-log example', () => {
+    expect(files.length, req('openwop.it.fixtures-valid.event-log-example-present', 'spec/v2/core/events.md', 'fixtures/event-logs/ MUST hold at least one example')).toBeGreaterThan(0);
+  });
+
+  for (const file of files) {
+    const doc = JSON.parse(readFileSync(join(dir, file), 'utf8')) as Doc;
+
+    it(`event-logs/${file}: every event validates against run-event.schema.json`, () => {
+      const envelope = v2('run-event.schema.json');
+      for (const run of doc.runs) {
+        for (const ev of run.events) {
+          expect(envelope(ev), req('openwop.it.fixtures-valid.event-log-envelope-valid', 'schemas/v2/run-event.schema.json', `${run.label} seq ${ev.sequence} (${ev.type}) fails the envelope:\n${errs(envelope)}`)).toBe(true);
+        }
+      }
+    });
+
+    it(`event-logs/${file}: every payload validates against the $defs entry _typeIndex names`, () => {
+      for (const run of doc.runs) {
+        for (const ev of run.events) {
+          const where = `${run.label} seq ${ev.sequence} (${ev.type})`;
+          const ref = payloads._typeIndex.properties[ev.type]?.$ref;
+          expect(ref, req('openwop.it.fixtures-valid.event-log-payload-valid', 'schemas/v2/run-event-payloads.schema.json _typeIndex', `${where}: no _typeIndex entry`)).toBeDefined();
+          const payload = v2(`run-event-payloads.schema.json${String(ref)}`);
+          expect(payload(ev.payload), req('openwop.it.fixtures-valid.event-log-payload-valid', 'schemas/v2/run-event-payloads.schema.json _typeIndex', `${where} fails ${String(ref)}:\n${errs(payload)}`)).toBe(true);
+        }
+      }
+    });
+
+    it(`event-logs/${file}: each run's log is ordered, unique and ends in exactly one terminal event`, () => {
+      const ids = new Set<string>();
+      for (const run of doc.runs) {
+        run.events.forEach((ev, i) => {
+          expect(ev.sequence, req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${run.label}: sequences MUST be contiguous from 0`)).toBe(i);
+          expect(ev.runId, req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${run.label}: every event MUST carry the run's runId`)).toBe(run.runId);
+          expect(ids.has(ev.eventId), req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${ev.eventId} MUST be unique`)).toBe(false);
+          ids.add(ev.eventId);
+        });
+        const terminals = run.events.filter((ev) => TERMINAL.has(ev.type));
+        expect(terminals.length, req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${run.label}: exactly one terminal run event`)).toBe(1);
+        expect(run.events.at(-1)?.type, req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${run.label}: the terminal event MUST be last`)).toBe(terminals[0]?.type);
+        expect(run.events[0]?.type, req('openwop.it.fixtures-valid.event-log-run-shape', 'spec/v2/core/events.md', `${run.label}: the log MUST open with run.started`)).toBe('run.started');
+      }
+    });
+
+    it(`event-logs/${file}: node and interrupt events carry the envelope nodeId and bind to one suspension`, () => {
+      for (const run of doc.runs) {
+        const suspended = new Map<string, { interruptId: unknown; key: unknown }>();
+        for (const ev of run.events) {
+          if (!ev.type.startsWith('node.') && !ev.type.startsWith('interrupt.')) continue;
+          expect(ev.nodeId, req('openwop.it.fixtures-valid.event-log-interrupt-binding', 'schemas/v2/run-event.schema.json nodeId', `${run.label} seq ${ev.sequence}: ${ev.type} carries the envelope nodeId`)).toBeDefined();
+          if (typeof ev.payload['nodeId'] === 'string') {
+            expect(ev.payload['nodeId'], req('openwop.it.fixtures-valid.event-log-interrupt-binding', 'schemas/v2/run-event.schema.json nodeId', `${run.label} seq ${ev.sequence}: envelope and payload nodeId agree`)).toBe(ev.nodeId);
+          }
+          if (ev.type === 'node.suspended') suspended.set(String(ev.nodeId), { interruptId: ev.payload['interruptId'], key: ev.payload['key'] });
+          if (ev.type === 'interrupt.requested') {
+            expect(suspended.get(String(ev.nodeId))?.key, req('openwop.it.fixtures-valid.event-log-interrupt-binding', 'spec/v2/core/interrupt.md §Events', `${run.label}: interrupt.requested follows its node.suspended with the same key`)).toBe(ev.payload['key']);
+          }
+          if (ev.type === 'interrupt.resolved') {
+            expect(suspended.get(String(ev.nodeId))?.interruptId, req('openwop.it.fixtures-valid.event-log-interrupt-binding', 'spec/v2/core/interrupt.md §Events', `${run.label}: interrupt.resolved names the suspension's interruptId`)).toBe(ev.payload['interruptId']);
+          }
+        }
+      }
+    });
+
+    it(`event-logs/${file}: the fork child references its source run`, () => {
+      const snapshot = v2('run-snapshot.schema.json');
+      const { request, response, snapshot: snap } = doc.fork;
+      expect(snapshot(snap), req('openwop.it.fixtures-valid.event-log-fork-lineage', 'schemas/v2/run-snapshot.schema.json', `fork snapshot fails run-snapshot.schema.json:\n${errs(snapshot)}`)).toBe(true);
+      // The 201 shape is inline in api/v2/openapi.yaml (forkRun); its required keys.
+      for (const k of ['runId', 'sourceRunId', 'mode', 'status', 'eventsUrl']) {
+        expect(response, req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', `fork 201 carries ${k}`)).toHaveProperty(k);
+      }
+      expect(response['mode'], req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', 'the 201 echoes the requested mode')).toBe(request.body.mode);
+      expect(response['sourceRunId'], req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', 'the 201 names the source')).toBe(request.sourceRunId);
+      expect(snap['parentRunId'], req('openwop.it.fixtures-valid.event-log-fork-lineage', 'schemas/v2/run-snapshot.schema.json parentRunId', "the child's snapshot parentRunId is the source")).toBe(request.sourceRunId);
+      expect(snap['runId'], req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', 'the snapshot is the child named by the 201')).toBe(response['runId']);
+      const runIds = doc.runs.map((r) => r.runId);
+      expect(runIds, req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', 'the source log is in the example')).toContain(request.sourceRunId);
+      expect(runIds, req('openwop.it.fixtures-valid.event-log-fork-lineage', 'spec/v2/core/runs.md §Fork', 'the child log is in the example')).toContain(response['runId']);
+    });
+
+    it(`event-logs/${file}: the effect ledgers show one performed attempt and none re-fired on the replay`, () => {
+      const ledger = v2('effect-ledger-projection.schema.json');
+      for (const l of doc.effectLedgers) {
+        expect(ledger(l), req('openwop.it.fixtures-valid.event-log-effect-suppressed', 'schemas/v2/effect-ledger-projection.schema.json', `ledger ${l.runId} fails:\n${errs(ledger)}`)).toBe(true);
+      }
+      const by = (runId: unknown) => doc.effectLedgers.find((l) => l.runId === runId)?.effects ?? [];
+      const source = by(doc.fork.request.sourceRunId);
+      const fork = by(doc.fork.response['runId']);
+      expect(source.length, req('openwop.it.fixtures-valid.event-log-effect-suppressed', 'spec/v2/core/replay.md §Suppression', 'the source records the attempt it performed (a 0-vs-0 comparison witnesses nothing)')).toBeGreaterThan(0);
+      const seen = new Set(source.map((e) => `${e.nodeId}|${e.attempt}|${e.at}`));
+      const refired = fork.filter((e) => !seen.has(`${e.nodeId}|${e.attempt}|${e.at}`));
+      expect(refired, req('openwop.it.fixtures-valid.event-log-effect-suppressed', 'spec/v2/core/replay.md §Suppression', 'a replay fork records no attempt the source did not make')).toEqual([]);
+    });
+  }
+});

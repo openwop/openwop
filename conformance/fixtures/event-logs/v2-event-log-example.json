@@ -1,0 +1,501 @@
+{
+  "description": "Synthetic, public-safe v2 event-log example (non-normative). Every id, timestamp and value is invented. Each run's events validate against schemas/v2/run-event.schema.json and their payload against run-event-payloads.schema.json via _typeIndex. Validated by src/scenarios/fixtures-valid.test.ts (the --offline set). Not seeded into a host.",
+  "runs": [
+    {
+      "label": "simple-complete",
+      "runId": "example-tenant/run-simple-0000000001",
+      "events": [
+        {
+          "eventId": "evt-run-simple-0000000001-000",
+          "runId": "example-tenant/run-simple-0000000001",
+          "type": "run.started",
+          "payload": {
+            "workflowId": "example-echo",
+            "inputs": {
+              "text": "hello"
+            },
+            "transport": "rest"
+          },
+          "timestamp": "2026-01-15T10:00:00.000Z",
+          "sequence": 0,
+          "schemaVersion": 1
+        },
+        {
+          "eventId": "evt-run-simple-0000000001-001",
+          "runId": "example-tenant/run-simple-0000000001",
+          "type": "node.started",
+          "payload": {
+            "nodeId": "echo",
+            "typeId": "example.demo.echo",
+            "attempt": 0
+          },
+          "timestamp": "2026-01-15T10:00:01.000Z",
+          "sequence": 1,
+          "schemaVersion": 1,
+          "nodeId": "echo"
+        },
+        {
+          "eventId": "evt-run-simple-0000000001-002",
+          "runId": "example-tenant/run-simple-0000000001",
+          "type": "node.completed",
+          "payload": {
+            "nodeId": "echo",
+            "outputs": {
+              "text": "hello"
+            },
+            "durationMs": 12
+          },
+          "timestamp": "2026-01-15T10:00:01.000Z",
+          "sequence": 2,
+          "schemaVersion": 1,
+          "nodeId": "echo"
+        },
+        {
+          "eventId": "evt-run-simple-0000000001-003",
+          "runId": "example-tenant/run-simple-0000000001",
+          "type": "run.completed",
+          "payload": {
+            "outputs": {
+              "text": "hello"
+            },
+            "durationMs": 40
+          },
+          "timestamp": "2026-01-15T10:00:02.000Z",
+          "sequence": 3,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "label": "approval-accept",
+      "runId": "example-tenant/run-approve-000000001",
+      "events": [
+        {
+          "eventId": "evt-run-approve-000000001-000",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "run.started",
+          "payload": {
+            "workflowId": "example-approval",
+            "inputs": {},
+            "transport": "rest"
+          },
+          "timestamp": "2026-01-15T10:05:00.000Z",
+          "sequence": 0,
+          "schemaVersion": 1
+        },
+        {
+          "eventId": "evt-run-approve-000000001-001",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "node.started",
+          "payload": {
+            "nodeId": "gate",
+            "typeId": "example.demo.approval",
+            "attempt": 0
+          },
+          "timestamp": "2026-01-15T10:05:01.000Z",
+          "sequence": 1,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-002",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "node.suspended",
+          "payload": {
+            "nodeId": "gate",
+            "interruptId": "example-tenant/intr-approve-000000001",
+            "kind": "approval",
+            "key": "example-tenant/run-approve-000000001:gate:0"
+          },
+          "timestamp": "2026-01-15T10:05:02.000Z",
+          "sequence": 2,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-003",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "interrupt.requested",
+          "payload": {
+            "kind": "approval",
+            "key": "example-tenant/run-approve-000000001:gate:0",
+            "data": {
+              "artifactId": "art-draft-0001",
+              "artifactType": "document",
+              "title": "Review the draft",
+              "actions": [
+                "accept",
+                "reject"
+              ]
+            }
+          },
+          "timestamp": "2026-01-15T10:05:02.000Z",
+          "sequence": 3,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-004",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "interrupt.resolved",
+          "payload": {
+            "nodeId": "gate",
+            "interruptId": "example-tenant/intr-approve-000000001",
+            "kind": "approval",
+            "decision": "granted",
+            "action": "accept"
+          },
+          "timestamp": "2026-01-15T10:05:30.000Z",
+          "sequence": 4,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-005",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "node.resumed",
+          "payload": {
+            "nodeId": "gate",
+            "interruptId": "example-tenant/intr-approve-000000001",
+            "resumeValue": {
+              "action": "accept"
+            }
+          },
+          "timestamp": "2026-01-15T10:05:30.000Z",
+          "sequence": 5,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-006",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "node.completed",
+          "payload": {
+            "nodeId": "gate",
+            "outputs": {
+              "approved": true
+            }
+          },
+          "timestamp": "2026-01-15T10:05:31.000Z",
+          "sequence": 6,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-approve-000000001-007",
+          "runId": "example-tenant/run-approve-000000001",
+          "type": "run.completed",
+          "payload": {
+            "outputs": {
+              "approved": true
+            }
+          },
+          "timestamp": "2026-01-15T10:05:31.000Z",
+          "sequence": 7,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "label": "approval-reject",
+      "runId": "example-tenant/run-reject-0000000001",
+      "events": [
+        {
+          "eventId": "evt-run-reject-0000000001-000",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "run.started",
+          "payload": {
+            "workflowId": "example-approval",
+            "inputs": {},
+            "transport": "rest"
+          },
+          "timestamp": "2026-01-15T10:10:00.000Z",
+          "sequence": 0,
+          "schemaVersion": 1
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-001",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "node.started",
+          "payload": {
+            "nodeId": "gate",
+            "typeId": "example.demo.approval",
+            "attempt": 0
+          },
+          "timestamp": "2026-01-15T10:10:01.000Z",
+          "sequence": 1,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-002",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "node.suspended",
+          "payload": {
+            "nodeId": "gate",
+            "interruptId": "example-tenant/intr-reject-0000000001",
+            "kind": "approval",
+            "key": "example-tenant/run-reject-0000000001:gate:0"
+          },
+          "timestamp": "2026-01-15T10:10:02.000Z",
+          "sequence": 2,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-003",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "interrupt.requested",
+          "payload": {
+            "kind": "approval",
+            "key": "example-tenant/run-reject-0000000001:gate:0",
+            "data": {
+              "artifactId": "art-draft-0001",
+              "artifactType": "document",
+              "title": "Review the draft",
+              "actions": [
+                "accept",
+                "reject"
+              ]
+            }
+          },
+          "timestamp": "2026-01-15T10:10:02.000Z",
+          "sequence": 3,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-004",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "interrupt.resolved",
+          "payload": {
+            "nodeId": "gate",
+            "interruptId": "example-tenant/intr-reject-0000000001",
+            "kind": "approval",
+            "decision": "rejected",
+            "action": "reject"
+          },
+          "timestamp": "2026-01-15T10:10:30.000Z",
+          "sequence": 4,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-005",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "node.failed",
+          "payload": {
+            "nodeId": "gate",
+            "error": {
+              "code": "approval_rejected",
+              "message": "Approval gate rejected.",
+              "retryable": false
+            }
+          },
+          "timestamp": "2026-01-15T10:10:30.000Z",
+          "sequence": 5,
+          "schemaVersion": 1,
+          "nodeId": "gate"
+        },
+        {
+          "eventId": "evt-run-reject-0000000001-006",
+          "runId": "example-tenant/run-reject-0000000001",
+          "type": "run.failed",
+          "payload": {
+            "error": {
+              "code": "approval_rejected",
+              "message": "Approval gate rejected.",
+              "retryable": false
+            },
+            "failedNodeId": "gate"
+          },
+          "timestamp": "2026-01-15T10:10:31.000Z",
+          "sequence": 6,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "label": "replay-source",
+      "runId": "example-tenant/run-source-0000000001",
+      "events": [
+        {
+          "eventId": "evt-run-source-0000000001-000",
+          "runId": "example-tenant/run-source-0000000001",
+          "type": "run.started",
+          "payload": {
+            "workflowId": "example-receipt",
+            "inputs": {
+              "orderRef": "order-42"
+            },
+            "transport": "rest"
+          },
+          "timestamp": "2026-01-15T10:20:00.000Z",
+          "sequence": 0,
+          "schemaVersion": 1
+        },
+        {
+          "eventId": "evt-run-source-0000000001-001",
+          "runId": "example-tenant/run-source-0000000001",
+          "type": "node.started",
+          "payload": {
+            "nodeId": "send-receipt",
+            "typeId": "example.demo.send-receipt",
+            "attempt": 0
+          },
+          "timestamp": "2026-01-15T10:20:01.000Z",
+          "sequence": 1,
+          "schemaVersion": 1,
+          "nodeId": "send-receipt"
+        },
+        {
+          "eventId": "evt-run-source-0000000001-002",
+          "runId": "example-tenant/run-source-0000000001",
+          "type": "node.completed",
+          "payload": {
+            "nodeId": "send-receipt",
+            "outputs": {
+              "delivered": true
+            }
+          },
+          "timestamp": "2026-01-15T10:20:02.000Z",
+          "sequence": 2,
+          "schemaVersion": 1,
+          "nodeId": "send-receipt"
+        },
+        {
+          "eventId": "evt-run-source-0000000001-003",
+          "runId": "example-tenant/run-source-0000000001",
+          "type": "run.completed",
+          "payload": {
+            "outputs": {
+              "delivered": true
+            }
+          },
+          "timestamp": "2026-01-15T10:20:03.000Z",
+          "sequence": 3,
+          "schemaVersion": 1
+        }
+      ]
+    },
+    {
+      "label": "replay-fork",
+      "runId": "example-tenant/run-forkrp-0000000001",
+      "events": [
+        {
+          "eventId": "evt-run-forkrp-0000000001-000",
+          "runId": "example-tenant/run-forkrp-0000000001",
+          "type": "run.started",
+          "payload": {
+            "workflowId": "example-receipt",
+            "inputs": {
+              "orderRef": "order-42"
+            },
+            "transport": "rest"
+          },
+          "timestamp": "2026-01-15T10:25:00.000Z",
+          "sequence": 0,
+          "schemaVersion": 1
+        },
+        {
+          "eventId": "evt-run-forkrp-0000000001-001",
+          "runId": "example-tenant/run-forkrp-0000000001",
+          "type": "node.started",
+          "payload": {
+            "nodeId": "send-receipt",
+            "typeId": "example.demo.send-receipt",
+            "attempt": 0
+          },
+          "timestamp": "2026-01-15T10:25:01.000Z",
+          "sequence": 1,
+          "schemaVersion": 1,
+          "nodeId": "send-receipt"
+        },
+        {
+          "eventId": "evt-run-forkrp-0000000001-002",
+          "runId": "example-tenant/run-forkrp-0000000001",
+          "type": "node.completed",
+          "payload": {
+            "nodeId": "send-receipt",
+            "outputs": {
+              "delivered": true
+            }
+          },
+          "timestamp": "2026-01-15T10:25:01.000Z",
+          "sequence": 2,
+          "schemaVersion": 1,
+          "nodeId": "send-receipt"
+        },
+        {
+          "eventId": "evt-run-forkrp-0000000001-003",
+          "runId": "example-tenant/run-forkrp-0000000001",
+          "type": "run.completed",
+          "payload": {
+            "outputs": {
+              "delivered": true
+            }
+          },
+          "timestamp": "2026-01-15T10:25:02.000Z",
+          "sequence": 3,
+          "schemaVersion": 1
+        }
+      ]
+    }
+  ],
+  "fork": {
+    "request": {
+      "sourceRunId": "example-tenant/run-source-0000000001",
+      "body": {
+        "mode": "replay",
+        "fromSeq": 0
+      }
+    },
+    "response": {
+      "runId": "example-tenant/run-forkrp-0000000001",
+      "sourceRunId": "example-tenant/run-source-0000000001",
+      "fromSeq": 0,
+      "mode": "replay",
+      "status": "running",
+      "eventsUrl": "https://host.example.invalid/runs/example-tenant/run-forkrp-0000000001/events"
+    },
+    "snapshot": {
+      "runId": "example-tenant/run-forkrp-0000000001",
+      "workflowId": "example-receipt",
+      "status": "completed",
+      "owner": {
+        "tenant": "example-tenant",
+        "subject": {
+          "issuer": "https://idp.example.invalid",
+          "subjectId": "user-0001",
+          "tenant": "example-tenant",
+          "lane": "api-key",
+          "kind": "user"
+        }
+      },
+      "startedAt": "2026-01-15T10:25:00.000Z",
+      "completedAt": "2026-01-15T10:25:02.000Z",
+      "eventLogSchemaVersion": 3,
+      "parentRunId": "example-tenant/run-source-0000000001"
+    }
+  },
+  "effectLedgers": [
+    {
+      "runId": "example-tenant/run-source-0000000001",
+      "effects": [
+        {
+          "effectId": "example-tenant/effect-receipt-order-42",
+          "nodeId": "send-receipt",
+          "attempt": 1,
+          "keying": "business-identity",
+          "providerKey": "receipt-order-42",
+          "state": "completed",
+          "at": "2026-01-15T10:20:02.000Z"
+        }
+      ]
+    },
+    {
+      "runId": "example-tenant/run-forkrp-0000000001",
+      "effects": []
+    }
+  ]
+}

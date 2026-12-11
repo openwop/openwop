@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 325,
-    "tests": 1251,
-    "withStableId": 1251,
+    "tests": 1258,
+    "withStableId": 1258,
     "interpolatedTitles": 0,
-    "explicitIds": 1224
+    "explicitIds": 1231
   },
   "records": [
     {
@@ -647,6 +647,185 @@
           "section": "spec/v2/core/interrupt.md §Per-kind payloads",
           "requirement": null,
           "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.finds-at-least-one-event-log-example",
+      "file": "fixtures-valid.test.ts",
+      "line": 407,
+      "title": "finds at least one event-log example",
+      "explicitId": "openwop.it.fixtures-valid.event-log-example-present",
+      "citations": [
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": "fixtures/event-logs/ MUST hold at least one example"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-envelope-valid",
+      "file": "fixtures-valid.test.ts",
+      "line": 414,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-envelope-valid",
+      "citations": [
+        {
+          "section": "schemas/v2/run-event.schema.json",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-payload-valid",
+      "file": "fixtures-valid.test.ts",
+      "line": 423,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-payload-valid",
+      "citations": [
+        {
+          "section": "schemas/v2/run-event-payloads.schema.json _typeIndex",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "schemas/v2/run-event-payloads.schema.json _typeIndex",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-run-shape",
+      "file": "fixtures-valid.test.ts",
+      "line": 435,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-run-shape",
+      "citations": [
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/events.md",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-interrupt-binding",
+      "file": "fixtures-valid.test.ts",
+      "line": 451,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-interrupt-binding",
+      "citations": [
+        {
+          "section": "schemas/v2/run-event.schema.json nodeId",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "schemas/v2/run-event.schema.json nodeId",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/interrupt.md §Events",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/interrupt.md §Events",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-fork-lineage",
+      "file": "fixtures-valid.test.ts",
+      "line": 471,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-fork-lineage",
+      "citations": [
+        {
+          "section": "schemas/v2/run-snapshot.schema.json",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": "the 201 echoes the requested mode"
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": "the 201 names the source"
+        },
+        {
+          "section": "schemas/v2/run-snapshot.schema.json parentRunId",
+          "requirement": "the child's snapshot parentRunId is the source"
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": "the snapshot is the child named by the 201"
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": "the source log is in the example"
+        },
+        {
+          "section": "spec/v2/core/runs.md §Fork",
+          "requirement": "the child log is in the example"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.fixtures-valid.event-log-effect-suppressed",
+      "file": "fixtures-valid.test.ts",
+      "line": 488,
+      "title": null,
+      "explicitId": "openwop.it.fixtures-valid.event-log-effect-suppressed",
+      "citations": [
+        {
+          "section": "schemas/v2/effect-ledger-projection.schema.json",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "spec/v2/core/replay.md §Suppression",
+          "requirement": "the source records the attempt it performed (a 0-vs-0 comparison witnesses nothing)"
+        },
+        {
+          "section": "spec/v2/core/replay.md §Suppression",
+          "requirement": "a replay fork records no attempt the source did not make"
         }
       ]
     },

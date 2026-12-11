@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.1] — 2026-12-11 — A synthetic v2 event-log example
+
+- **Synthetic v2 event-log example.** `conformance/fixtures/event-logs/v2-event-log-example.json` shows a completed run, an approval accepted and rejected, a replay fork's lineage and its suppressed effect ledger, and the `--offline` set validates every event and payload against `schemas/v2`.
+
 ## [2.50.0] — 2026-11-29 — The package and suite ship v2 only
 
 ### Removed
