@@ -33,6 +33,7 @@ Entries before this file was condensed carried full development detail. That tex
 
 ## [2.50.1] — 2026-12-11 — A synthetic v2 event-log example
 
+- **`interrupt.md` §Approval drops "Every resume carries `decidedAt`".** No v2 schema declares the field, and the sentence had no RFC 2119 keyword, so this is editorial. RFC 0267 (#2127), which would have added the field, was closed unmerged.
 - **Synthetic v2 event-log example.** `conformance/fixtures/event-logs/v2-event-log-example.json` shows a completed run, an approval accepted and rejected, a replay fork's lineage and its suppressed effect ledger, and the `--offline` set validates every event and payload against `schemas/v2`.
 
 ## [2.50.0] — 2026-11-29 — The package and suite ship v2 only

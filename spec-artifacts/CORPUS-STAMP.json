@@ -122,7 +122,7 @@
     "spec/v2/core/idempotency.md": "adbd317a6ebb57c2759c076297b31f67def9e391576bccd0bbea787b13e85872",
     "spec/v2/core/identity.md": "3447f4bec0e4780a3b32b0039d9a0ae1d85de5a71166a4d7e2d3d68b09d55129",
     "spec/v2/core/interop.md": "78d7944c8955412a570f14b84bf74ed4e0ef5dec6680e1cb538c3329a4aa778b",
-    "spec/v2/core/interrupt.md": "00e745e6aa8af32c14e5dd7bf73b47f10e853f49e5bcb47eca344dcd4e0f6811",
+    "spec/v2/core/interrupt.md": "d3fee1df3f4962a79764d65918127cca4f98cf6452f583a5c589c2e7ccf879aa",
     "spec/v2/core/node-pack-runtimes.md": "0a269d2b36477870d45bdd2e7e34fea9dfd428e2e59e6cc7cbc0c67f3147a9ee",
     "spec/v2/core/oauth.md": "9bdbdc85ad2ff4c1f578730edba3a79a6ce111f0335f90feb06863c8e823a23f",
     "spec/v2/core/overview.md": "2e0fab6d7e4c40111e6858dfe6ca75c9fc188dc515706e761d213a456dc1055d",
@@ -260,5 +260,5 @@
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
     "spec/v2/surface-baseline.json": "50b7392beb0cb7add29de54692903819344a1fa1a1e6f99713c37af46a63eefa"
   },
-  "corpusCommit": "a330a81f0038c2f9705696172ec805e53cb7f61e"
+  "corpusCommit": "2d07abe9edc74567221cc1efc76a0ccd172a44ff"
 }
