@@ -239,7 +239,7 @@
     "spec/v2/facets/webhooks.schema.json": "54b576f1d150e28e1642693d846ce471c118e9c521bdf3924185305fbd1d0de4",
     "spec/v2/facets/workflowChainPacks.schema.json": "ea625ce818fbeb746478f00f31f96ee9613d538e4409c258c1bfb517acdeaba9",
     "spec/v2/facets/workspace.schema.json": "0ae6a23b16bed2c1e179d5299b866e5c76f588b3caffa12c9d5bb50392b749cf",
-    "spec/v2/gaps.json": "a67eb67b82cbb09261e612970fd4c22a675780168b8f8ce5390cfe9baa5794e5",
+    "spec/v2/gaps.json": "4869951838ecdd2cea9ec3412a038230b42c33b9ffb250a7ea332a81ecb8ed7c",
     "spec/v2/gaps.schema.json": "c4e01ba7124a66ef45dbde8fb6ece0b0efd707e2c9b167351c15260415a87465",
     "spec/v2/generated/error-codes.md": "430113c79553b05a999d443587a1bc4d5e9db2e14afe1334e293279baf628479",
     "spec/v2/harness-trust-anchors.json": "6007b92eae16a070fbc3777424efb0abfe865fda89d096963109b96282b91205",
@@ -260,5 +260,5 @@
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
     "spec/v2/surface-baseline.json": "50b7392beb0cb7add29de54692903819344a1fa1a1e6f99713c37af46a63eefa"
   },
-  "corpusCommit": "7bfe1e9609601a4d2607658432c4def27475c270"
+  "corpusCommit": "a330a81f0038c2f9705696172ec805e53cb7f61e"
 }
