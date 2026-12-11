@@ -1,3 +1,7 @@
+## [2.50.1] — 2026-12-11 — A synthetic v2 event-log example
+
+- **`fixtures-valid` checks a synthetic v2 event log.** `fixtures/event-logs/v2-event-log-example.json` (invented ids and values) covers a completed run, an approval accepted and rejected, and a replay fork with its effect ledgers. Each event and payload is validated against `schemas/v2`, with sequence, terminal-event, `nodeId` and fork-lineage checks. No rule changes.
+
 ## [2.50.0] — 2026-11-29 — The suite measures major 2 only
 
 - **Major-1 scenarios removed (RFC 0266 §D).** 439 major-1-only files (of 679) and 34 helper modules only they used; `major-1-retired.json` lists them. `registry-public` probes packs.openwop.dev, not a host, so it stays. 240 files remain, all at major 2; `OPENWOP_TARGET_MAJOR` unset now means 2.

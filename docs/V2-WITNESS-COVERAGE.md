@@ -10,7 +10,7 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 
 - **Families (70 core):** 70 v2-witnessed, 0 v1-only, 0 unwitnessed. Of the 55 `witnessable-gated` families, 0 are v1-only; every unwitnessed family is `claims-check`.
 - **At v1 end-of-support:** the 0 v1-only families, and the 0 obligation units attributed to them, lose their only witness.
-- **Obligation units (900 in `spec/v2/core/`):** 640 (71%) sit in a section a major-2 scenario cites; 260 sit in 95 sections no major-2 scenario cites.
+- **Obligation units (900 in `spec/v2/core/`):** 641 (71%) sit in a section a major-2 scenario cites; 259 sit in 94 sections no major-2 scenario cites.
 - **Declaration links:** 0 core families declare `floorScenarios`; 2 declare `requirementIds`. The family-to-test link exists only in scenario code and citations, although `overview.md` §What a MUST means says every core MUST has an id in `requirements.json`.
 - **Scenarios:** 240 registered, 240 run at major 2. 46 major-2 citations name a v2 core section this script cannot match to a heading (see Citation gaps).
 
@@ -26,11 +26,11 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 
 | Family | Witness class | Verdict | Units (v2-cited) | Major-2 witnesses | Major-1-only witnesses |
 | --- | --- | --- | --- | --- | --- |
-| `interrupt` | witnessable-gated | **v2-witnessed** | 49 (46) | `v2-approval-reject-disposition`, `v2-approver-enforced`, `v2-attribution-host-derived`, `v2-bound-id-kinds` +7 | – |
+| `interrupt` | witnessable-gated | **v2-witnessed** | 49 (47) | `fixtures-valid`, `v2-approval-reject-disposition`, `v2-approver-enforced`, `v2-attribution-host-derived` +8 | – |
 | `production` | witnessable-gated | **v2-witnessed** | 49 (34) | `jcs-vectors`, `v2-bundle-v3-signed`, `v2-coherence-not-in-bundle`, `v2-production-backpressure` +2 | – |
 | `webhooks` | witnessable-gated | **v2-witnessed** | 38 (38) | `inbound-credential-no-passthrough`, `v2-a2a-operation-map`, `v2-bound-id-kinds`, `v2-host-event-delivery` +14 | – |
 | `packs` | claims-check | **v2-witnessed** | 36 (30) | `v2-manifest-ceiling-refused`, `v2-manifest-hatch-carried`, `v2-peer-dependency-declared`, `v2-registry-lifecycle` +1 | – |
-| `replay` | witnessable-gated | **v2-witnessed** | 36 (20) | `v2-a2a-push-delivery`, `v2-all-terminals-skipped`, `v2-approval-reject-disposition`, `v2-bounded-loopback` +13 | – |
+| `replay` | witnessable-gated | **v2-witnessed** | 36 (20) | `fixtures-valid`, `v2-a2a-push-delivery`, `v2-all-terminals-skipped`, `v2-approval-reject-disposition` +14 | – |
 | `eventLog` | claims-check | **v2-witnessed** | 35 (28) | `v2-era-2-append-vocabulary`, `v2-era-key`, `v2-era-stamp-universal`, `v2-event-log-family` +4 | – |
 | `aiProviders` | witnessable-gated | **v2-witnessed** | 27 (13) | `v2-ai-providers-advertisement`, `v2-provider-output-reliability`, `v2-structured-output-advertisement` | – |
 | `idempotency` | witnessable-gated | **v2-witnessed** | 25 (20) | `v2-bound-id-kinds`, `v2-compensation-unwind`, `v2-effect-identity-business-key`, `v2-effect-ledger-keying` +3 | – |
@@ -116,7 +116,7 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 | `idempotency.md` | 25 | 20 (80%) | `idempotency` |
 | `identity.md` | 65 | 56 (86%) | `anonymousActor`, `authorization`, `auth` |
 | `interop.md` | 53 | 41 (77%) | `a2a`, `mcp` |
-| `interrupt.md` | 49 | 46 (94%) | `interrupt` |
+| `interrupt.md` | 49 | 47 (96%) | `interrupt` |
 | `node-pack-runtimes.md` | 3 | 2 (67%) | `nodePackRuntimes` |
 | `oauth.md` | 13 | 11 (85%) | `credentials`, `oauth` |
 | `overview.md` | 14 | 0 (0%) | – |
@@ -412,10 +412,10 @@ node scripts/report-v2-witness-coverage.mjs --write  # regenerate this file
   },
   "obligationUnits": {
     "total": 900,
-    "inV2CitedSections": 640,
-    "inUncitedSections": 260,
+    "inV2CitedSections": 641,
+    "inUncitedSections": 259,
     "sectionsWithObligations": 270,
-    "sectionsWithNoV2Citation": 95
+    "sectionsWithNoV2Citation": 94
   },
   "declarationLinks": {
     "familiesWithFloorScenarios": 0,
