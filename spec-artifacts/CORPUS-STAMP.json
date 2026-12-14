@@ -239,7 +239,7 @@
     "spec/v2/facets/webhooks.schema.json": "54b576f1d150e28e1642693d846ce471c118e9c521bdf3924185305fbd1d0de4",
     "spec/v2/facets/workflowChainPacks.schema.json": "ea625ce818fbeb746478f00f31f96ee9613d538e4409c258c1bfb517acdeaba9",
     "spec/v2/facets/workspace.schema.json": "0ae6a23b16bed2c1e179d5299b866e5c76f588b3caffa12c9d5bb50392b749cf",
-    "spec/v2/gaps.json": "4869951838ecdd2cea9ec3412a038230b42c33b9ffb250a7ea332a81ecb8ed7c",
+    "spec/v2/gaps.json": "7a2531e08d88b060846750208095169d7d7721e628ae3f5cfc8b883eb28581c1",
     "spec/v2/gaps.schema.json": "c4e01ba7124a66ef45dbde8fb6ece0b0efd707e2c9b167351c15260415a87465",
     "spec/v2/generated/error-codes.md": "430113c79553b05a999d443587a1bc4d5e9db2e14afe1334e293279baf628479",
     "spec/v2/harness-trust-anchors.json": "6007b92eae16a070fbc3777424efb0abfe865fda89d096963109b96282b91205",
@@ -254,11 +254,11 @@
     "spec/v2/path-manifest.json": "3720e502614f301efc7556e0bfcbfa7b7ad8a37c579256ba6bca82417a2728f1",
     "spec/v2/peer-dependency-aliases.json": "cbf62f551f9295b0ac7ba6cc0466abb153563354a57b0622f3ec6e6689cba47e",
     "spec/v2/profiles.json": "b382b261c7844798575f7c1b37c934f0da19846016a2337d883d4f5ef6e05479",
-    "spec/v2/release.json": "3ff868ee1bf37319029004f7f516232288df43ece7d558eb359c19c65a6b39fe",
+    "spec/v2/release.json": "1afd72dd9a90f5f1e1c54f4d10b0b904b14ecc630eca6475449fd163cd94ebe7",
     "spec/v2/retention-floors.json": "c175787d44961a151e106ee5e7a849d7752d060c66af333da0e2da30fa06d9ff",
     "spec/v2/spec-gaps.json": "034a18d5c0be9d4de34f484cbb0ab501b3e1e3b65460557f763e237eb4816ab1",
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
     "spec/v2/surface-baseline.json": "50b7392beb0cb7add29de54692903819344a1fa1a1e6f99713c37af46a63eefa"
   },
-  "corpusCommit": "2d07abe9edc74567221cc1efc76a0ccd172a44ff"
+  "corpusCommit": "a0c89d4f11345684cc2fc94aeaf008ffe0b2daa6"
 }

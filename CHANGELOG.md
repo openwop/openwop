@@ -31,10 +31,11 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
-## [2.50.1] — 2026-12-11 — A synthetic v2 event-log example
+## [2.50.1] — 2026-12-14 — A synthetic v2 event-log example
 
 - **`interrupt.md` §Approval drops "Every resume carries `decidedAt`".** No v2 schema declares the field, and the sentence had no RFC 2119 keyword, so this is editorial. RFC 0267 (#2127), which would have added the field, was closed unmerged.
 - **Synthetic v2 event-log example.** `conformance/fixtures/event-logs/v2-event-log-example.json` shows a completed run, an approval accepted and rejected, a replay fork's lineage and its suppressed effect ledger, and the `--offline` set validates every event and payload against `schemas/v2`.
+- **ROADMAP lists portable per-run parameter deferral (WCP4) as a gated candidate.** RFC 0177 G4 pointed at a roadmap row that no longer existed; it now points to `ROADMAP.md#candidates-gated`. v2.0 still substitutes `{{params.*}}` at expansion time.
 
 ## [2.50.0] — 2026-11-29 — The package and suite ship v2 only
 
