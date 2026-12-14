@@ -72,7 +72,10 @@ describe('registry-public: packs.openwop.dev discovery document', () => {
     };
 
     expect(body.registryVersion).toBe('1.0.0');
-    expect(body.protocolVersion).toBe('1.0');
+    // RFC 0266 §E.1: the registry's discovery document names protocol 2.0
+    // (live since openwop-registry #112). registryVersion is the registry's own
+    // version and did not change.
+    expect(body.protocolVersion).toBe('2.0');
     expect(typeof body.url).toBe('string');
     expect(Array.isArray(body.supportedNamespaces)).toBe(true);
     expect(body.supportedNamespaces).toEqual(

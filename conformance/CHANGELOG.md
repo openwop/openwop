@@ -1,3 +1,7 @@
+## [2.50.2] — 2026-12-14 — registry-public reads protocol 2.0
+
+- **`registry-public` expects `protocolVersion` `2.0`** in the packs.openwop.dev discovery document (RFC 0266 §E.1). It still expected `1.0`, so the opt-in check (`OPENWOP_TEST_PUBLIC_REGISTRY=true`) and the scheduled Conformance Soak had failed since 2026-11-26.
+
 ## [2.50.1] — 2026-12-14 — A synthetic v2 event-log example
 
 - **`fixtures-valid` checks a synthetic v2 event log.** `fixtures/event-logs/v2-event-log-example.json` (invented ids and values) covers a completed run, an approval accepted and rejected, and a replay fork with its effect ledgers. Each event and payload is validated against `schemas/v2`, with sequence, terminal-event, `nodeId` and fork-lineage checks. No rule changes.

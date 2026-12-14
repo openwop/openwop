@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.2] — 2026-12-14 — registry-public reads protocol 2.0
+
+- **`registry-public` expects `protocolVersion` `2.0`.** packs.openwop.dev has named protocol 2.0 since RFC 0266 §E.1 went live, and the scenario still expected `1.0`, so the opt-in public-registry check failed. No rule changes.
+
 ## [2.50.1] — 2026-12-14 — A synthetic v2 event-log example
 
 - **`interrupt.md` §Approval drops "Every resume carries `decidedAt`".** No v2 schema declares the field, and the sentence had no RFC 2119 keyword, so this is editorial. RFC 0267 (#2127), which would have added the field, was closed unmerged.
