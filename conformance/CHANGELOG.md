@@ -1,4 +1,4 @@
-## [2.50.1] — 2026-12-11 — A synthetic v2 event-log example
+## [2.50.1] — 2026-12-14 — A synthetic v2 event-log example
 
 - **`fixtures-valid` checks a synthetic v2 event log.** `fixtures/event-logs/v2-event-log-example.json` (invented ids and values) covers a completed run, an approval accepted and rejected, and a replay fork with its effect ledgers. Each event and payload is validated against `schemas/v2`, with sequence, terminal-event, `nodeId` and fork-lineage checks. No rule changes.
 
