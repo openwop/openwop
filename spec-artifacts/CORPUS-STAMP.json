@@ -1,12 +1,12 @@
 {
   "_comment": "Provenance of @openwop/spec-artifacts (RFC 0168 §D.2). files: SHA-256 per file; the conformance suite compares the installed peer against dist/spec-artifacts.lock.json at start.",
   "package": "@openwop/spec-artifacts",
-  "version": "2.50.1",
-  "corpusTag": "v2.50.1",
+  "version": "2.50.2",
+  "corpusTag": "v2.50.2",
   "files": {
-    "api/seams-v2.yaml": "4fee37b55e2998723305a606b0a4421bdd5b3a206c359405ebdc2eeae7d0bf89",
-    "api/v2/asyncapi.yaml": "41242cd03df38d4e0ed21d2951bc464f1afc3f88468bea18dad71dd83e223252",
-    "api/v2/openapi.yaml": "a97dd326354a3a9e404bedd3ed02a62b8c61ea48b9199389e31c5f6c8c2331de",
+    "api/seams-v2.yaml": "4392b77d40cec99084245d759ef76c4bcb8361d6f8646d403ccd947d0da779d2",
+    "api/v2/asyncapi.yaml": "a10a35034011b9470308a02f898968ab7e4afa23b8f5d9e88b824d5bcf01cc6b",
+    "api/v2/openapi.yaml": "4023efb30dc2c8c52a67bc51909f07a5ed938403ad373cbc2a0eb413605d3e73",
     "api/v2/redocly.yaml": "1e66b60e6118ad11a823bb620678be464d99dfe50a40e3e6f93ec9429b88b34c",
     "schemas/v2/a2a-task-state.schema.json": "bf8629f9bdd888ff47c68688f33c45afb501d7422314d4d0190a275afc0095bd",
     "schemas/v2/agent-deployment-transition.schema.json": "fe2d56f9d8ccb5503c94f1f4dff8af5a7286cc304802b089d42d665ddefcf111",
@@ -254,11 +254,11 @@
     "spec/v2/path-manifest.json": "3720e502614f301efc7556e0bfcbfa7b7ad8a37c579256ba6bca82417a2728f1",
     "spec/v2/peer-dependency-aliases.json": "cbf62f551f9295b0ac7ba6cc0466abb153563354a57b0622f3ec6e6689cba47e",
     "spec/v2/profiles.json": "b382b261c7844798575f7c1b37c934f0da19846016a2337d883d4f5ef6e05479",
-    "spec/v2/release.json": "1afd72dd9a90f5f1e1c54f4d10b0b904b14ecc630eca6475449fd163cd94ebe7",
+    "spec/v2/release.json": "ef3c73f2add3b401e26a16053d6afb9556902f3082ed748f3eea24505240fd7d",
     "spec/v2/retention-floors.json": "c175787d44961a151e106ee5e7a849d7752d060c66af333da0e2da30fa06d9ff",
     "spec/v2/spec-gaps.json": "034a18d5c0be9d4de34f484cbb0ab501b3e1e3b65460557f763e237eb4816ab1",
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
-    "spec/v2/surface-baseline.json": "50b7392beb0cb7add29de54692903819344a1fa1a1e6f99713c37af46a63eefa"
+    "spec/v2/surface-baseline.json": "d59a7c87fac6288334ee4846a0bd73d3fe20c00973582e11d136b17f9d59529f"
   },
-  "corpusCommit": "a0c89d4f11345684cc2fc94aeaf008ffe0b2daa6"
+  "corpusCommit": "221e1304d3b6550c5cc76d5553a2bc0532f00459"
 }

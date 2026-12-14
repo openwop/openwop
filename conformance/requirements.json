@@ -997,7 +997,7 @@
     {
       "id": "openwop.it.registry-public.get-v1-index-json-returns-a-non-empty-pack-list-with-valid-name-version-shapes",
       "file": "registry-public.test.ts",
-      "line": 94,
+      "line": 97,
       "title": "GET /v1/index.json returns a non-empty pack list with valid name + version shapes",
       "explicitId": "openwop.it.registry-public.get-v1-index-json-returns-a-non-empty-pack-list-with-valid-name-version-shapes",
       "citations": [
@@ -1016,7 +1016,7 @@
     {
       "id": "openwop.it.registry-public.get-v1-packs-json-returns-a-valid-manifest",
       "file": "registry-public.test.ts",
-      "line": 123,
+      "line": 126,
       "title": null,
       "explicitId": "openwop.it.registry-public.get-v1-packs-json-returns-a-valid-manifest",
       "citations": [
@@ -1029,7 +1029,7 @@
     {
       "id": "openwop.it.registry-public.tarball-sig-public-key-all-retrievable-sri-matches-ed25519-verifies-for",
       "file": "registry-public.test.ts",
-      "line": 166,
+      "line": 169,
       "title": null,
       "explicitId": "openwop.it.registry-public.tarball-sig-public-key-all-retrievable-sri-matches-ed25519-verifies-for",
       "citations": [
