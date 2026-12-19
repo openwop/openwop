@@ -1,3 +1,7 @@
+## [2.50.4] — 2026-12-19 — RFC 0266 Accepted
+
+- **`openwop.requirement.0266.registers-v2`, `.prose-homes` and `.v2-from-v2` are registered.** Six coherence legs in `v2-normative-home-gate.test.ts`: both v2 registers validate against their own schemas and a malformed one is refused; a v1-only document name, or a v1 seed stamp, planted in a v2 schema fails `check-v2-self-contained`. RFC 0266 is Accepted on openwop-app's certified 2.50.3 cut.
+
 ## [2.50.3] — 2026-12-19 — RFC 0266 §E.1 has a witness
 
 - **`openwop.requirement.0266.registry-v2-first` is registered.** Two coherence legs in `v2-normative-home-gate.test.ts` run `check-v2-self-contained --registry` on a discovery-document file: a v2-first document passes, and one naming protocol `1.0` or lacking `endpoints.v2` fails. No host scenario changed.

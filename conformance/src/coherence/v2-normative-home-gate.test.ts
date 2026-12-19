@@ -22,6 +22,8 @@ import { join, relative } from 'node:path';
 import { SCHEMAS_DIR, V1_DIR } from '../lib/paths.js';
 import { req } from '../lib/requirement-ids.js';
 import { softSkip } from '../lib/soft-skip.js';
+import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
 
 const root = join(SCHEMAS_DIR, '..');
 
@@ -319,6 +321,96 @@ describe('RFC 0266 §D.1 — the package ships no v1 file', () => {
       expect(out, req(S266D_ID, S266D_SPEC, 'the refusal MUST name the planted v1 OpenAPI')).toContain('api/openapi.yaml — v1 API');
       expect(out, req(S266D_ID, S266D_SPEC, 'the refusal MUST name the planted v1 registry')).toContain('spec/v1/errors.json — v1 registry');
     } finally { rmSync(dir, { recursive: true, force: true }); }
+  }, 120_000);
+});
+
+// ---------------------------------------------------------------------------
+// RFC 0266 §A, §B.2, §C.1 — the remaining corpus-gate rows, each under its own id.
+// §A: both v2 registers validate against their own schemas (check-deprecations
+// and check-migrations rule 1), and a v2 document citing spec/v1/deprecations.json
+// as a rule is an unlisted v1 reference. §B.2: a v1-only document name in the v2
+// tree fails check-v2-self-contained (`v1-doc` kind). §C.1: an
+// x-openwop-seeded-from v1 stamp in a v2 file fails it (rule 5).
+// Sabotages run 2026-12-19 (each turned its leg red, then was reverted):
+// §A — deprecations.schema.json with additionalProperties true, so a register
+// carrying an unknown top-level key validated; §B.2 — v1OnlyNames returned [],
+// so a planted channels-and-reducers.md passed; §C.1 — seedStamps returned [],
+// so a planted v1 seed stamp passed.
+const S266A_ID = 'openwop.requirement.0266.registers-v2';
+const S266A_SPEC = 'RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json';
+const S266B2_ID = 'openwop.requirement.0266.prose-homes';
+const S266B2_SPEC = 'RFC 0266 §B.2 · scripts/check-v2-self-contained.mjs (v1-doc)';
+const S266C_ID = 'openwop.requirement.0266.v2-from-v2';
+const S266C_SPEC = 'RFC 0266 §C.1 · scripts/check-v2-self-contained.mjs rule 5';
+// The stamp's name is built from parts, as the gate builds it.
+const S266C_STAMP = ['x', 'openwop', 'seeded', 'from'].join('-');
+
+const s266aValidator = (name: string): ValidateFunction => {
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  addFormats(ajv);
+  return ajv.compile(JSON.parse(readFileSync(join(root, 'spec', 'v2', name), 'utf8')) as object);
+};
+const s266aDoc = (name: string): Record<string, unknown> => JSON.parse(readFileSync(join(root, 'spec', 'v2', name), 'utf8')) as Record<string, unknown>;
+
+describe('RFC 0266 §A — v2 owns its registers', () => {
+  it('§A both v2 registers validate against their own schemas', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    for (const [doc, schema] of [['deprecations.json', 'deprecations.schema.json'], ['major-1-migrations.json', 'major-1-migrations.schema.json']] as const) {
+      const v = s266aValidator(schema);
+      expect(v(s266aDoc(doc)), req(S266A_ID, S266A_SPEC, `spec/v2/${doc} MUST validate against spec/v2/${schema}: ${JSON.stringify(v.errors ?? [])}`)).toBe(true);
+    }
+    for (const gate of ['check-deprecations.mjs', 'check-migrations.mjs']) {
+      const r = spawnSync('node', [join(root, 'scripts', gate)], { encoding: 'utf8' });
+      expect(r.status, req(S266A_ID, S266A_SPEC, `${gate} MUST pass on the live registers: ${tail(r)}`)).toBe(0);
+    }
+  });
+
+  it('§A a malformed v2 register, or a v2 citation of the v1 register, is refused', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    for (const [doc, schema] of [['deprecations.json', 'deprecations.schema.json'], ['major-1-migrations.json', 'major-1-migrations.schema.json']] as const) {
+      const v = s266aValidator(schema);
+      expect(v({ ...s266aDoc(doc), notARegisterField: true }), req(S266A_ID, S266A_SPEC, `spec/v2/${doc} with an unknown top-level key MUST fail its schema`)).toBe(false);
+    }
+    const cited = s266Scratch((dir) => appendFileSync(join(dir, 'spec/v2/core/overview.md'), '\nA removal is scheduled by spec/v1/deprecations.json.\n'));
+    expect(cited.status, req(S266A_ID, S266A_SPEC, 'a v2 document citing spec/v1/deprecations.json MUST fail the gate')).toBe(1);
+    expect(cited.out, req(S266A_ID, S266A_SPEC, 'the refusal MUST name the citing document')).toContain('unlisted v1 reference (RFC 0266 §B.1): spec/v2/core/overview.md');
+  }, 120_000);
+});
+
+describe('RFC 0266 §B.2 — no v2 file sends a reader to a v1-only document', () => {
+  it('§B.2 the live tree carries no unlisted v1-only document name and no to-rehome row', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const r = spawnSync('node', [join(root, 'scripts', S266_GATE), '--require-zero-rehome'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    expect(r.status, req(S266B2_ID, S266B2_SPEC, `every v1-only document name in the v2 tree MUST be an allow-listed history row: ${tail(r)}`)).toBe(0);
+  }, 120_000);
+
+  it('§B.2 a v1-only document name planted in a v2 schema description fails the gate', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const r = s266Scratch((dir) => {
+      const f = join(dir, 'schemas/v2/goal.schema.json');
+      writeFileSync(f, readFileSync(f, 'utf8').replace(/\n}\n?$/, ',\n  "$comment": "Merge rules: see channels-and-reducers.md."\n}\n'));
+    });
+    expect(r.status, req(S266B2_ID, S266B2_SPEC, 'a v1-only document name in a v2 schema MUST fail the gate')).toBe(1);
+    expect(r.out, req(S266B2_ID, S266B2_SPEC, 'the refusal MUST name the v1 document')).toContain('v1-doc → channels-and-reducers.md');
+  }, 120_000);
+});
+
+describe('RFC 0266 §C.1 — v2 is generated from v2', () => {
+  it('§C.1 the live tree carries no v1 seed stamp', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const r = spawnSync('node', [join(root, 'scripts', S266_GATE)], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    expect(r.status, req(S266C_ID, S266C_SPEC, `the live v2 tree MUST carry no v1 seed stamp: ${tail(r)}`)).toBe(0);
+    expect(`${r.stdout}${r.stderr}`, req(S266C_ID, S266C_SPEC, 'the gate MUST report no seed stamp')).toContain('no v1 seed stamp (§C.1)');
+  }, 120_000);
+
+  it('§C.1 a v1 seed stamp planted in a v2 schema fails the gate', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const r = s266Scratch((dir) => {
+      const f = join(dir, 'schemas/v2/goal.schema.json');
+      writeFileSync(f, readFileSync(f, 'utf8').replace(/\n}\n?$/, `,\n  "${S266C_STAMP}": "v1"\n}\n`));
+    });
+    expect(r.status, req(S266C_ID, S266C_SPEC, 'a v1 seed stamp MUST fail the gate')).toBe(1);
+    expect(r.out, req(S266C_ID, S266C_SPEC, 'the refusal MUST name the stamped file')).toContain('v1 seed stamp (RFC 0266 §C.1): schemas/v2/goal.schema.json');
   }, 120_000);
 });
 

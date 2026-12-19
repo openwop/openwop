@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 325,
-    "tests": 1260,
-    "withStableId": 1260,
+    "tests": 1266,
+    "withStableId": 1266,
     "interpolatedTitles": 0,
-    "explicitIds": 1233
+    "explicitIds": 1239
   },
   "records": [
     {
@@ -21670,7 +21670,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.a-refused-home-class-is-refused-by-name",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 108,
+      "line": 110,
       "title": "a refused home class is refused by name",
       "explicitId": "openwop.requirement.0189.home-class",
       "citations": [
@@ -21684,7 +21684,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.a-home-that-names-the-family-but-carries-no-obligation-is-refused",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 124,
+      "line": 126,
       "title": "a home that names the family but carries no obligation is refused",
       "explicitId": "openwop.requirement.0189.content-predicate",
       "citations": [
@@ -21698,7 +21698,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.the-ratchets-hold-on-the-committed-tree",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 134,
+      "line": 136,
       "title": "the ratchets hold on the committed tree",
       "explicitId": "openwop.requirement.0189.ratchet-monotone",
       "citations": [
@@ -21712,7 +21712,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.the-deadline-can-actually-fire",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 140,
+      "line": 142,
       "title": "the deadline can actually fire",
       "explicitId": "openwop.requirement.0189.deadline-live",
       "citations": [
@@ -21726,7 +21726,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.the-budget-measures-what-the-home-gate-accepts",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 155,
+      "line": 157,
       "title": "the budget measures what the home gate accepts",
       "explicitId": "openwop.requirement.0190.budget-denominator",
       "citations": [
@@ -21740,7 +21740,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.the-cap-grows-only-as-families-are-homed",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 173,
+      "line": 175,
       "title": "the cap grows only as families are homed",
       "explicitId": "openwop.requirement.0190.budget-cap",
       "citations": [
@@ -21754,7 +21754,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.the-end-of-support-fallback-is-applied-not-printed",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 181,
+      "line": 183,
       "title": "the end-of-support fallback is applied, not printed",
       "explicitId": "openwop.requirement.0190.fallback-applied",
       "citations": [
@@ -21768,7 +21768,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.v1carried-matches-the-computed-v1-dependent-set",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 192,
+      "line": 194,
       "title": "v1Carried matches the computed v1-dependent set",
       "explicitId": "openwop.requirement.0190.v1carried-matches",
       "citations": [
@@ -21782,7 +21782,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.a-home-that-does-not-claim-the-family-is-refused",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 198,
+      "line": 200,
       "title": "a home that does not claim the family is refused",
       "explicitId": "openwop.requirement.0191.home-marker",
       "citations": [
@@ -21796,7 +21796,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.b-1-the-live-tree-passes-and-the-gate-self-test-passes",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 252,
+      "line": 254,
       "title": "§B.1 the live tree passes and the gate self-test passes",
       "explicitId": "openwop.requirement.0266.no-v1-rule-citation",
       "citations": [
@@ -21815,7 +21815,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.b-1-a-new-spec-v1-citation-in-a-v2-document-fails-the-gate",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 260,
+      "line": 262,
       "title": "§B.1 a new spec/v1/ citation in a v2 document fails the gate",
       "explicitId": "openwop.requirement.0266.no-v1-rule-citation",
       "citations": [
@@ -21840,7 +21840,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.b-1-an-allow-list-row-the-tree-no-longer-carries-fails-the-gate",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 270,
+      "line": 272,
       "title": "§B.1 an allow-list row the tree no longer carries fails the gate",
       "explicitId": "openwop.requirement.0266.no-v1-rule-citation",
       "citations": [
@@ -21857,7 +21857,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.b-1-require-zero-rehome-fails-while-a-to-rehome-row-remains",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 277,
+      "line": 279,
       "title": "§B.1 --require-zero-rehome fails while a to-rehome row remains",
       "explicitId": "openwop.requirement.0266.no-v1-rule-citation",
       "citations": [
@@ -21878,7 +21878,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.d-1-the-packed-openwop-spec-artifacts-lists-no-v1-file",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 297,
+      "line": 299,
       "title": "§D.1 the packed @openwop/spec-artifacts lists no v1 file",
       "explicitId": "openwop.requirement.0266.package-v2-only",
       "citations": [
@@ -21896,7 +21896,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.d-1-a-v1-file-planted-in-the-package-fails-the-gate-naming-its-class",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 304,
+      "line": 306,
       "title": "§D.1 a v1 file planted in the package fails the gate, naming its class",
       "explicitId": "openwop.requirement.0266.package-v2-only",
       "citations": [
@@ -21919,9 +21919,116 @@
       ]
     },
     {
+      "id": "openwop.it.v2-normative-home-gate.a-both-v2-registers-validate-against-their-own-schemas",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 356,
+      "title": "§A both v2 registers validate against their own schemas",
+      "explicitId": "openwop.requirement.0266.registers-v2",
+      "citations": [
+        {
+          "section": "RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.a-a-malformed-v2-register-or-a-v2-citation-of-the-v1-register-is-refused",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 368,
+      "title": "§A a malformed v2 register, or a v2 citation of the v1 register, is refused",
+      "explicitId": "openwop.requirement.0266.registers-v2",
+      "citations": [
+        {
+          "section": "RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json",
+          "requirement": "a v2 document citing spec/v1/deprecations.json MUST fail the gate"
+        },
+        {
+          "section": "RFC 0266 §A.1–§A.3 · spec/v2/deprecations.json, spec/v2/major-1-migrations.json",
+          "requirement": "the refusal MUST name the citing document"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.b-2-the-live-tree-carries-no-unlisted-v1-only-document-name-and-no-to-rehome-row",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 381,
+      "title": "§B.2 the live tree carries no unlisted v1-only document name and no to-rehome row",
+      "explicitId": "openwop.requirement.0266.prose-homes",
+      "citations": [
+        {
+          "section": "RFC 0266 §B.2 · scripts/check-v2-self-contained.mjs (v1-doc)",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.b-2-a-v1-only-document-name-planted-in-a-v2-schema-description-fails-the-gate",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 387,
+      "title": "§B.2 a v1-only document name planted in a v2 schema description fails the gate",
+      "explicitId": "openwop.requirement.0266.prose-homes",
+      "citations": [
+        {
+          "section": "RFC 0266 §B.2 · scripts/check-v2-self-contained.mjs (v1-doc)",
+          "requirement": "a v1-only document name in a v2 schema MUST fail the gate"
+        },
+        {
+          "section": "RFC 0266 §B.2 · scripts/check-v2-self-contained.mjs (v1-doc)",
+          "requirement": "the refusal MUST name the v1 document"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.c-1-the-live-tree-carries-no-v1-seed-stamp",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 399,
+      "title": "§C.1 the live tree carries no v1 seed stamp",
+      "explicitId": "openwop.requirement.0266.v2-from-v2",
+      "citations": [
+        {
+          "section": "RFC 0266 §C.1 · scripts/check-v2-self-contained.mjs rule 5",
+          "requirement": null,
+          "interpolated": true
+        },
+        {
+          "section": "RFC 0266 §C.1 · scripts/check-v2-self-contained.mjs rule 5",
+          "requirement": "the gate MUST report no seed stamp"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.c-1-a-v1-seed-stamp-planted-in-a-v2-schema-fails-the-gate",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 406,
+      "title": "§C.1 a v1 seed stamp planted in a v2 schema fails the gate",
+      "explicitId": "openwop.requirement.0266.v2-from-v2",
+      "citations": [
+        {
+          "section": "RFC 0266 §C.1 · scripts/check-v2-self-contained.mjs rule 5",
+          "requirement": "a v1 seed stamp MUST fail the gate"
+        },
+        {
+          "section": "RFC 0266 §C.1 · scripts/check-v2-self-contained.mjs rule 5",
+          "requirement": "the refusal MUST name the stamped file"
+        }
+      ]
+    },
+    {
       "id": "openwop.it.v2-normative-home-gate.e-1-a-v2-first-discovery-document-passes-registry",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 358,
+      "line": 450,
       "title": "§E.1 a v2-first discovery document passes --registry",
       "explicitId": "openwop.requirement.0266.registry-v2-first",
       "citations": [
@@ -21935,7 +22042,7 @@
     {
       "id": "openwop.it.v2-normative-home-gate.e-1-protocol-1-0-or-a-missing-endpoints-v2-fails-registry-naming-the-field",
       "file": "v2-normative-home-gate.test.ts",
-      "line": 364,
+      "line": 456,
       "title": "§E.1 protocol 1.0 or a missing endpoints.v2 fails --registry, naming the field",
       "explicitId": "openwop.requirement.0266.registry-v2-first",
       "citations": [

@@ -5409,7 +5409,7 @@
           }
         }
       ],
-      "description": "core/capabilities.md#triggerBridge — witness: witnessable-gated; maturity experimental/single-witness; RFC 0083",
+      "description": "core/capabilities.md#triggerBridge — witness: witnessable-gated; maturity experimental/none; RFC 0083",
       "x-openwop-facets-from": "spec/v2/facets/triggerBridge.schema.json"
     },
     "a2a": {
