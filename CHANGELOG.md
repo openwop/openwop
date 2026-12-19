@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.3] — 2026-12-19 — RFC 0266 §E.1 has a witness
+
+- **RFC 0266 §E.1 witnessed.** `check-v2-self-contained --registry` checks that packs.openwop.dev's discovery document names protocol `2.0` and the v2 tree, nightly in the Conformance Soak and offline in the corpus gate. The RFC's other "planned" witness rows now name the checks that cover them, and say what none does.
+
 ## [2.50.2] — 2026-12-14 — registry-public reads protocol 2.0
 
 - **`registry-public` expects `protocolVersion` `2.0`.** packs.openwop.dev has named protocol 2.0 since RFC 0266 §E.1 went live, and the scenario still expected `1.0`, so the opt-in public-registry check failed. No rule changes.
