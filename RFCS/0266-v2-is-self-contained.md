@@ -116,7 +116,7 @@ A concept that no v2 schema, operation or event uses is not re-homed; its v2 ref
 > - **§E.1 live.** openwop-registry #112 is merged and deployed: `packs.openwop.dev/.well-known/openwop-registry.json` names `endpoints.v2` first and `protocolVersion: "2.0"`, and keeps the flat alias keys and `endpoints.v1` until the floor. The alias-key deprecation row is `openwop.deprecation.registry-discovery-flat-endpoint-keys` in `spec/v2/deprecations.json` (`removalTrigger: v1-installability-floor`).
 > - **§E.2 done (corpus 2.49.15).** `packs.md` §"The registry tree" reads "it names the v2 tree, and the v1 tree until the v1 installability floor (2027-09-05)". `check-core-budget` stays green (37,191 of 37,200 words).
 > - **§E.3 done (corpus 2.49.15).** The `registry-version-manifest` description names `/v2/packs/{name}/-/{version}.json`, and the `security-advisory` `packName` description names `registry/v2/packs/`.
-> - The `check-v2-self-contained --registry` witness for §E.1 is still planned.
+> - **Witnessed 2026-12-19.** `check-v2-self-contained --registry` reads the live discovery document in the nightly Conformance Soak (`registry-health` job) and passes. Its offline legs in `v2-normative-home-gate.test.ts` run in the corpus gate; the sabotage run is in `evidence/sabotage-ledger.json`.
 
 ## Compatibility
 
@@ -135,12 +135,12 @@ These are corpus rules, so most are witnessed by the corpus gate rather than a h
 
 | Requirement | Observable — what an outside party sees | Who can cause the condition | Verdict |
 | --- | --- | --- | --- |
-| §A.1–§A.3 registers in v2 (`openwop.requirement.0266.registers-v2`) | `check-v2-self-contained` (planned): the four citing sites name `spec/v2/*.json`; the registers validate against their schemas | anyone editing the corpus; `check-v2-self-contained` fails on a v1 register citation | witnessable (corpus gate) |
+| §A.1–§A.3 registers in v2 (`openwop.requirement.0266.registers-v2`) | `check-deprecations` rule 1 validates both registers against their schemas; a citing site that names `spec/v1/deprecations.json` or `spec/v1/migrations.json` as a rule is an unlisted v1 reference to `check-v2-self-contained` §B.1 | anyone editing the corpus; `check-v2-self-contained` fails on a v1 register citation | witnessable (corpus gate) |
 | §B.1 no v1 rule citation (`openwop.requirement.0266.no-v1-rule-citation`) | `check-v2-self-contained` lists every v1 reference in `spec/v2`, `schemas/v2`, `api/v2`; an unlisted one, or a stale allow-list row, fails it (`v2-normative-home-gate.test.ts`) | the gate, unaided (sabotage: add a `spec/v1/` citation to a v2 doc) | witnessable (corpus gate) |
-| §B.2 prose homes (`openwop.requirement.0266.prose-homes`) | `check-v2-self-contained` (planned): each concept's v2 home exists; `check-v2-self-contained` finds no v1 doc name for it | the gate | witnessable (corpus gate) |
-| §C.1 v2 generated from v2 (`openwop.requirement.0266.v2-from-v2`) | `check-v2-self-contained` (planned): no `x-openwop-seeded-from: v1`; `openwop-check.sh` reads no v1 input | the gate (sabotage: re-add the stamp) | witnessable (corpus gate) |
+| §B.2 prose homes (`openwop.requirement.0266.prose-homes`) | `check-v2-self-contained` §B.1 (`v1-doc` kind) finds no v1-only doc name in the v2 tree. That each concept's v2 home exists is recorded in register G2/G3, not checked mechanically | the gate | witnessable (corpus gate) |
+| §C.1 v2 generated from v2 (`openwop.requirement.0266.v2-from-v2`) | `check-v2-self-contained` rule 5 fails on a `x-openwop-seeded-from: v1` stamp (self-test plants one in a real v2 schema). That `openwop-check.sh` reads no v1 input is not checked mechanically | the gate (sabotage: re-add the stamp) | witnessable (corpus gate) |
 | §D.1 package contents (`openwop.requirement.0266.package-v2-only`) | `check-v2-self-contained --package`: `npm pack` of `@openwop/spec-artifacts` lists only `api/v2/`, `api/seams-v2.yaml`, `schemas/v2/`, `spec/v2/` and the package files, and a planted flat schema, v1 OpenAPI or `spec/v1` registry fails it (`v2-normative-home-gate.test.ts`) | anyone, from the published tarball; the gate, unaided (sabotage: plant a v1 file in a copy of the package) | witnessable |
-| §E.1 registry discovery (`openwop.requirement.0266.registry-v2-first`) | `check-v2-self-contained --registry` (planned): `GET packs.openwop.dev/.well-known/openwop-registry.json` names `endpoints.v2` and `protocolVersion: "2.0"`; the alias-key deprecation row exists | anyone, unaided | witnessable |
+| §E.1 registry discovery (`openwop.requirement.0266.registry-v2-first`) | `check-v2-self-contained --registry`: `GET packs.openwop.dev/.well-known/openwop-registry.json` names `endpoints.v2` and `protocolVersion: "2.0"`; the alias-key deprecation row exists. Live in the nightly Conformance Soak (`registry-health`); offline legs in `v2-normative-home-gate.test.ts` | anyone, unaided; the gate (sabotage: a document naming protocol 1.0) | witnessable |
 
 A host-side witness for acceptance: a host's certified major-2 cut on a suite release that carries this RFC, with the host reading no v1 corpus file (below).
 

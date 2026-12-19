@@ -1,3 +1,7 @@
+## [2.50.3] — 2026-12-19 — RFC 0266 §E.1 has a witness
+
+- **`openwop.requirement.0266.registry-v2-first` is registered.** Two coherence legs in `v2-normative-home-gate.test.ts` run `check-v2-self-contained --registry` on a discovery-document file: a v2-first document passes, and one naming protocol `1.0` or lacking `endpoints.v2` fails. No host scenario changed.
+
 ## [2.50.2] — 2026-12-14 — registry-public reads protocol 2.0
 
 - **`registry-public` expects `protocolVersion` `2.0`** in the packs.openwop.dev discovery document (RFC 0266 §E.1). It still expected `1.0`, so the opt-in check (`OPENWOP_TEST_PUBLIC_REGISTRY=true`) and the scheduled Conformance Soak had failed since 2026-11-26.

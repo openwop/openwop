@@ -42,6 +42,14 @@
  * `README.md`, `LICENSE`, `package.json` — and each refused path names its v1
  * class (flat schema, v1 envelope, v1 API, v1 registry). Witness of
  * `openwop.requirement.0266.package-v2-only`.
+ *
+ * RFC 0266 §E.1 — `--registry [--registry-url <url> | --registry-file <path>]`:
+ * read the registry's discovery document (default
+ * `https://packs.openwop.dev/.well-known/openwop-registry.json`) and fail unless
+ * `protocolVersion` is `2.0`, `endpoints.v2` names the five v2 tree paths, and
+ * `spec/v2/deprecations.json` carries the flat-alias-key deprecation row. It
+ * needs the network, so it runs in the nightly Conformance Soak, not in
+ * `openwop-check.sh`. Witness of `openwop.requirement.0266.registry-v2-first`.
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -215,6 +223,27 @@ export function packedFiles(dir) {
   return { name: parsed[0].name, version: parsed[0].version, files: parsed[0].files.map((f) => f.path).sort() };
 }
 
+/** RFC 0266 §E.1 — the registry discovery document names v2 first. */
+export const REGISTRY_URL = 'https://packs.openwop.dev/.well-known/openwop-registry.json';
+export const REGISTRY_V2_KEYS = ['registryIndex', 'packMetadata', 'versionManifest', 'versionTarball', 'versionSignature'];
+export const REGISTRY_ALIAS_DEPRECATION = 'openwop.deprecation.registry-discovery-flat-endpoint-keys';
+/** Refusals for a discovery document, given the ids of the v2 deprecation rows. Pure: no I/O. */
+export function registryViolations(doc, deprecationIds) {
+  const out = [];
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return ['the discovery document is not a JSON object'];
+  if (doc.protocolVersion !== '2.0') out.push(`protocolVersion is ${JSON.stringify(doc.protocolVersion)}, not "2.0"`);
+  const v2 = doc.endpoints?.v2;
+  if (!v2 || typeof v2 !== 'object' || Array.isArray(v2)) out.push('endpoints.v2 is missing: the discovery document does not name the v2 tree');
+  else for (const k of REGISTRY_V2_KEYS) if (typeof v2[k] !== 'string' || !v2[k]) out.push(`endpoints.v2.${k} is not a non-empty string`);
+  if (!deprecationIds.has(REGISTRY_ALIAS_DEPRECATION)) out.push(`spec/v2/deprecations.json has no ${REGISTRY_ALIAS_DEPRECATION} row`);
+  return out.map((m) => `${m} (RFC 0266 §E.1)`);
+}
+/** The ids of the rows in spec/v2/deprecations.json. */
+export function v2DeprecationIds(root = ROOT) {
+  const reg = JSON.parse(readFileSync(join(root, 'spec', 'v2', 'deprecations.json'), 'utf8'));
+  return new Set((reg.entries ?? []).map((r) => r.id));
+}
+
 function selfTest() {
   const v1Docs = ['node-packs.md', 'overview.md', 'stream-modes.md'];
   const base = [
@@ -230,6 +259,9 @@ function selfTest() {
   const allow = seed(ok);
   const real = readTree();
   const realAllow = JSON.parse(readFileSync(ALLOWLIST, 'utf8'));
+  const regV2 = Object.fromEntries(REGISTRY_V2_KEYS.map((k) => [k, `/v2/${k}`]));
+  const regDoc = (over = {}) => ({ registryVersion: '1.0.0', protocolVersion: '2.0', endpoints: { v2: regV2, v1: {}, registryIndex: '/v1/index.json' }, ...over });
+  const regIds = new Set([REGISTRY_ALIAS_DEPRECATION]);
   const plant = (files) => files.map((f) => (f.path === 'spec/v2/core/runs.md' ? { ...f, text: `${f.text}\nA run option MUST follow [spec/v1/run-options.md](../../v1/run-options.md).\n` } : f));
   const cases = [
     ['the fixture finds one reference of each kind', () => (JSON.stringify(ok.map((f) => f.kind).sort()) === JSON.stringify(['flat-schema', 'spec-v1', 'v1-api', 'v1-doc']) ? 0 : 1), 0],
@@ -259,6 +291,13 @@ function selfTest() {
     ['each v1 file class fails --package', () => packageViolations(['schemas/run-event.schema.json', 'schemas/envelopes/error.schema.json', 'schemas/README.md', 'api/openapi.yaml', 'api/asyncapi.yaml', 'api/grpc/openwop.proto', 'api/redocly.yaml', 'spec/v1/errors.json']).length, 8],
     ['a path outside the contract fails --package', () => packageViolations(['evidence/corpus-ledger.json']).length, 1],
     ['schemas/v2 is not mistaken for a flat schema', () => (v1PackageClass('schemas/v2/run-event.schema.json') === null && v1PackageClass('schemas/run-event.schema.json') === 'flat v1 schema' ? 0 : 1), 0],
+    // §E.1 --registry, on documents (no network).
+    ['a v2-first discovery document passes --registry', () => registryViolations(regDoc(), regIds).length, 0],
+    ['protocolVersion "1.0" fails --registry', () => registryViolations(regDoc({ protocolVersion: '1.0' }), regIds).length, 1],
+    ['a discovery document without endpoints.v2 fails --registry', () => registryViolations(regDoc({ endpoints: { registryIndex: '/v1/index.json' } }), regIds).length, 1],
+    ['an endpoints.v2 missing a key fails --registry', () => registryViolations(regDoc({ endpoints: { v2: { ...regV2, versionSignature: '' } } }), regIds).length, 1],
+    ['a missing alias-key deprecation row fails --registry', () => registryViolations(regDoc(), new Set()).length, 1],
+    ['the real v2 register carries the alias-key deprecation row', () => (v2DeprecationIds().has(REGISTRY_ALIAS_DEPRECATION) ? 0 : 1), 0],
   ];
   let bad = 0;
   for (const [name, fn, want] of cases) {
@@ -275,7 +314,27 @@ const isMain = (() => { try { return Boolean(process.argv[1]) && realpathSync(fi
 if (isMain) {
   const argv = process.argv.slice(2);
   if (argv.includes('--self-test')) selfTest();
-  else if (argv.includes('--package')) {
+  else if (argv.includes('--registry')) {
+    const at = (f) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : undefined; };
+    const file = at('--registry-file');
+    const url = at('--registry-url') ?? REGISTRY_URL;
+    let doc;
+    try {
+      if (file) doc = JSON.parse(readFileSync(file, 'utf8'));
+      else {
+        const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+        if (!res.ok) { console.error(`=== check-v2-self-contained --registry FAILED — GET ${url} answered ${res.status} ===`); process.exit(1); }
+        doc = await res.json();
+      }
+    } catch (e) { console.error(`=== check-v2-self-contained --registry FAILED — could not read ${file ?? url}: ${e.message} ===`); process.exit(1); }
+    const bad = registryViolations(doc, v2DeprecationIds());
+    if (bad.length) {
+      console.error(`=== check-v2-self-contained --registry FAILED — ${file ?? url} (RFC 0266 §E.1) ===`);
+      for (const f of bad) console.error(`  ${f}`);
+      process.exit(1);
+    }
+    console.log(`=== check-v2-self-contained --registry OK — ${file ?? url} names protocol 2.0 and the v2 tree; the alias-key deprecation row exists (RFC 0266 §E.1) ===`);
+  } else if (argv.includes('--package')) {
     const at = argv.indexOf('--package-dir');
     const dir = at >= 0 ? argv[at + 1] : join(ROOT, 'spec-artifacts');
     const packed = packedFiles(dir);

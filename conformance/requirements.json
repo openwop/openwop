@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 325,
-    "tests": 1258,
-    "withStableId": 1258,
+    "tests": 1260,
+    "withStableId": 1260,
     "interpolatedTitles": 0,
-    "explicitIds": 1231
+    "explicitIds": 1233
   },
   "records": [
     {
@@ -21915,6 +21915,45 @@
         {
           "section": "RFC 0266 §D.1 · scripts/check-v2-self-contained.mjs --package",
           "requirement": "the refusal MUST name the planted v1 registry"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.e-1-a-v2-first-discovery-document-passes-registry",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 358,
+      "title": "§E.1 a v2-first discovery document passes --registry",
+      "explicitId": "openwop.requirement.0266.registry-v2-first",
+      "citations": [
+        {
+          "section": "RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.v2-normative-home-gate.e-1-protocol-1-0-or-a-missing-endpoints-v2-fails-registry-naming-the-field",
+      "file": "v2-normative-home-gate.test.ts",
+      "line": 364,
+      "title": "§E.1 protocol 1.0 or a missing endpoints.v2 fails --registry, naming the field",
+      "explicitId": "openwop.requirement.0266.registry-v2-first",
+      "citations": [
+        {
+          "section": "RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry",
+          "requirement": "a discovery document naming protocol 1.0 MUST fail"
+        },
+        {
+          "section": "RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry",
+          "requirement": "the refusal MUST name protocolVersion"
+        },
+        {
+          "section": "RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry",
+          "requirement": "a discovery document without endpoints.v2 MUST fail"
+        },
+        {
+          "section": "RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry",
+          "requirement": "the refusal MUST name endpoints.v2"
         }
       ]
     },

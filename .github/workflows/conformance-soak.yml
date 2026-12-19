@@ -203,6 +203,12 @@ jobs:
           curl -fsS https://packs.openwop.dev/.well-known/openwop-registry > /dev/null
           curl -fsS https://packs.openwop.dev/v1/index.json > /dev/null
 
+      - name: RFC 0266 §E.1 — discovery names protocol 2.0 and the v2 tree
+        # Witness of openwop.requirement.0266.registry-v2-first. Needs the network,
+        # so it runs here and not in openwop-check.sh; the coherence suite runs the
+        # same judge offline on a document file.
+        run: node scripts/check-v2-self-contained.mjs --registry
+
       - name: Run registry-public conformance scenario
         working-directory: conformance
         env:

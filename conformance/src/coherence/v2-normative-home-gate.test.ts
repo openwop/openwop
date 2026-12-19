@@ -321,3 +321,53 @@ describe('RFC 0266 §D.1 — the package ships no v1 file', () => {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }, 120_000);
 });
+
+// ---------------------------------------------------------------------------
+// RFC 0266 §E.1 — the registry discovery document names v2 first.
+// `check-v2-self-contained --registry` reads packs.openwop.dev's discovery
+// document and fails unless `protocolVersion` is "2.0", `endpoints.v2` names the
+// five v2 tree paths, and spec/v2/deprecations.json carries the flat-alias-key
+// deprecation row. The live read needs the network, so it runs in the nightly
+// Conformance Soak (registry-health job); these legs run the same judge on a
+// document file, offline. Sabotage run 2026-12-19 (turned the planted leg red,
+// then reverted): registryViolations returned [] for every document, so a
+// discovery document naming protocol 1.0 passed --registry.
+const S266E_ID = 'openwop.requirement.0266.registry-v2-first';
+const S266E_SPEC = 'RFC 0266 §E.1 · scripts/check-v2-self-contained.mjs --registry';
+const s266eDoc = (over: Record<string, unknown> = {}) => ({
+  registryVersion: '1.0.0',
+  protocolVersion: '2.0',
+  endpoints: {
+    v2: { registryIndex: '/v2/index.json', packMetadata: '/v2/packs/{name}', versionManifest: '/v2/packs/{name}/-/{version}.json', versionTarball: '/v2/packs/{name}/-/{version}.tgz', versionSignature: '/v2/packs/{name}/-/{version}.sig' },
+    v1: { registryIndex: '/v1/index.json' },
+    registryIndex: '/v1/index.json',
+  },
+  ...over,
+});
+const s266eRun = (doc: unknown) => {
+  const dir = mkdtempSync(join(tmpdir(), 'owp-0266e-'));
+  try {
+    const file = join(dir, 'openwop-registry.json');
+    writeFileSync(file, JSON.stringify(doc));
+    const r = spawnSync('node', [join(root, 'scripts', S266_GATE), '--registry', '--registry-file', file], { encoding: 'utf8' });
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+};
+
+describe('RFC 0266 §E.1 — registry discovery names v2 first', () => {
+  it('§E.1 a v2-first discovery document passes --registry', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const r = s266eRun(s266eDoc());
+    expect(r.status, req(S266E_ID, S266E_SPEC, `a discovery document naming protocol 2.0 and endpoints.v2 MUST pass: ${r.out}`)).toBe(0);
+  });
+
+  it('§E.1 protocol 1.0 or a missing endpoints.v2 fails --registry, naming the field', () => {
+    if (s266Absent()) return softSkip('inapplicable', S266_ABSENT);
+    const old = s266eRun(s266eDoc({ protocolVersion: '1.0' }));
+    expect(old.status, req(S266E_ID, S266E_SPEC, 'a discovery document naming protocol 1.0 MUST fail')).toBe(1);
+    expect(old.out, req(S266E_ID, S266E_SPEC, 'the refusal MUST name protocolVersion')).toContain('protocolVersion is "1.0", not "2.0"');
+    const flat = s266eRun(s266eDoc({ endpoints: { registryIndex: '/v1/index.json' } }));
+    expect(flat.status, req(S266E_ID, S266E_SPEC, 'a discovery document without endpoints.v2 MUST fail')).toBe(1);
+    expect(flat.out, req(S266E_ID, S266E_SPEC, 'the refusal MUST name endpoints.v2')).toContain('endpoints.v2 is missing');
+  });
+});

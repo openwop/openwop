@@ -4068,6 +4068,18 @@
       "suiteVersion": "2.50.0",
       "result": "executed-fail",
       "date": "2026-11-29"
+    },
+    {
+      "requirementId": "openwop.requirement.0266.registry-v2-first",
+      "scenario": "v2-normative-home-gate.test.ts",
+      "sabotage": "registryViolations returned no refusal for any document, so a registry discovery document naming protocolVersion 1.0, and one with no endpoints.v2, passed --registry.",
+      "subject": {
+        "host": "openwop corpus",
+        "build": "5779444d + rfc0266/registry-witness (suite 2.50.2), scripts/check-v2-self-contained.mjs sabotaged locally"
+      },
+      "suiteVersion": "2.50.2",
+      "result": "executed-fail",
+      "date": "2026-12-19"
     }
   ]
 }
