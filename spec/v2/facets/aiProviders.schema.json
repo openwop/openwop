@@ -176,6 +176,10 @@
           }
         }
       }
+    },
+    "toolAdmission": {
+      "type": "boolean",
+      "description": "RFC 0256 §A–§C (normative home). `true` ⇒ the host's tool loop admits model output as follows. Channels: the host MUST classify every structured model emission as `tool` (a provider-native tool call), `structured` (provider-enforced schema output) or `prompted` (JSON the host requested in text because no enforced mode exists for that provider and request). `prompted` output MUST be validated against the requested schema and MUST NOT be dispatched as a tool. Text the model produced unrequested is not an emission, and text MUST NOT become an executed tool. Admission order, for a tool emission: completion (clean, truncated or refused: truncated arguments are never executed, and a refusal is not retried), name, arguments (validated against the tool's input schema before any gate), trust, authorization, limits, redaction, then dispatch and record. Each emission ends in exactly one outcome: `executed`, `refused`, `held`, `suppressed-repeat`, `ended-turn` or `invalid`. A repair's corrective text MUST be host-authored from validator output. Trust: the host MUST derive a turn's `contentTrust` as the meet of its inputs, and MUST ignore any trust or provenance value in model or tool output; the coarsest conforming bit is \"this turn consumed untrusted content\". When the bit is untrusted an approval gate MAY still be presented, but it MUST be resolved only by the acting authenticated person bound to the interrupt: never through an emailed or delegated link (an interrupt token, `interrupt.md` §Tokens), and never from model or tool content. A provider-executed tool's output is untrusted (`replay.effectSeamsManifest`)."
     }
   },
   "required": [

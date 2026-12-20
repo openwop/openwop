@@ -58,6 +58,7 @@ A host advertising `aiProviders` MUST expose `ctx.callAI`. A `provider` that a `
 - A video caller MUST honor `ctx.signal`. Synthesis MUST return exactly one of `url` or `base64`, and a `url` is served through the SSRF guard. The transcriber MUST reject inline or `mediaRef` audio.
 - `voiceId`, `streamRef` and `cachePrefixId` MUST NOT encode secrets. Transcripts are untrusted; an interim one MUST NOT be persisted or drive a side-effecting tool.
 - `callAccounting` reports `ctx.callAI` attempts and honors `retry`.
+- Model text, including `prompted` output, MUST NOT become an executed tool.
 
 `selfHosted` (operator-configured OpenAI-compatible endpoints) MUST be advertised only while one is configured and reachable. A host MUST NOT disclose an endpoint's location on any wire surface or in a provider id. A client MUST NOT infer capabilities from the id; an unadvertised one fails `capability_not_provided`.
 

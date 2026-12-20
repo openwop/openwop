@@ -12,6 +12,10 @@
     "perToolRateLimit": {
       "type": "boolean",
       "description": "Host applies a per-`(principal, tool)` token-bucket rate limit; exhaustion yields `agent.toolReturned { status: 'rate_limited' }` + a `rate_limited` (429) error."
+    },
+    "turnReplay": {
+      "type": "boolean",
+      "description": "RFC 0256 §D (normative home). `true` ⇒ the host records and serves tool-turn results for run nodes that execute a tool loop. Chat and voice turns are out of scope, and the host MUST say so in its `conformance.md`. Tool identity is the RFC 0150 `logicalInvocationId` with its per-node ordinal. The host MUST record each tool result before the next model round; a record failure MUST fail the node unless the tool's `replayPolicy` is `deterministic`. On a `replay` fork the host MUST serve recorded results and MUST NOT execute the tool; a miss fails the node with `replay_source_missing`. On same-attempt recovery the host MUST serve recorded model rounds and tool results, and MUST NOT emit a second `agent.toolCalled` for a recorded `(logicalInvocationId, ordinal)`. Tools run sequentially, so the first unrecorded call of a recorded round is the only call in doubt: the host MUST re-run it when its `replayPolicy` is `deterministic` or `idempotent`, and otherwise MUST fail the node with `tool_outcome_unknown`. A new attempt is new execution: records MUST NOT be served to it. A result over the record size limit MUST be recorded as a digest with a truncation marker, and is a miss on replay or recovery. The record is the host's log; no tool result is added to `agent.toolReturned`."
     }
   }
 }
