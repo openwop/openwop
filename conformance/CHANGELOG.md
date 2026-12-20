@@ -1,3 +1,7 @@
+## [2.51.0] — 2026-12-20 — The tool-turn contract (RFC 0256)
+
+- **Six RFC 0256 scenarios.** `v2-tool-admission-order`, `v2-turn-trust-approver`, `v2-tool-turn-replay`, `v2-tool-turn-recovery`, `v2-tool-clarification` and `v2-provider-tool-suppressed` drive the new `conformance-tool-turn` fixture. Each is gated on its facet (`aiProviders.toolAdmission`, `toolHooks.turnReplay`, `limits.clarificationRounds`, a `providerExecuted` seam) and is `inapplicable` on a host that advertises none. The judges are in `lib/tool-turn-witness.ts`.
+
 ## [2.50.5] — 2026-12-20 — A multi-region host names the deciding region
 
 - No scenario change. The contract adds the optional `OpenWOP-Claim-Region` response header and `idempotency.multiRegion.regions` (RFC 0261 §A.4); the planned `v2-idempotency-multi-region-claim` scenario waits on a host that advertises `multiRegion`.

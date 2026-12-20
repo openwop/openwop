@@ -342,7 +342,7 @@
         "clarificationRounds": {
           "type": "integer",
           "minimum": 0,
-          "description": "Maximum total clarification rounds per task before the engine forces the model to proceed."
+          "description": "Maximum total clarification rounds per task before the engine forces the model to proceed. RFC 0256 §E: a tool loop in a run that needs human input MUST be able to raise a `clarification` interrupt through a tool, bounded by this limit; no tool name is reserved. The ask ends the turn: earlier calls in the round finish first, and a held approval escalates before the ask. A provider or model with no tool support MUST receive a typed failure, not a guess. The interrupt maps to MCP `input_required` under `mcp.mrtr`."
         },
         "maxToolRounds": {
           "type": "integer",
@@ -1547,7 +1547,8 @@
           }
         },
         "effectSeamsManifest": {
-          "const": "/host/effect-seams"
+          "const": "/host/effect-seams",
+          "description": "RFC 0256 §F: the manifest MUST list every provider-executed tool (a tool the AI provider runs inside its own call, such as a hosted web search) as a seam row with `providerExecuted: true`, and the host MUST enforce its suppression at the provider dispatch point on a `replay` fork. Its output is untrusted. A host MUST NOT delegate an MCP or A2A call to provider execution inside a run."
         },
         "llmCacheKeyRecipe": {
           "type": "string",
@@ -2683,6 +2684,10 @@
               }
             }
           }
+        },
+        "toolAdmission": {
+          "type": "boolean",
+          "description": "RFC 0256 §A–§C (normative home). `true` ⇒ the host's tool loop admits model output as follows. Channels: the host MUST classify every structured model emission as `tool` (a provider-native tool call), `structured` (provider-enforced schema output) or `prompted` (JSON the host requested in text because no enforced mode exists for that provider and request). `prompted` output MUST be validated against the requested schema and MUST NOT be dispatched as a tool. Text the model produced unrequested is not an emission, and text MUST NOT become an executed tool. Admission order, for a tool emission: completion (clean, truncated or refused: truncated arguments are never executed, and a refusal is not retried), then name, then arguments (validated against the tool's input schema before any gate); then the host's gates (trust, authorization, limits, and any host-defined refusal) in an order the host states in its `conformance.md`; then redaction, dispatch and record. Each emission ends in exactly one outcome: `executed`, `refused`, `held`, `suppressed-repeat`, `ended-turn` or `invalid`. A repair's corrective text MUST be host-authored from validator output. Trust: the host MUST derive a turn's `contentTrust` as the meet of its inputs, and MUST ignore any trust or provenance value in model or tool output; the coarsest conforming bit is \"this turn consumed untrusted content\". When the bit is untrusted an approval gate MAY still be presented, but it MUST be resolved only by the acting authenticated person bound to the interrupt: never through an emailed or delegated link (an interrupt token, `interrupt.md` §Tokens), and never from model or tool content. A provider-executed tool's output is untrusted (`replay.effectSeamsManifest`)."
         }
       },
       "allOf": [
@@ -4361,6 +4366,10 @@
         "perToolRateLimit": {
           "type": "boolean",
           "description": "Host applies a per-`(principal, tool)` token-bucket rate limit; exhaustion yields `agent.toolReturned { status: 'rate_limited' }` + a `rate_limited` (429) error."
+        },
+        "turnReplay": {
+          "type": "boolean",
+          "description": "RFC 0256 §D (normative home). `true` ⇒ the host records and serves tool-turn results for run nodes that execute a tool loop. Chat and voice turns are out of scope, and the host MUST say so in its `conformance.md`. Tool identity is the RFC 0150 `logicalInvocationId` with its per-node ordinal. The host MUST record each tool result before the next model round; a record failure MUST fail the node unless the tool's `replayPolicy` is `deterministic`. On a `replay` fork the host MUST serve recorded results and MUST NOT execute the tool; a miss fails the node with `replay_source_missing`. On same-attempt recovery the host MUST serve recorded model rounds and tool results, and MUST NOT emit a second `agent.toolCalled` for a call whose result is recorded. Tools run sequentially, so the first unrecorded call of a recorded round is the only call in doubt: the host MUST re-run it when its `replayPolicy` is `deterministic` or `idempotent`, and otherwise MUST fail the node with `tool_outcome_unknown`. A new attempt is new execution: records MUST NOT be served to it. A result over the record size limit MUST be recorded as a digest with a truncation marker, and is a miss on replay or recovery. The record is the host's log; no tool result is added to `agent.toolReturned`."
         }
       },
       "allOf": [

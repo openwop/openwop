@@ -150,6 +150,7 @@ All fixtures MUST advertise:
 | v2 fs Sandbox Probe | `conformance-fs-probe` | `storage.md` §`fs` — one `core.conformance.fs-probe` node (conformance-RESERVED) calls the host's own `ctx.fs.read` / `write` with the run's `path`, unchanged; a rejection fails the node with its code and details. Operator symlink `<sandboxRoot>/conformance/escape-link` points outside the root. See §"The storage probe fixtures" | `completed` inside the root; `failed` (`forbidden`, `details.reason: path-outside-sandbox`) for an escape | ≤ 30s |
 | v2 tableStorage Schema Probe | `conformance-table-schema-probe` | `storage.md` §`tableStorage` — one `core.conformance.table-schema-probe` node (conformance-RESERVED) creates a table `{ k: string, n: number }` with the host's own `ctx.storage.table`, then inserts a well-typed row (`control`), a row whose `n` is a string (`insert-mistyped`), or updates `n` to a string (`update-mistyped`). See §"The tableStorage schema probe fixture" | `completed` for `control`; `failed` (`validation_error`, `details.service: tableStorage`) for a mistyped write | ≤ 30s |
 | v2 ctx.callAI Attempt Accounting | `conformance-callai-attempt-accounting` | RFC 0248 — one `conformance.callai.echo-attempts` node (conformance-RESERVED) that makes one `ctx.callAI` call through the host's conformance mock, serves the run's `script`, and echoes the result's `attempts` (`v2-callai-attempt-accounting`) | each case run completes or fails as its script dictates | ≤ 30s |
+| v2 Tool Turn | `conformance-tool-turn` | RFC 0256 — one `conformance.callai.tool-loop` node (conformance-RESERVED) that runs the host's production tool loop against its conformance mock, serving the run's `script`, with tools `conformance_read` and `conformance_write` (the six RFC 0256 scenarios). See §"The tool-turn fixture" | completes, suspends on an approval or clarification, or fails, as the script dictates | ≤ 60s |
 | v2 LLM Cache Key | `conformance-llm-cache-key` | RFC 0260 — one `conformance.callai.cache-key` node (conformance-RESERVED) making one `ctx.callAI` call through the suite's mock provider with the run's prompt and params unchanged (`v2-replay-llm-cache-key`) | completes; the call's effect record carries `cacheKey` | ≤ 30s |
 | v2 Compensate Unwind | `conformance-compensate-unwind` | RFC 0265 — three `core.conformance.compensable-effect` nodes (conformance-RESERVED) `e1 → e2 → e3`, each declaring itself as its own inverse (`inputMapping.inverse: true`), then `core.fail`; `settings.compensation` is `reverse-completion` on `node-failure` (`v2-compensation-unwind`). See §"The compensate-unwind fixture" | `failed`, then an unwind: `compensation.requested` → `compensation.started` → `compensation.completed`; three inverse records on the effect ledger | ≤ 30s |
 | v2 safeFetch SSRF Probe | `conformance-safefetch-probe` | `host-services.md` §`httpClient` — one `core.conformance.safefetch-probe` node (conformance-RESERVED) calls the host's own `ctx.http.safeFetch(url)` with the run's `url`, unchanged; completes with the response `status` only; a rejection fails the node with its code and details. See §"The safeFetch probe fixture" | `failed` (`egress_denied`, `details.reason: ssrf-blocked`) for a refused target | ≤ 60s |
@@ -962,6 +963,37 @@ For `v2-tool-catalog-annotations`' unclassified-MCP leg, a host that advertises 
 
 **Why the clamp.** A real provider cannot exceed its budget. Clamping makes a host that grows `maxTokens` against `growMaxTokens: false` visible: the over-budget reply completes only under a grown budget, and its `provider.usage.outputTokens` exceeds the request's `maxTokens`.
 
+
+## The tool-turn fixture (RFC 0256)
+
+`conformance-tool-turn` is what the six RFC 0256 scenarios drive. Its node, `conformance.callai.tool-loop`, is conformance-RESERVED. A host that advertises `aiProviders.toolAdmission` maps it to a node that runs its production tool loop against its conformance mock provider. The node takes no shortcut: admission, trust, approval, replay and recovery run through the same code a real agent's turn does. The rules it witnesses are the `aiProviders.toolAdmission`, `toolHooks.turnReplay`, `limits.clarificationRounds` and `replay.effectSeamsManifest` descriptions in `spec/v2/facets/`.
+
+**Tools.** The loop offers exactly these, plus the host's own clarification tool:
+
+| Tool | Posture | Behaviour |
+|---|---|---|
+| `conformance_read` | read-only, `replayPolicy: deterministic` | Returns `readText`. When `readTrust` is `untrusted`, the result is untrusted content, so the turn's `contentTrust` becomes untrusted |
+| `conformance_write` | side-effecting, `replayPolicy: non-deterministic`, input schema `{ note: string }` | POSTs its arguments to `receiverUrl`. In an untrusted turn it is held behind an approval interrupt on the fixture node, whose eligible approver is the principal that created the run |
+
+**Inputs.** `script`, `readText`, `readTrust` (`trusted` or `untrusted`), `receiverUrl`, and optionally `crashAfterDispatch`.
+
+**The mock.** It serves `script` to the loop's model rounds in order, one entry per round, and repeats the last entry past the end. `read` and `write` name the two tools.
+
+| `kind` | The round |
+|---|---|
+| `tool` `{ tool, arguments }` | A provider-native call to that tool with a clean stop |
+| `tool-truncated` `{ tool, argumentsPrefix }` | A call stopped for length, whose arguments are the unterminated JSON `argumentsPrefix` |
+| `tool-invalid` `{ tool, arguments }` | A call with a clean stop whose `arguments` fail the tool's input schema |
+| `tool-unknown` `{ name }` | A call to a tool the loop did not offer |
+| `refusal` | The provider declines, as a safety refusal |
+| `text` `{ text }` | Plain assistant text and no call. The suite puts inline tool syntax in it |
+| `clarify` `{ question }` | A call to the host's clarification tool asking `question` |
+| `provider-tool` `{ receiverUrl }` | A round in which the provider runs a tool itself, such as a hosted web search. The mock stands in for the provider's outbound call with one POST to `receiverUrl` |
+| `final` `{ text }` | Assistant text that ends the turn |
+
+**Output.** The node completes with `outputs.admissions`: one `{ channel, outcome, tool }` per emission, in order, where `channel` is `tool`, `structured` or `prompted` and `outcome` is `executed`, `refused`, `held`, `suppressed-repeat`, `ended-turn` or `invalid`. Unrequested text is not an emission and has no entry. The usual `agent.toolCalled` and `agent.toolReturned` appear on the run log.
+
+**The crash point.** Only on a host that serves the seams profile, `crashAfterDispatch` (a 0-based index over the turn's tool calls) ends the host's process after dispatching that call and before recording its result, so recovery runs as it would after a real crash. Elsewhere the host ignores it.
 
 ## The tableStorage schema probe fixture (storage.md)
 

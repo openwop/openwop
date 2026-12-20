@@ -110,6 +110,10 @@ Consequently:
 
 **What was rejected, and why it matters here.** A host offered a durable `webhook_deliveries/{id}` record with `status: "suppressed_replay"` as a positive, host-owned artifact to assert on instead. It was declined: asserting on such a record would **mandate host behaviour the spec never asked for, invented by the test rather than by the rule.** The MUST NOT is about outbound delivery, so the conforming observable is the absence of one, and a host that suppresses correctly without writing a record must not fail. Such a record remains valuable as optional host-side corroboration.
 
+### Tool turns (RFC 0256)
+
+A tool loop is a sequence of model rounds and tool calls inside one node. On a `replay` fork the recorded tool results are served and no tool runs (`tool-turn-replay-not-executed`). A tool the AI provider executes inside its own call, such as a hosted web search, is an effect seam too: it is listed in the effect-seam manifest with `providerExecuted: true` and suppressed at the provider dispatch point (`provider-tool-suppressed-on-replay`).
+
 ## 5. Why the negative is falsifiable
 
 An assertion that nothing arrived is worthless unless something could have. The scenario therefore runs three legs in **one** test against **one** receiver and **one** subscription:

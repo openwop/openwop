@@ -3,86 +3,86 @@
   "rows": [
     {
       "family": "nodePackRuntimes",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises the family; its only gating scenario (v2-node-pack-runtimes-advertisement) is inapplicable on all three.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised, and the reference host has not re-cut since 2.49.6.",
       "plan": "Reference host advertises nodePackRuntimes for the runtimes it already loads, then re-cuts."
     },
     {
       "family": "anonymousActor",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises it; the one gating scenario passes on the reference host without the record being present.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised; the reference host has not re-cut since 2.49.6.",
       "plan": "Reference host advertises anonymousActor where it serves anonymous seams; re-cut."
     },
     {
       "family": "channelPresence",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises it; the presence scenarios are inapplicable everywhere.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised; the presence scenarios stay inapplicable.",
       "plan": "openwop-app's channel surface is the candidate; its owner decides whether to advertise at the next train."
     },
     {
       "family": "fs",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises a filesystem family.",
-      "plan": "Keep as an optional storage family; review whether any host plans one at 2.50, else retire."
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still no host advertises a filesystem family.",
+      "plan": "Keep as an optional storage family until 2.52; if no host plans one by then, file the retirement correction."
     },
     {
       "family": "queueBus",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "openwop-app advertises queueBus, but v2-queue-cross-tenant-isolation is inapplicable there.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: openwop-app still advertises queueBus and the isolation leg is still inapplicable there.",
       "plan": "Find why the isolation leg does not run on openwop-app (it needs a second tenant key) and re-cut with one."
     },
     {
       "family": "heartbeat",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "The reference host advertises it, but no major-2 scenario gates on the family key.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: openwop-app does not advertise heartbeat; the suite gap (no major-2 gating leg) is unchanged.",
       "plan": "Add a gating leg for the heartbeat rules (a suite gap, not an adoption gap)."
     },
     {
       "family": "toolHooks",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "MyndHyve advertised it, but v2-tool-authorization-fail-closed was inapplicable on that cut.",
-      "plan": "Reference host or openwop-app implements a tool hook; else review for retirement at 2.50."
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: not advertised. RFC 0256 (suite 2.51.0) adds toolHooks.turnReplay and its scenarios.",
+      "plan": "openwop-app advertises toolHooks.turnReplay once ADR 1011 P2 recovery lands (RFC 0256 G6), then re-cuts."
     },
     {
       "family": "promptLibrary",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises the family.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised.",
       "plan": "openwop-app's prompt library is the candidate; its owner decides whether to advertise."
     },
     {
       "family": "agentRuntime",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises the family.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised.",
       "plan": "openwop-app's agent runtime is the candidate; its owner decides whether to advertise."
     },
     {
       "family": "nosql",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises it; openwop-app passes the storage isolation scenario under another storage family.",
-      "plan": "Keep as an optional storage family; review whether any host plans one at 2.50, else retire."
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised.",
+      "plan": "Keep as an optional storage family until 2.52; if no host plans one by then, file the retirement correction."
     },
     {
       "family": "searchIndex",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "No host advertises it; openwop-app passes the storage isolation scenario under another storage family.",
-      "plan": "Keep as an optional storage family; review whether any host plans one at 2.50, else retire."
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: still not advertised.",
+      "plan": "Keep as an optional storage family until 2.52; if no host plans one by then, file the retirement correction."
     },
     {
       "family": "packs",
-      "reviewBy": "2.50",
+      "reviewBy": "2.52",
       "decision": "keep",
-      "reason": "openwop-app and MyndHyve advertise packs, but its three gating scenarios were inapplicable there; the reference host passes them without advertising the record.",
+      "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: openwop-app still advertises packs with its gating scenarios inapplicable.",
       "plan": "Reconcile: the reference host advertises packs, or the scenarios' gate is corrected; then re-cut."
     },
     {

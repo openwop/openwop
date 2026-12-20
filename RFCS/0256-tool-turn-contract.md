@@ -7,9 +7,9 @@
 | **Status**        | `Active`                                                        |
 | **Author(s)**     | David Tufts (@davidscotttufts)                                  |
 | **Created**       | 2026-10-30                                                      |
-| **Updated**       | 2026-10-30 — **filed and moved `Draft` → `Active` the same day, comment window waived by the maintainer** (user instruction 2026-10-30: "Waive the 7 day comment window"). STEWARD OVERRIDE of RFC 0147 §A.6, recorded in `MAINTAINERS.md`. |
-| **Affects**       | `spec/v2/core/host-services.md` §`toolHooks`, §`aiProviders`; `replay.md`; `interrupt.md`; `tool-catalog.md`; `SECURITY/invariants.yaml`; `SECURITY/threat-model-prompt-injection.md`; conformance |
-| **Compatibility** | `additive`, except §C, a Class 3 correction candidate because the prior text cannot be satisfied |
+| **Updated**       | 2026-12-20 — **spec text merged; scenarios ship in suite 2.51.0** (maintainer decision 2026-12-20 to finish this RFC with openwop-app). Still `Active`. Normative homes, so the core budget holds (37,190 of 37,200 words): one sentence each in `host-services.md` §`aiProviders` (§A) and `interrupt.md` §Approver enforcement (§C), the rest in facet descriptions: §A–§C under the new `aiProviders.toolAdmission`, §D under the new `toolHooks.turnReplay`, §E under `limits.clarificationRounds`, §F under `replay.effectSeamsManifest` plus an optional `providerExecuted` seam field, §G in `tool-descriptor.schema.json`. New error code `tool_outcome_unknown`. Three Active-stage amendments, none changing a wire shape: (1) §B fixes only completion, name and arguments before every gate; the gates themselves run in an order the host states, because openwop-app runs approval before its trust firewall and the safety property is that no gate sees an unvalidated call; (2) §C is additive, not a Class 3 correction: the blanket refusal it replaced, `a2ui-untrusted-blocks-approval`, left v2 with the AI Envelope (RFC 0255), so no `corrections.json` row; (3) §D's "not read-only" reads as the descriptor's values: only `deterministic` and `idempotent` calls may be re-run in recovery, and only `deterministic` ones may skip the record-failure rule. Earlier 2026-10-30 — **filed and moved `Draft` → `Active` the same day, comment window waived by the maintainer** (user instruction 2026-10-30: "Waive the 7 day comment window"). STEWARD OVERRIDE of RFC 0147 §A.6, recorded in `MAINTAINERS.md`. |
+| **Affects**       | `spec/v2/core/host-services.md` §`aiProviders`; `spec/v2/core/interrupt.md` §Approver enforcement; `spec/v2/facets/aiProviders.schema.json` (`toolAdmission`), `toolHooks.schema.json` (`turnReplay`), `limits.schema.json`, `replay.schema.json`; `schemas/v2/effect-seam-manifest.schema.json`, `tool-descriptor.schema.json`; `spec/v2/errors.json`; `SECURITY/invariants.yaml`; `SECURITY/threat-model-prompt-injection.md`, `threat-model-replay.md`; conformance |
+| **Compatibility** | `additive` (§C included; see the 2026-12-20 note) |
 | **Supersedes**    | —                                                               |
 | **Superseded by** | —                                                               |
 
@@ -90,11 +90,11 @@ Host tools SHOULD use the MCP result shape internally: `isError` for model-corre
 
 ## Compatibility
 
-Additive for §A, §B, §D–§G, which state behaviour v2 left undefined. §C replaces a sentence a host cannot satisfy without disabling approval, so it is proposed as a Class 3 correction.
+Additive for §A–§G, which state behaviour v2 left undefined. *(2026-12-20: §C was filed as a Class 3 correction of a blanket refusal; that rule, `a2ui-untrusted-blocks-approval`, had already left v2 with the AI Envelope in RFC 0255, so §C adds a rule and corrects none.)* The two new facets and the seam field are optional.
 
 ## Conformance
 
-`v2-tool-admission-order`, `v2-turn-trust-approver`, `v2-tool-turn-replay`, `v2-tool-turn-recovery`, `v2-tool-clarification`, `v2-provider-tool-suppressed`. Each drives a run through the mock provider. A seam may script the model and MUST NOT call admission directly.
+`v2-tool-admission-order`, `v2-turn-trust-approver`, `v2-tool-turn-replay`, `v2-tool-turn-recovery`, `v2-tool-clarification`, `v2-provider-tool-suppressed`. Each drives the `conformance-tool-turn` fixture (`conformance/fixtures.md` §"The tool-turn fixture"), whose node runs the host's production tool loop against its conformance mock provider; the mock scripts the model and MUST NOT call admission directly. Judges: `conformance/src/lib/tool-turn-witness.ts`, proven both ways in its self-test.
 
 ### Falsifiability
 
@@ -127,9 +127,9 @@ ADR 1009 (§C), ADR 1010 (§A, deleting the parser), ADR 1011 (§B, §D) and ADR
 
 ## Acceptance criteria
 
-- [ ] Spec text and invariants merged; `check-core-budget` green.
-- [ ] Scenarios in a published suite.
-- [ ] A host certifies every witnessable row on a production tool loop.
+- [x] Spec text and invariants merged; `check-core-budget` green. *(2026-12-20: the homes above; invariants `tool-text-never-executed`, `tool-truncated-args-never-executed`, `untrusted-approval-bound-principal`, `tool-turn-replay-not-executed`, `provider-tool-suppressed-on-replay`.)*
+- [x] Scenarios in a published suite. *(2026-12-20: the six scenarios and the `conformance-tool-turn` fixture, suite 2.51.0.)*
+- [ ] A host certifies every witnessable row on its production tool-loop code path. The conformance mock is test-gated, so the certifying run is on a non-production deployment of the production build, not on the public production service. *(Reworded 2026-12-20 with openwop-app.)*
 
 ## References
 

@@ -2,7 +2,7 @@
 
 > **Status: Stable.** Generated from `spec/v2/errors.json` by `scripts/generate-error-envelope.mjs`; do not edit.
 
-Every registered code (124 codes), by HTTP status. The registry is normative; this table restates it for reading. `retriable` and `statusSource` are in the registry. The rules are in [errors.md](../core/errors.md).
+Every registered code (125 codes), by HTTP status. The registry is normative; this table restates it for reading. `retriable` and `statusSource` are in the registry. The rules are in [errors.md](../core/errors.md).
 
 Code | Status
 --- | ---
@@ -83,6 +83,7 @@ Code | Status
 `run_already_active` | 409
 `run_state_conflict` | 409
 `run_terminal` | 409
+`tool_outcome_unknown` | 409
 `version_conflict` | 409
 `workspace_conflict` | 409
 `interrupt_cancelled` | 410

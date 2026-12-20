@@ -2,7 +2,7 @@
 
 This map connects the scenario files in `src/scenarios/` to the protocol surfaces they test. v2 comes first; the v1 map below it is frozen.
 
-- The suite has 240 scenario files, and every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)). The 439 major-1-only files were removed in 2.50.0 (RFC 0266 §D) and are listed in [`major-1-retired.json`](./major-1-retired.json).
+- The suite has 246 scenario files, and every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)). The 439 major-1-only files were removed in 2.50.0 (RFC 0266 §D) and are listed in [`major-1-retired.json`](./major-1-retired.json).
 - File names here are the source of truth. A row lists the files; each file's docblock says what it asserts and how it is gated.
 - Paths of the form `<repo>:<path>` point into a sibling repository under `https://github.com/openwop` (for example `openwop-examples:` or `openwop-app:`). Bare paths are in this repository.
 
