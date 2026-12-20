@@ -43,13 +43,13 @@
     },
     {
       "name": "openwop-workflow-engine",
-      "matrixVersion": "0.17.0",
+      "matrixVersion": "0.26.0",
       "bundle": "evidence/v2-host-bundles/openwop-workflow-engine.json",
       "present": true,
       "latest": {
-        "suiteVersion": "2.49.7",
+        "suiteVersion": "2.50.3",
         "targetMajor": 2,
-        "witnessSha256": "9caf922b998a1cbc415f89201828baafb8591ff47a93ac7d456078d30f03cf92",
+        "witnessSha256": "996d880b6ee3da60a86c3abe43e253ebe50d6fc6feb86221e6c81955609ba064",
         "evidenceTiers": [
           "self"
         ],

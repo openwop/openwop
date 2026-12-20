@@ -1,12 +1,12 @@
 {
   "_comment": "Provenance of @openwop/spec-artifacts (RFC 0168 §D.2). files: SHA-256 per file; the conformance suite compares the installed peer against dist/spec-artifacts.lock.json at start.",
   "package": "@openwop/spec-artifacts",
-  "version": "2.50.3",
-  "corpusTag": "v2.50.3",
+  "version": "2.50.4",
+  "corpusTag": "v2.50.4",
   "files": {
-    "api/seams-v2.yaml": "805d4232b19ebcece6c1541dadd5d1f2c5495f4fc55e4e74dc365e732cb79ef5",
-    "api/v2/asyncapi.yaml": "7d23d8f4eca9bbbdd1fc333be471040fcae1205578b9ee7fb69ff4a79e042fe6",
-    "api/v2/openapi.yaml": "2d2095d066424555454328169a75f94cf4c29639bedfc024a8d8ae08cc187d61",
+    "api/seams-v2.yaml": "2555c9a0dc37056b5b470e0807bb3fcc3998022dfcbe8060981d59cfa6b523b5",
+    "api/v2/asyncapi.yaml": "be417ef85b2afd80374f03b7d08c1e189263a7362f29d1df727640b988c40bc5",
+    "api/v2/openapi.yaml": "fda08751cccac3388a443f4ba3d0a22c581686da3b2dd6bd7391c5717db11583",
     "api/v2/redocly.yaml": "1e66b60e6118ad11a823bb620678be464d99dfe50a40e3e6f93ec9429b88b34c",
     "schemas/v2/a2a-task-state.schema.json": "bf8629f9bdd888ff47c68688f33c45afb501d7422314d4d0190a275afc0095bd",
     "schemas/v2/agent-deployment-transition.schema.json": "fe2d56f9d8ccb5503c94f1f4dff8af5a7286cc304802b089d42d665ddefcf111",
@@ -24,7 +24,7 @@
     "schemas/v2/artifact.schema.json": "39780bfa974c18c01dc6a9dbc31cabd7d4c17f4e9617a17256f1f30a44bd5b35",
     "schemas/v2/audit-verify-result.schema.json": "d5c27d602405e7e18fe0e2033183b145a70b7953feb0c4bc7a126994b545a925",
     "schemas/v2/budget-policy.schema.json": "1de68095db0beb5c7a4be629de26e79f62ebbe748a88d46f36e768edfd1f0d68",
-    "schemas/v2/capabilities.schema.json": "4cbb06809c4222c1ee72b850eafccecc4be254aa0499f7eed2d25f7e17b425a0",
+    "schemas/v2/capabilities.schema.json": "a5eb484a55afc1b3ca675c2b6c8aa0567e7c04cb49f22aa693c6ecaed7cc097f",
     "schemas/v2/certification-bundle.schema.json": "f9e233dc3584c3cef78809d518749ce37cd1ee79ebbfe58163dc67eeac7802b1",
     "schemas/v2/channel-presence-payload.schema.json": "fc03df0c20cc12a25f7ee6a47503a4c5931d79fe3d5ff24815e8fd7c1bcb9a87",
     "schemas/v2/channel-written-payload.schema.json": "cd12250cda6d36d9bada2632f8854eabb81becc8d85f23d503c0e4f230a30ab4",
@@ -140,7 +140,7 @@
     "spec/v2/core/workflow-chain-packs.md": "fdce7a8477e269950a2bac05ee6eddbd66eb0b670b464d00054f7196ec05d29c",
     "spec/v2/corrections.json": "030b98105ef580bbae38ecdbce3066a5c5143d77d036846832ee87cc661fe546",
     "spec/v2/corrections.schema.json": "02f6a0a9531e657693be311af0f59d6432f3efcf645f56ccbf39e5b141e6b641",
-    "spec/v2/declaration.json": "6b639884076c74d26b5e27367459159a97ffcd310442d6e73046525b663db734",
+    "spec/v2/declaration.json": "51bba488d3d42a55e12959f2e64e7f348dde56ef40eba86455e97caefcc3e756",
     "spec/v2/declaration.schema.json": "ef951633e4070899f64828f5cf1b5f4870270a0360f81dbb49b5b4d6cd407550",
     "spec/v2/deprecations.json": "8f93a74a0a3673a09969327fe1598e7bc58940888171aa952e623284428a2dd4",
     "spec/v2/deprecations.schema.json": "31f355b6c0726f8a1e4647904f5590a9ab3b7096d2a1363348d967cd83cba3d7",
@@ -254,11 +254,11 @@
     "spec/v2/path-manifest.json": "3720e502614f301efc7556e0bfcbfa7b7ad8a37c579256ba6bca82417a2728f1",
     "spec/v2/peer-dependency-aliases.json": "cbf62f551f9295b0ac7ba6cc0466abb153563354a57b0622f3ec6e6689cba47e",
     "spec/v2/profiles.json": "b382b261c7844798575f7c1b37c934f0da19846016a2337d883d4f5ef6e05479",
-    "spec/v2/release.json": "47e82df8c5260085af8150da943e076f3edeffda08466946c24f8505523e3603",
+    "spec/v2/release.json": "061cfcbb450a11041d9e0202034b99b26324f62c3c8b19f47901d7d801e143b7",
     "spec/v2/retention-floors.json": "c175787d44961a151e106ee5e7a849d7752d060c66af333da0e2da30fa06d9ff",
     "spec/v2/spec-gaps.json": "034a18d5c0be9d4de34f484cbb0ab501b3e1e3b65460557f763e237eb4816ab1",
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
-    "spec/v2/surface-baseline.json": "fd53d14abb93daac76bbfe7098d0689b8b1aec0f50e9d9f262f291789c4ad378"
+    "spec/v2/surface-baseline.json": "af655f3a06bad8feb34a56a6811857f84234c179ccde99909c811b75df200d64"
   },
-  "corpusCommit": "5779444deb12c1fe57617acc197d40a755e960a8"
+  "corpusCommit": "2534a7695ae45b62b068162b9548037d924b6162"
 }

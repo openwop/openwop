@@ -1,26 +1,26 @@
 {
   "bundleVersion": "3",
-  "generatedAt": "2026-11-21T23:56:21.673Z",
+  "generatedAt": "2026-12-19T22:24:54.427Z",
   "suite": {
     "name": "@openwop/openwop-conformance",
-    "version": "2.49.7",
+    "version": "2.50.3",
     "targetMajor": 2,
-    "specArtifactsVersion": "2.49.7",
-    "stampSha256": "10c909997786491786ebe1e431db9017e53085e85cbd92e22b5c6f2859bcf7c7"
+    "specArtifactsVersion": "2.50.3",
+    "stampSha256": "b933c95dd7865513b9cf54b7fd51232355e01570e013fea7d0729228df4db428"
   },
   "host": {
     "name": "openwop-workflow-engine",
-    "version": "0.17.0",
+    "version": "0.26.0",
     "vendor": "openwop-app",
     "build": {
       "kind": "commit",
-      "id": "2640fa782c015bc9adfd2868cfa6c4f4eea0646b"
+      "id": "99682a61f109c1acbb23717a2ae9c971c80675af"
     },
     "signingKeyId": "openwop-app-bundle-2"
   },
   "discovery": {
     "url": "https://api.openwop.dev/.well-known/openwop",
-    "sha256": "d03f49a4a9ae5930a1a3062f34d1f39af6d33dab88da0e56d93eff797c3aacf5",
+    "sha256": "35b00a1ad8ff3d5fda80568a35bb254008ada8fa5a2c7b2a3b20d7a589c67a4a",
     "protocolVersions": [
       "2.0"
     ],
@@ -63,7 +63,7 @@
       ],
       "implementation": {
         "name": "openwop-workflow-engine",
-        "version": "0.17.0",
+        "version": "0.26.0",
         "vendor": "openwop-app"
       },
       "fixtures": [
@@ -2137,10 +2137,10 @@
   ],
   "results": {
     "totals": {
-      "executedPass": 573,
-      "executedFail": 0,
+      "executedPass": 590,
+      "executedFail": 5,
       "skipped": 18,
-      "inapplicable": 370,
+      "inapplicable": 377,
       "blocked": 0
     },
     "requirements": [
@@ -2148,7 +2148,7 @@
         "id": "openwop.scenario.audit-anomaly-shape",
         "scenario": "audit-anomaly-shape.test.ts",
         "result": "executed-pass",
-        "assertions": 40
+        "assertions": 20
       },
       {
         "id": "openwop.scenario.audit-checkpoint-signature",
@@ -2194,7 +2194,7 @@
         "id": "openwop.scenario.fixtures-valid",
         "scenario": "fixtures-valid.test.ts",
         "result": "executed-pass",
-        "assertions": 483
+        "assertions": 814
       },
       {
         "id": "openwop.scenario.inbound-credential-no-passthrough",
@@ -2217,6 +2217,13 @@
       {
         "id": "openwop.scenario.otel-mcp-semconv-projection",
         "scenario": "otel-mcp-semconv-projection.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
+      },
+      {
+        "id": "openwop.scenario.registry-public",
+        "scenario": "registry-public.test.ts",
         "result": "inapplicable",
         "assertions": 0,
         "detail": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
@@ -2361,6 +2368,12 @@
         "detail": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
       },
       {
+        "id": "openwop.scenario.v2-attribution-host-derived",
+        "scenario": "v2-attribution-host-derived.test.ts",
+        "result": "executed-pass",
+        "assertions": 16
+      },
+      {
         "id": "openwop.scenario.v2-auth-challenge",
         "scenario": "v2-auth-challenge.test.ts",
         "result": "executed-pass",
@@ -2450,7 +2463,7 @@
         "scenario": "v2-capability-maturity-bounded.test.ts",
         "result": "executed-pass",
         "assertions": 47,
-        "detail": "partial-witness: inapplicable: unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.49.7: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
+        "detail": "partial-witness: inapplicable: unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.50.3: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
       },
       {
         "id": "openwop.scenario.v2-capability-record-shape",
@@ -2517,6 +2530,12 @@
         "scenario": "v2-configurable-closed.test.ts",
         "result": "executed-pass",
         "assertions": 8
+      },
+      {
+        "id": "openwop.scenario.v2-connection-pack-manifest-guards",
+        "scenario": "v2-connection-pack-manifest-guards.test.ts",
+        "result": "executed-pass",
+        "assertions": 43
       },
       {
         "id": "openwop.scenario.v2-content-locale-keys",
@@ -2599,7 +2618,7 @@
         "id": "openwop.scenario.v2-deployment-lifecycle",
         "scenario": "v2-deployment-lifecycle.test.ts",
         "result": "executed-pass",
-        "assertions": 119,
+        "assertions": 123,
         "detail": "partial-witness: inapplicable: [inapplicable] the host advertises all seven states, so no state is unadvertised; [inapplicable] the host advertises agents.deployment.canary"
       },
       {
@@ -2653,7 +2672,7 @@
         "id": "openwop.floor.v2-effect-seam-manifest",
         "scenario": "v2-effect-seam-manifest.test.ts",
         "result": "executed-pass",
-        "assertions": 64
+        "assertions": 68
       },
       {
         "id": "openwop.floor.v2-effect-seam-no-refire",
@@ -2739,6 +2758,12 @@
         "assertions": 15
       },
       {
+        "id": "openwop.scenario.v2-exec-not-protocol-tier",
+        "scenario": "v2-exec-not-protocol-tier.test.ts",
+        "result": "executed-pass",
+        "assertions": 12
+      },
+      {
         "id": "openwop.scenario.v2-ext-family-claims",
         "scenario": "v2-ext-family-claims.test.ts",
         "result": "executed-pass",
@@ -2799,7 +2824,7 @@
         "id": "openwop.scenario.v2-id-grammar",
         "scenario": "v2-id-grammar.test.ts",
         "result": "executed-pass",
-        "assertions": 13
+        "assertions": 9
       },
       {
         "id": "openwop.scenario.v2-idempotency-in-flight",
@@ -3160,7 +3185,7 @@
         "id": "openwop.scenario.v2-prompt-list-and-fetch",
         "scenario": "v2-prompt-list-and-fetch.test.ts",
         "result": "executed-pass",
-        "assertions": 96,
+        "assertions": 100,
         "detail": "partial-witness: inapplicable: prompts.endpointsSupported is advertised — the gate is on"
       },
       {
@@ -3380,6 +3405,13 @@
         "assertions": 15
       },
       {
+        "id": "openwop.scenario.v2-runner-frame-credential-free",
+        "scenario": "v2-runner-frame-credential-free.test.ts",
+        "result": "executed-pass",
+        "assertions": 18,
+        "detail": "partial-witness: inapplicable: selfHostedRunner is not advertised — the host dispatches to no runner"
+      },
+      {
         "id": "openwop.scenario.v2-safefetch-ssrf-refused",
         "scenario": "v2-safefetch-ssrf-refused.test.ts",
         "result": "inapplicable",
@@ -3512,9 +3544,9 @@
       {
         "id": "openwop.scenario.v2-trigger-bridge-delivery",
         "scenario": "v2-trigger-bridge-delivery.test.ts",
-        "result": "executed-pass",
-        "assertions": 31,
-        "detail": "partial-witness: inapplicable: no wire surface causes a trigger subscription state change, and no seam drives one at this major (RFC 0232 §E, gap G2)"
+        "result": "executed-fail",
+        "assertions": 26,
+        "detail": "4 test(s) failed — \"de-dups a repeated webhook-id: effectively-once\", \"a refused post starts no run and leaves the subscription active\", \"refuses a webhook-timestamp more than 300 s off without starting a run\" (+1 more); first failure: [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 (got 409): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.scenario.v2-trigger-dead-letter-read",
@@ -3594,7 +3626,7 @@
         "scenario": "v2-webhook-delivery-shape.test.ts",
         "result": "executed-pass",
         "assertions": 8,
-        "detail": "partial-witness: inapplicable: [inapplicable] host advertises [2.0] — no 1.x member, so there is no v1 wire to keep still; [inapplicable] seams profile not advertised (conformance.seamsProfile !== openwop-conformance-seams-v2) — an era-2 log can only be seeded through /conformance/seams/sample/event-log/seed"
+        "detail": "partial-witness: inapplicable: seams profile not advertised (conformance.seamsProfile !== openwop-conformance-seams-v2) — an era-2 log can only be seeded through /conformance/seams/sample/event-log/seed"
       },
       {
         "id": "openwop.floor.v2-webhook-durable-delivery",
@@ -3632,13 +3664,19 @@
         "scenario": "v2-webhook-secret-rotation.test.ts",
         "result": "executed-pass",
         "assertions": 12,
-        "detail": "partial-witness: inapplicable: the post-overlap leg is not observed: the advertised webhooks.secretRotation.overlapSeconds is 86400s (expiry 2026-11-22T23:46:58.031Z) and the suite wait cap is 90000ms, and the seams profile is not advertised, so the optional shortenRotationOverlap seam (host-sample-test-seams.md §29) is not offered; raise OPENWOP_WEBHOOK_RETRY_WAIT_MS past the overlap, or serve the seam, to witness it"
+        "detail": "partial-witness: inapplicable: the post-overlap leg is not observed: the advertised webhooks.secretRotation.overlapSeconds is 86400s (expiry 2026-12-20T22:19:22.362Z) and the suite wait cap is 90000ms, and the seams profile is not advertised, so the optional shortenRotationOverlap seam (host-sample-test-seams.md §29) is not offered; raise OPENWOP_WEBHOOK_RETRY_WAIT_MS past the overlap, or serve the seam, to witness it"
       },
       {
         "id": "openwop.scenario.v2-webhook-standard-webhooks-delivery",
         "scenario": "v2-webhook-standard-webhooks-delivery.test.ts",
         "result": "executed-pass",
         "assertions": 62
+      },
+      {
+        "id": "openwop.scenario.v2-webhook-tenant-isolation",
+        "scenario": "v2-webhook-tenant-isolation.test.ts",
+        "result": "executed-pass",
+        "assertions": 6
       },
       {
         "id": "openwop.scenario.v2-webhook-unregister-stops-delivery",
@@ -3755,6 +3793,48 @@
         "assertions": 4
       },
       {
+        "id": "openwop.it.fixtures-valid.event-log-effect-suppressed",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 4
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-envelope-valid",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 27
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-example-present",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 1
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-fork-lineage",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 12
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-interrupt-binding",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 36
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-payload-valid",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 54
+      },
+      {
+        "id": "openwop.it.fixtures-valid.event-log-run-shape",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 96
+      },
+      {
         "id": "openwop.it.fixtures-valid.every-fixture-has-a-manual-trigger-so-the-conformance-driver-can-start-it",
         "scenario": "fixtures-valid.test.ts",
         "result": "executed-pass",
@@ -3812,13 +3892,19 @@
         "id": "openwop.it.fixtures-valid.interrupt-payloads-mismatched-kind-data-refused",
         "scenario": "fixtures-valid.test.ts",
         "result": "executed-pass",
-        "assertions": 41
+        "assertions": 21
       },
       {
         "id": "openwop.it.fixtures-valid.interrupt-payloads-positive-per-kind-validates",
         "scenario": "fixtures-valid.test.ts",
         "result": "executed-pass",
-        "assertions": 17
+        "assertions": 9
+      },
+      {
+        "id": "openwop.it.fixtures-valid.metadata-keys-are-v2-or-named-suite-annotations",
+        "scenario": "fixtures-valid.test.ts",
+        "result": "executed-pass",
+        "assertions": 129
       },
       {
         "id": "openwop.it.fixtures-valid.pack-manifests-validates-against-its-kind-s-manifest-schema",
@@ -3891,6 +3977,48 @@
         "scenario": "memory-attribution-replay-stable.test.ts",
         "result": "executed-pass",
         "assertions": 2
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-index-json-returns-a-non-empty-pack-list-with-valid-name-version-shapes",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-community-openwop-team-demo-0-1-0-json-returns-a-valid-manifest",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-core-openwop-examples-1-0-0-json-returns-a-valid-manifest",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-vendor-openwop-rust-hello-1-0-0-json-returns-a-valid-manifest",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-well-known-openwop-registry-returns-a-valid-discovery-payload",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.tarball-sig-public-key-all-retrievable-sri-matches-ed25519-verifies-for-core-ope",
+        "scenario": "registry-public.test.ts",
+        "result": "inapplicable",
+        "assertions": 0,
+        "detail": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
       },
       {
         "id": "openwop.it.tool-catalog-compact-projection.serves-the-tools-compacttooldescriptor-projection-closed-shape-bounded-inputsche",
@@ -4225,7 +4353,7 @@
         "id": "openwop.requirement.0082.list-valid",
         "scenario": "v2-deployment-lifecycle.test.ts",
         "result": "executed-pass",
-        "assertions": 47
+        "assertions": 51
       },
       {
         "id": "openwop.requirement.0082.pin-recorded",
@@ -4297,23 +4425,23 @@
       {
         "id": "openwop.requirement.0083.trigger-delivery.causation",
         "scenario": "v2-trigger-bridge-delivery.test.ts",
-        "result": "executed-pass",
-        "assertions": 2,
-        "detail": "observed: normative-surface path (RFC 0230); the delivered attempt event is not on the run log, so equality was not checked"
+        "result": "executed-fail",
+        "assertions": 1,
+        "detail": "the test executed and failed in \"links delivery to run: run.started carries the delivery as causationId\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 with the started runId (got 409 {\"error\":\"subscription_not_active\",\"message\":\"The trigger subscription is not accepting deliveries.\"}): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.requirement.0083.trigger-delivery.dead-letter",
         "scenario": "v2-trigger-bridge-delivery.test.ts",
-        "result": "executed-pass",
+        "result": "executed-fail",
         "assertions": 5,
-        "detail": "observed: normative-surface path (RFC 0230)"
+        "detail": "the test executed and failed in \"a refused post starts no run and leaves the subscription active\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: after a refused post the subscription MUST still deliver a correctly signed one (got 409): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.requirement.0083.trigger-delivery.dedup",
         "scenario": "v2-trigger-bridge-delivery.test.ts",
-        "result": "executed-pass",
-        "assertions": 5,
-        "detail": "observed: normative-surface path (RFC 0230)"
+        "result": "executed-fail",
+        "assertions": 1,
+        "detail": "the test executed and failed in \"de-dups a repeated webhook-id: effectively-once\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 (got 409): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.requirement.0083.trigger-delivery.runless-attempt-content-free",
@@ -4511,7 +4639,7 @@
         "id": "openwop.requirement.0170.id-grammar.events",
         "scenario": "v2-id-grammar.test.ts",
         "result": "executed-pass",
-        "assertions": 6
+        "assertions": 2
       },
       {
         "id": "openwop.requirement.0170.id-grammar.snapshot",
@@ -4781,7 +4909,7 @@
         "scenario": "v2-webhook-delivery-shape.test.ts",
         "result": "executed-pass",
         "assertions": 8,
-        "detail": "host advertises [2.0] — no 1.x member, so there is no v1 wire to keep still"
+        "detail": "seams profile not advertised (conformance.seamsProfile !== openwop-conformance-seams-v2) — an era-2 log can only be seeded through /conformance/seams/sample/event-log/seed"
       },
       {
         "id": "openwop.requirement.0171.webhook-egress-refused",
@@ -4911,7 +5039,7 @@
         "id": "openwop.requirement.0173.effect-seam-manifest",
         "scenario": "v2-effect-seam-manifest.test.ts",
         "result": "executed-pass",
-        "assertions": 63
+        "assertions": 67
       },
       {
         "id": "openwop.requirement.0173.effect-seam-manifest.facet",
@@ -4984,7 +5112,7 @@
         "scenario": "v2-webhook-durable-delivery.test.ts",
         "result": "executed-pass",
         "assertions": 4,
-        "detail": "observed: 4/4 subscribed event(s) delivered, 0 duplicate arrival(s); slowest first arrival 743ms after the run was created; cap (default 90000ms; advertised maxElapsedMs none): waited ≤90000ms"
+        "detail": "observed: 4/4 subscribed event(s) delivered, 0 duplicate arrival(s); slowest first arrival 1556ms after the run was created; cap (default 90000ms; advertised maxElapsedMs none): waited ≤90000ms"
       },
       {
         "id": "openwop.requirement.0173.webhook-durable-delivery",
@@ -4998,7 +5126,7 @@
         "scenario": "v2-webhook-durable-delivery.test.ts",
         "result": "executed-pass",
         "assertions": 5,
-        "detail": "partial-witness: inapplicable: host does not advertise the webhooks.deadLetter facet — RFC 0188 §A.5 makes the read a 404 rather than an obligation, so the sink half of §Durability is unwitnessable here (the retry half above passed) · observed: cap (default 90000ms; advertised maxElapsedMs none): waited ≤90000ms; 5 attempt(s), last attempt after 30794ms, sink not observed"
+        "detail": "partial-witness: inapplicable: host does not advertise the webhooks.deadLetter facet — RFC 0188 §A.5 makes the read a 404 rather than an obligation, so the sink half of §Durability is unwitnessable here (the retry half above passed) · observed: cap (default 90000ms; advertised maxElapsedMs none): waited ≤90000ms; 5 attempt(s), last attempt after 31139ms, sink not observed"
       },
       {
         "id": "openwop.requirement.0175.legacy-profiles-absent",
@@ -5372,7 +5500,7 @@
         "scenario": "v2-capability-maturity-bounded.test.ts",
         "result": "inapplicable",
         "assertions": 0,
-        "detail": "unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.49.7: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
+        "detail": "unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.50.3: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
       },
       {
         "id": "openwop.requirement.0198.advertised-via-discover",
@@ -5656,7 +5784,7 @@
         "scenario": "v2-webhook-secret-rotation.test.ts",
         "result": "executed-pass",
         "assertions": 12,
-        "detail": "partial-witness: inapplicable: the post-overlap leg is not observed: the advertised webhooks.secretRotation.overlapSeconds is 86400s (expiry 2026-11-22T23:46:58.031Z) and the suite wait cap is 90000ms, and the seams profile is not advertised, so the optional shortenRotationOverlap seam (host-sample-test-seams.md §29) is not offered; raise OPENWOP_WEBHOOK_RETRY_WAIT_MS past the overlap, or serve the seam, to witness it"
+        "detail": "partial-witness: inapplicable: the post-overlap leg is not observed: the advertised webhooks.secretRotation.overlapSeconds is 86400s (expiry 2026-12-20T22:19:22.362Z) and the suite wait cap is 90000ms, and the seams profile is not advertised, so the optional shortenRotationOverlap seam (host-sample-test-seams.md §29) is not offered; raise OPENWOP_WEBHOOK_RETRY_WAIT_MS past the overlap, or serve the seam, to witness it"
       },
       {
         "id": "openwop.requirement.0202.advertisement",
@@ -6169,7 +6297,7 @@
         "id": "openwop.requirement.0218.anomaly-shape",
         "scenario": "audit-anomaly-shape.test.ts",
         "result": "executed-pass",
-        "assertions": 40
+        "assertions": 20
       },
       {
         "id": "openwop.requirement.0218.checkpoint-preimage-vectors",
@@ -6315,9 +6443,9 @@
       {
         "id": "openwop.requirement.0230.stale-timestamp-refused",
         "scenario": "v2-trigger-bridge-delivery.test.ts",
-        "result": "executed-pass",
+        "result": "executed-fail",
         "assertions": 8,
-        "detail": "observed: normative-surface path (RFC 0230)"
+        "detail": "the test executed and failed in \"refuses a webhook-timestamp more than 300 s off without starting a run\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: after the skewed posts the subscription MUST still deliver a current, correctly signed one (got 409): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.requirement.0232.trigger-dead-letters.cursor-bound",
@@ -7406,6 +7534,18 @@
         "detail": "seams profile not advertised (conformance.seamsProfile) — presence is observable only through the §13 seam"
       },
       {
+        "id": "openwop.requirement.connection-packs.api-host-shape",
+        "scenario": "v2-connection-pack-manifest-guards.test.ts",
+        "result": "executed-pass",
+        "assertions": 11
+      },
+      {
+        "id": "openwop.requirement.connection-packs.manifest-no-credential-material",
+        "scenario": "v2-connection-pack-manifest-guards.test.ts",
+        "result": "executed-pass",
+        "assertions": 32
+      },
+      {
         "id": "openwop.requirement.content.advertisement-coherent",
         "scenario": "v2-localized-content-delivery.test.ts",
         "result": "executed-pass",
@@ -7531,6 +7671,13 @@
         "assertions": 2
       },
       {
+        "id": "openwop.requirement.execution.runner-frames-credential-free",
+        "scenario": "v2-runner-frame-credential-free.test.ts",
+        "result": "executed-pass",
+        "assertions": 18,
+        "detail": "selfHostedRunner is not advertised — the host dispatches to no runner"
+      },
+      {
         "id": "openwop.requirement.headers.cors-preflight-admits",
         "scenario": "v2-cors-preflight.test.ts",
         "result": "inapplicable",
@@ -7597,10 +7744,22 @@
         "assertions": 2
       },
       {
+        "id": "openwop.requirement.identity.owner-tenant-from-credential",
+        "scenario": "v2-attribution-host-derived.test.ts",
+        "result": "executed-pass",
+        "assertions": 11
+      },
+      {
         "id": "openwop.requirement.interrupt.clarification-resume-answers",
         "scenario": "v2-clarification-resume-answers.test.ts",
         "result": "executed-pass",
         "assertions": 3
+      },
+      {
+        "id": "openwop.requirement.interrupt.resolved-by-not-body-named",
+        "scenario": "v2-attribution-host-derived.test.ts",
+        "result": "executed-pass",
+        "assertions": 5
       },
       {
         "id": "openwop.requirement.limits.clarification-rounds-advertised",
@@ -7829,13 +7988,13 @@
         "id": "openwop.requirement.prompts.list-filters",
         "scenario": "v2-prompt-list-and-fetch.test.ts",
         "result": "executed-pass",
-        "assertions": 45
+        "assertions": 47
       },
       {
         "id": "openwop.requirement.prompts.list-shape",
         "scenario": "v2-prompt-list-and-fetch.test.ts",
         "result": "executed-pass",
-        "assertions": 45
+        "assertions": 47
       },
       {
         "id": "openwop.requirement.prompts.mutable-gate-off-404",
@@ -8301,6 +8460,19 @@
         "assertions": 3
       },
       {
+        "id": "openwop.requirement.tool-catalog.exec-host-extension-only",
+        "scenario": "v2-exec-not-protocol-tier.test.ts",
+        "result": "executed-pass",
+        "assertions": 6,
+        "detail": "observed: the catalog of 10 tool(s) carries no exec-tier tool; the rule holds vacuously on this host"
+      },
+      {
+        "id": "openwop.requirement.tool-catalog.exec-not-protocol-owned",
+        "scenario": "v2-exec-not-protocol-tier.test.ts",
+        "result": "executed-pass",
+        "assertions": 6
+      },
+      {
         "id": "openwop.requirement.toolHooks.authorization-fail-closed-missing-scope",
         "scenario": "v2-tool-authorization-fail-closed.test.ts",
         "result": "inapplicable",
@@ -8343,10 +8515,22 @@
         "scenario": "v2-ui-plugins-advertisement.test.ts",
         "result": "executed-pass",
         "assertions": 1
+      },
+      {
+        "id": "openwop.requirement.webhooks.cross-tenant-delivery-isolated",
+        "scenario": "v2-webhook-tenant-isolation.test.ts",
+        "result": "executed-pass",
+        "assertions": 3
+      },
+      {
+        "id": "openwop.requirement.webhooks.cross-tenant-unregister-refused",
+        "scenario": "v2-webhook-tenant-isolation.test.ts",
+        "result": "executed-pass",
+        "assertions": 3
       }
     ]
   },
-  "assertionCount": 6400,
+  "assertionCount": 7218,
   "detail": {
     "nonPass": [
       {
@@ -8371,6 +8555,11 @@
       },
       {
         "id": "openwop.scenario.otel-mcp-semconv-projection",
+        "result": "inapplicable",
+        "reason": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
+      },
+      {
+        "id": "openwop.scenario.registry-public",
         "result": "inapplicable",
         "reason": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
       },
@@ -8760,6 +8949,11 @@
         "reason": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
       },
       {
+        "id": "openwop.scenario.v2-trigger-bridge-delivery",
+        "result": "executed-fail",
+        "reason": "4 test(s) failed — \"de-dups a repeated webhook-id: effectively-once\", \"a refused post starts no run and leaves the subscription active\", \"refuses a webhook-timestamp more than 300 s off without starting a run\" (+1 more); first failure: [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 (got 409): expected false to be true // Object.is equality"
+      },
+      {
         "id": "openwop.scenario.v2-unadvertised-operation-not-found",
         "result": "inapplicable",
         "reason": "every test returned early through behaviorGate with zero assertions: profile not advertised in the captured discovery set"
@@ -8818,6 +9012,36 @@
         "id": "openwop.it.context-summarization-replay.replay-reuses-the-recorded-context-summarized-summaryref-never-re-summarizes",
         "result": "inapplicable",
         "reason": "multiAgent.executionModel.contextBudget.summarization is not advertised at major 2"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-index-json-returns-a-non-empty-pack-list-with-valid-name-version-shapes",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-community-openwop-team-demo-0-1-0-json-returns-a-valid-manifest",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-core-openwop-examples-1-0-0-json-returns-a-valid-manifest",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-v1-packs-vendor-openwop-rust-hello-1-0-0-json-returns-a-valid-manifest",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.get-well-known-openwop-registry-returns-a-valid-discovery-payload",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
+      },
+      {
+        "id": "openwop.it.registry-public.tarball-sig-public-key-all-retrievable-sri-matches-ed25519-verifies-for-core-ope",
+        "result": "inapplicable",
+        "reason": "capability or profile not advertised by this host — gate `!ENABLED` returned early"
       },
       {
         "id": "openwop.it.v2-ext-family-claims.brand",
@@ -8968,6 +9192,21 @@
         "id": "openwop.requirement.0082.state-unadvertised-refused",
         "result": "inapplicable",
         "reason": "the host advertises all seven states, so no state is unadvertised"
+      },
+      {
+        "id": "openwop.requirement.0083.trigger-delivery.causation",
+        "result": "executed-fail",
+        "reason": "the test executed and failed in \"links delivery to run: run.started carries the delivery as causationId\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 with the started runId (got 409 {\"error\":\"subscription_not_active\",\"message\":\"The trigger subscription is not accepting deliveries.\"}): expected false to be true // Object.is equality"
+      },
+      {
+        "id": "openwop.requirement.0083.trigger-delivery.dead-letter",
+        "result": "executed-fail",
+        "reason": "the test executed and failed in \"a refused post starts no run and leaves the subscription active\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: after a refused post the subscription MUST still deliver a correctly signed one (got 409): expected false to be true // Object.is equality"
+      },
+      {
+        "id": "openwop.requirement.0083.trigger-delivery.dedup",
+        "result": "executed-fail",
+        "reason": "the test executed and failed in \"de-dups a repeated webhook-id: effectively-once\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: a signed delivery MUST answer 202 (got 409): expected false to be true // Object.is equality"
       },
       {
         "id": "openwop.requirement.0083.trigger-delivery.runless-state-change-content-free",
@@ -9297,7 +9536,7 @@
       {
         "id": "openwop.requirement.0197.retired-not-emitted",
         "result": "inapplicable",
-        "reason": "unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.49.7: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
+        "reason": "unwitnessable until the first persisted-class retirement row is due (RFC 0197 §A.3 Falsifiability): corpus 2.50.3: 0 persisted-class v2-minor retirement row(s), 0 v2→v2 migration row(s) — no retired member exists for a post-2.N event to carry. Before one does, a scenario would be vacuous, and a row that cannot fail is not a witness. This leg asserts the moment such a row falls due."
       },
       {
         "id": "openwop.requirement.0198.advertised-via-discover",
@@ -9800,6 +10039,11 @@
         "reason": "the host advertises prompts.endpointsSupported — the /prompts* surface is served"
       },
       {
+        "id": "openwop.requirement.0230.stale-timestamp-refused",
+        "result": "executed-fail",
+        "reason": "the test executed and failed in \"refuses a webhook-timestamp more than 300 s off without starting a run\": [openwop-workflow-engine@0.26.0] webhooks.md §Inbound triggers: after the skewed posts the subscription MUST still deliver a current, correctly signed one (got 409): expected false to be true // Object.is equality"
+      },
+      {
         "id": "openwop.requirement.0237.declared-source-replays",
         "result": "inapplicable",
         "reason": "the host lists no nondeterminismPolicy.sources"
@@ -10291,11 +10535,11 @@
       }
     ]
   },
-  "witnessSha256": "9caf922b998a1cbc415f89201828baafb8591ff47a93ac7d456078d30f03cf92",
+  "witnessSha256": "996d880b6ee3da60a86c3abe43e253ebe50d6fc6feb86221e6c81955609ba064",
   "signature": {
     "alg": "ed25519",
     "keyId": "openwop-app-bundle-2",
-    "sig": "_t49tXVW1iSM3sEua8rIeDRfRPJT7K6HjlU3Q9QFrySG4V5hDKwfNHV-TyX81Xm9FbfkZo65PIR_J2XlClUSDw",
+    "sig": "V-oJ-KklbhhHVZ7CjHDO3uFyaxDvQQu7nZzyb-BYZJBeJ65a72ZmBmm2Auv_v7ZCdYgto0U43tVjHTqnzlntCQ",
     "over": [
       "witnessSha256",
       "host.build",

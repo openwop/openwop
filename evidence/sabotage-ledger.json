@@ -4080,6 +4080,42 @@
       "suiteVersion": "2.50.2",
       "result": "executed-fail",
       "date": "2026-12-19"
+    },
+    {
+      "requirementId": "openwop.requirement.0266.registers-v2",
+      "scenario": "v2-normative-home-gate.test.ts",
+      "sabotage": "spec/v2/deprecations.schema.json set top-level additionalProperties true, so spec/v2/deprecations.json carrying an unknown top-level key validated against its schema.",
+      "subject": {
+        "host": "openwop corpus",
+        "build": "2534a769 + rfc0266/accepted (suite 2.50.3), sabotaged locally"
+      },
+      "suiteVersion": "2.50.3",
+      "result": "executed-fail",
+      "date": "2026-12-19"
+    },
+    {
+      "requirementId": "openwop.requirement.0266.prose-homes",
+      "scenario": "v2-normative-home-gate.test.ts",
+      "sabotage": "v1OnlyNames returned no finding, so channels-and-reducers.md planted in a v2 schema in a scratch copy of the tree passed check-v2-self-contained.",
+      "subject": {
+        "host": "openwop corpus",
+        "build": "2534a769 + rfc0266/accepted (suite 2.50.3), sabotaged locally"
+      },
+      "suiteVersion": "2.50.3",
+      "result": "executed-fail",
+      "date": "2026-12-19"
+    },
+    {
+      "requirementId": "openwop.requirement.0266.v2-from-v2",
+      "scenario": "v2-normative-home-gate.test.ts",
+      "sabotage": "seedStamps returned no finding, so a v1 seed stamp planted in schemas/v2/goal.schema.json in a scratch copy of the tree passed check-v2-self-contained.",
+      "subject": {
+        "host": "openwop corpus",
+        "build": "2534a769 + rfc0266/accepted (suite 2.50.3), sabotaged locally"
+      },
+      "suiteVersion": "2.50.3",
+      "result": "executed-fail",
+      "date": "2026-12-19"
     }
   ]
 }

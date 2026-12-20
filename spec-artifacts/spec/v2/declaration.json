@@ -1125,7 +1125,7 @@
       "witness": "witnessable-gated",
       "maturity": {
         "technical": "experimental",
-        "adoption": "single-witness"
+        "adoption": "none"
       },
       "facets": [
         "subscriptionStates",

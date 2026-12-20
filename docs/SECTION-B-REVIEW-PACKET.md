@@ -104,7 +104,7 @@ Grouping below is a reading aid only: it assigns each RFC to the risk class its 
 | [0220](../RFCS/0220-ext-families-graduate-on-evidence.md) | an extension family graduates on evidence a script can read | `Accepted` | steward override of RFC 0147 §A.6 | tier-2 — steward-affiliated sibling host | `not-reviewed` |
 | [0222](../RFCS/0222-v2-registry-operations.md) | v2 registry operations — lifecycle by publication, key rotation, and the checks a registry refuses on | `Accepted` | bootstrap waiver | tier-1 — the steward-operated reference registry `packs | `not-reviewed` |
 | [0227](../RFCS/0227-generated-registry-tables-outside-the-budget.md) | a generated restatement of a registry is not kernel prose | `Accepted` | bootstrap waiver | corpus gate — every requirement id in the falsifiability table carries a row in `evidence… | `not-reviewed` |
-| [0266](../RFCS/0266-v2-is-self-contained.md) | v2 is self-contained: v2 registers, prose homes, generators, package contents, registry discovery | `Active` | steward override of RFC 0147 §A.6 | not declared (predates RFC 0174 §B.1, or not yet Accepted) | `not-reviewed` |
+| [0266](../RFCS/0266-v2-is-self-contained.md) | v2 is self-contained: v2 registers, prose homes, generators, package contents, registry discovery | `Accepted` | steward override of RFC 0147 §A.6 | tier-1 — openwop-app's certified major-2 production cut on suite 2 | `not-reviewed` |
 
 ## Idempotency (3)
 

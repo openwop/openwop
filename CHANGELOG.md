@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.4] — 2026-12-19 — RFC 0266 Accepted
+
+- **RFC 0266 Accepted.** openwop-app's certified 2.50.3 cut (`99682a61f`, 590/5/0) reads no v1 file; its five fails are a trigger-delivery host regression outside this RFC. The §A, §B.2 and §C.1 rows gain sabotage-proven legs. G4 and G5 close.
+
 ## [2.50.3] — 2026-12-19 — RFC 0266 §E.1 has a witness
 
 - **RFC 0266 §E.1 witnessed.** `check-v2-self-contained --registry` checks that packs.openwop.dev's discovery document names protocol `2.0` and the v2 tree, nightly in the Conformance Soak and offline in the corpus gate. The RFC's other "planned" witness rows now name the checks that cover them, and say what none does.
