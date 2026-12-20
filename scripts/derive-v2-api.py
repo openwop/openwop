@@ -115,8 +115,8 @@ def headers_doc(doc):
     lines += ['', '## Response headers', '', '| Header | Operations | Meaning |', '| --- | --- | --- |']
     # A standard header shared by operations with different obligations gets one neutral
     # row; the MUST/SHOULD lives on each operation (D2, 2.36.2).
-    shared = {'Cache-Control': 'Standard HTTP caching directive (RFC 9111), set per operation: public content-page delivery, and prompt templates (immutable semantics when the version was pinned); see each operation.',
-              'ETag': 'Standard HTTP validator (RFC 9110 §8.8.3). The obligation is per operation: MUST on the discovery document (capabilities.md §1), SHOULD on the run snapshot (runs.md §Snapshot), a content hash on a prompt template (getPromptTemplate); see each operation.'}
+    shared = {'Cache-Control': 'Standard HTTP caching directive (RFC 9111); see each operation.',
+              'ETag': 'Standard HTTP validator (RFC 9110 §8.8.3). Its obligation is per operation; see each operation.'}
     for n in sorted(resp):
         lines.append(f"| `{n}` | {len(resp[n]['ops'])} | {cell(shared.get(n, resp[n]['desc']))} |")
     lines += ['', '## Webhook delivery headers', '', 'Declared in `webhooks.md`, not in OpenAPI, because the host is the client:', '',

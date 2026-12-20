@@ -4,7 +4,7 @@
     "schemas/v2/**/*.json",
     "spec/v2/path-manifest.json"
   ],
-  "release": "2.50.4",
+  "release": "2.50.5",
   "kinds": {
     "union": [
       "channel",
@@ -18,7 +18,7 @@
       "type"
     ]
   },
-  "count": 9032,
+  "count": 9042,
   "surfaces": [
     "schemas/v2/a2a-task-state.schema.json#/contextId|type|string",
     "schemas/v2/a2a-task-state.schema.json#/interruptKind|enum-member|\"approval\"",
@@ -2052,9 +2052,19 @@
     "schemas/v2/capabilities.schema.json#/idempotency/crossRegion|type|string",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/partitionRecoveryStrategy|enum-member|\"lexicographic-min-run-id\"",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/partitionRecoveryStrategy|type|string",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]/origin|type|string",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]/region|type|string",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|closed|true",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|property|origin",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|property|region",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|required|origin",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|required|region",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions/[]|type|object",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/regions|type|array",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion/replicationLagBoundMs|type|integer",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion|closed|true",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion|property|partitionRecoveryStrategy",
+    "schemas/v2/capabilities.schema.json#/idempotency/multiRegion|property|regions",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion|property|replicationLagBoundMs",
     "schemas/v2/capabilities.schema.json#/idempotency/multiRegion|type|object",
     "schemas/v2/capabilities.schema.json#/idempotency/since|type|string",

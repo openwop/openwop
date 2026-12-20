@@ -1,7 +1,7 @@
 {
   "$schema": "./gaps.schema.json",
   "version": 1,
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "witnessClasses": [
     "witnessable-unaided",
     "witnessable-gated",
@@ -16221,8 +16221,8 @@
       "surface": "**Low.** Whether to add an observable home-region hint so §A can be witnessed without operator help.",
       "witness": "unclassified",
       "requirementId": null,
-      "disposition": "transferred",
-      "target": "RFC",
+      "disposition": "closed",
+      "target": null,
       "sources": [
         {
           "file": "RFCS/registers/0261-multi-region-concurrent-first-write.gaps.md",

@@ -31,6 +31,11 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.50.5] — 2026-12-20 — A multi-region host names the deciding region
+
+- **RFC 0261 §A.4.** A host advertising `idempotency.multiRegion` sends `OpenWOP-Claim-Region` on every claim-covered response, naming the region that decided the key, and SHOULD list its regions in the new optional `multiRegion.regions`. A suite can now witness one winner without operator help.
+- **Stuck RFCs recorded.** RFC 0121 stays paused on the steward account's Copilot entitlement; RFC 0038 names v2 in its tripwire and stays Parked; RFC 0261 waits on a multi-region host.
+
 ## [2.50.4] — 2026-12-19 — RFC 0266 Accepted
 
 - **RFC 0266 Accepted.** openwop-app's certified 2.50.3 cut (`99682a61f`, 590/5/0) reads no v1 file; its five fails are a trigger-delivery host regression outside this RFC. The §A, §B.2 and §C.1 rows gain sabotage-proven legs. G4 and G5 close.
