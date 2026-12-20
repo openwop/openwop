@@ -1,3 +1,7 @@
+## [2.50.5] — 2026-12-20 — A multi-region host names the deciding region
+
+- No scenario change. The contract adds the optional `OpenWOP-Claim-Region` response header and `idempotency.multiRegion.regions` (RFC 0261 §A.4); the planned `v2-idempotency-multi-region-claim` scenario waits on a host that advertises `multiRegion`.
+
 ## [2.50.4] — 2026-12-19 — RFC 0266 Accepted
 
 - **`openwop.requirement.0266.registers-v2`, `.prose-homes` and `.v2-from-v2` are registered.** Six coherence legs in `v2-normative-home-gate.test.ts`: both v2 registers validate against their own schemas and a malformed one is refused; a v1-only document name, or a v1 seed stamp, planted in a v2 schema fails `check-v2-self-contained`. RFC 0266 is Accepted on openwop-app's certified 2.50.3 cut.

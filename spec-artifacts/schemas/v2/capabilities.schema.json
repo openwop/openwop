@@ -7074,7 +7074,7 @@
           ]
         },
         "multiRegion": {
-          "description": "RFC 0261 (normative home). When advertised, the Layer-1 record claim for (authenticatedTenantId, canonicalEndpointId, callerIdempotencyKey) MUST be decided linearizably across every region serving the endpoint before any region starts work under that key. Of two concurrent first writes in different regions exactly one MUST win; the other MUST follow idempotency.md §Concurrency and MUST NOT start work. A region that cannot complete or read the claim MUST NOT start work and MUST answer 409 idempotency_in_flight. A Layer-2 effect identity claimed in one region MUST NOT be performed in another; a region that cannot read the claim MUST NOT perform the effect. Collapsing a duplicate effect record is not at-most-once issuance: only crossRegion fenced-effects promises that, and a reconciled-records host MUST NOT describe its effects as exactly-once.",
+          "description": "RFC 0261 (normative home). When advertised, the Layer-1 record claim for (authenticatedTenantId, canonicalEndpointId, callerIdempotencyKey) MUST be decided linearizably across every region serving the endpoint before any region starts work under that key. Of two concurrent first writes in different regions exactly one MUST win; the other MUST follow idempotency.md §Concurrency and MUST NOT start work. A region that cannot complete or read the claim MUST NOT start work and MUST answer 409 idempotency_in_flight. A Layer-2 effect identity claimed in one region MUST NOT be performed in another; a region that cannot read the claim MUST NOT perform the effect. Collapsing a duplicate effect record is not at-most-once issuance: only crossRegion fenced-effects promises that, and a reconciled-records host MUST NOT describe its effects as exactly-once. RFC 0261 §A.4: every response to a request carrying `Idempotency-Key` on an endpoint the claim covers MUST carry `OpenWOP-Claim-Region`, naming the region that decided that record key's claim. A replayed response and a `409 idempotency_in_flight` name the winner's deciding region, not the region that served the request. The value matches `^[a-z0-9][a-z0-9-]{0,62}$`, is stable for the deployment, and MUST NOT encode a hostname, address or secret. A host SHOULD list its regions in `regions`.",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -7097,6 +7097,31 @@
                 }
               ],
               "description": "RFC 0150 §D — deterministic resolution rule for conflicting idempotency-key records after a partition heals. `lexicographic-min-run-id` is the RFC 0150 §D rule: the lower runId wins, deterministic without coordination. Vendor strategies use `^x-host-<host>-<key>$` and MUST still satisfy the reproducible-survivor requirement. The time-ordered `last-writer-wins` / `first-writer-wins` values were REMOVED as a safety-fix: under a partition there is no shared clock, so both regions believe they wrote last, which cannot satisfy the annex MUST that re-running the same conflict input produces the same survivor — and both select a different survivor than the lex-min rule the same document requires. Resolving a RECORD never authorizes an EFFECT; see `crossRegion`."
+            },
+            "regions": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "RFC 0261 §A.4. The regions serving claim-covered endpoints, each with the public origin a client can address it at, so a client can send one record key to two regions without operator help. `region` is the value `OpenWOP-Claim-Region` carries.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "region",
+                  "origin"
+                ],
+                "properties": {
+                  "region": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+                  },
+                  "origin": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  }
+                }
+              }
             }
           }
         },

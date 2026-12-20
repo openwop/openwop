@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: OpenWOP v2 API
-  version: 2.50.4
+  version: 2.50.5
   summary: REST surface for declaring, executing, suspending, resuming, and observing multi-step workflows.
   description: 'The OpenWOP v2 REST API. Paths are unversioned and served at the bare origin; a client selects a version with
     the `OpenWOP-Version` header from the host''s `protocolVersions[]`. Conformance seams and test-mode operations are not
@@ -326,6 +326,8 @@ paths:
               schema:
                 type: boolean
               description: Set when the response was served from the idempotency cache.
+            OpenWOP-Claim-Region:
+              $ref: '#/components/headers/OpenWOPClaimRegion'
             OpenWOP-Version:
               $ref: '#/components/headers/OpenWOPVersion'
           content:
@@ -366,6 +368,8 @@ paths:
               schema:
                 type: integer
               description: Seconds until the active claim is stale-eligible.
+            OpenWOP-Claim-Region:
+              $ref: '#/components/headers/OpenWOPClaimRegion'
             OpenWOP-Version:
               $ref: '#/components/headers/OpenWOPVersion'
           content:
@@ -4381,3 +4385,9 @@ components:
         type: string
       description: The contract that produced this response. It MUST equal the one used.
       required: true
+    OpenWOPClaimRegion:
+      schema:
+        type: string
+        pattern: ^[a-z0-9][a-z0-9-]{0,62}$
+      description: Region that decided the key's claim.
+      required: false

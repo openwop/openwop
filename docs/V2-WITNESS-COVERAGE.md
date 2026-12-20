@@ -10,7 +10,7 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 
 - **Families (70 core):** 70 v2-witnessed, 0 v1-only, 0 unwitnessed. Of the 55 `witnessable-gated` families, 0 are v1-only; every unwitnessed family is `claims-check`.
 - **At v1 end-of-support:** the 0 v1-only families, and the 0 obligation units attributed to them, lose their only witness.
-- **Obligation units (900 in `spec/v2/core/`):** 641 (71%) sit in a section a major-2 scenario cites; 259 sit in 94 sections no major-2 scenario cites.
+- **Obligation units (899 in `spec/v2/core/`):** 641 (71%) sit in a section a major-2 scenario cites; 258 sit in 94 sections no major-2 scenario cites.
 - **Declaration links:** 0 core families declare `floorScenarios`; 2 declare `requirementIds`. The family-to-test link exists only in scenario code and citations, although `overview.md` §What a MUST means says every core MUST has an id in `requirements.json`.
 - **Scenarios:** 240 registered, 240 run at major 2. 46 major-2 citations name a v2 core section this script cannot match to a heading (see Citation gaps).
 
@@ -110,7 +110,7 @@ Every v2 core family now has a v2 normative home (RFC 0189). Many of its rules a
 | `events.md` | 44 | 37 (84%) | `limits`, `feedback`, `providerUsage`, `heartbeat`, `hostEvents` |
 | `execution.md` | 37 | 5 (14%) | `selfHostedRunner`, `multiAgent`, `agents`, `subWorkflow`, `loopback` |
 | `form-content-packs.md` | 11 | 1 (9%) | `forms` |
-| `headers.md` | 7 | 5 (71%) | – |
+| `headers.md` | 6 | 5 (83%) | – |
 | `host-services.md` | 105 | 74 (70%) | `prompts`, `secrets`, `modelCapabilities`, `aiProviders`, `memory`, `queueBus`, `scheduling`, `toolHooks`, `httpClient`, `promptLibrary`, `agentRuntime`, `workspace`, `mcp` |
 | `i18n.md` | 17 | 4 (24%) | `i18n`, `content` |
 | `idempotency.md` | 25 | 20 (80%) | `idempotency` |
@@ -411,9 +411,9 @@ node scripts/report-v2-witness-coverage.mjs --write  # regenerate this file
     }
   },
   "obligationUnits": {
-    "total": 900,
+    "total": 899,
     "inV2CitedSections": 641,
-    "inUncitedSections": 259,
+    "inUncitedSections": 258,
     "sectionsWithObligations": 270,
     "sectionsWithNoV2Citation": 94
   },

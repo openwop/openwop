@@ -29,12 +29,13 @@ A host granting an origin (`Access-Control-Allow-Origin`) in a CORS preflight fo
 
 | Header | Operations | Meaning |
 | --- | --- | --- |
-| `Cache-Control` | 2 | Standard HTTP caching directive (RFC 9111), set per operation: public content-page delivery, and prompt templates (immutable semantics when the version was pinned); see each operation. |
+| `Cache-Control` | 2 | Standard HTTP caching directive (RFC 9111); see each operation. |
 | `Content-Encoding` | 1 | Present only when the host negotiated compression from `Accept-Encoding`; pairs with `Vary: Accept-Encoding`. The decoded body is byte-identical to the identity body. |
 | `Content-Language` | 1 | The BCP-47 locale actually used (equals the response `locale`). |
 | `Content-Security-Policy` | 1 | The plugin frame's isolation and egress policy. |
-| `ETag` | 3 | Standard HTTP validator (RFC 9110 §8.8.3). The obligation is per operation: MUST on the discovery document (capabilities.md §1), SHOULD on the run snapshot (runs.md §Snapshot), a content hash on a prompt template (getPromptTemplate); see each operation. |
+| `ETag` | 3 | Standard HTTP validator (RFC 9110 §8.8.3). Its obligation is per operation; see each operation. |
 | `Location` | 1 | Canonical URI of the new template. |
+| `OpenWOP-Claim-Region` | 1 | Region that decided the key's claim. |
 | `OpenWOP-Idempotent-Replay` | 1 | Set when the response was served from the idempotency cache. |
 | `OpenWOP-Version` | 69 | The contract that produced this response. It MUST equal the one used. |
 | `Retry-After` | 2 | Seconds until the active claim is stale-eligible. |

@@ -7,9 +7,9 @@
 | **Status**        | `Active`                                                        |
 | **Author(s)**     | David Tufts (@davidscotttufts)                                  |
 | **Created**       | 2026-11-13                                                      |
-| **Updated**       | 2026-11-13 — filed at **`Active`, comment window waived by the maintainer** (user instruction to openwop-be, 2026-11-13: the Phase 2 RFCs' windows are "waived"). STEWARD OVERRIDE of RFC 0147 §A.6 (idempotency and external effects), recorded in `MAINTAINERS.md`. Closes assessment finding P-005 (August 2026 industry assessment). No host advertises `idempotency.multiRegion` today, so every requirement here is `claims-check` until one does. |
-| **Affects**       | `spec/v2/facets/idempotency.schema.json` (new: the decided `multiRegion` and `crossRegion` facet shapes, replacing the copies seeded from the frozen v1 schema; the `multiRegion` description is the normative home of §A–§C) · `spec/v2/declaration.json` (`idempotency.facetsFrom`) · `schemas/v2/capabilities.schema.json` (regenerated) · CHANGELOG. `spec/v2/core/idempotency.md` is not changed. No scenario. v1 is frozen and not touched. |
-| **Compatibility** | `additive` per `COMPATIBILITY.md` §2.4. It adds obligations only to a host that advertises `idempotency.multiRegion`, which no host does. Facet shapes are unchanged; only descriptions move to a v2-decided file. |
+| **Updated**       | 2026-12-20 — **Unresolved question 2 settled** (maintainer decision, 2026-12-20): §A.4 adds an observable home-region hint, the `OpenWOP-Claim-Region` response header plus an optional `multiRegion.regions` list, so a scenario can witness §A without operator help. Additive: one optional response header and one optional facet property; normative home the `multiRegion` description. Register sweep done. Still `Active`: `Accepted` waits on the first host that advertises `idempotency.multiRegion` (for openwop-app, ADR 0551 P4; it advertises `crossRegion: single-region` today). Earlier 2026-11-13 — filed at **`Active`, comment window waived by the maintainer** (user instruction to openwop-be, 2026-11-13: the Phase 2 RFCs' windows are "waived"). STEWARD OVERRIDE of RFC 0147 §A.6 (idempotency and external effects), recorded in `MAINTAINERS.md`. Closes assessment finding P-005 (August 2026 industry assessment). No host advertises `idempotency.multiRegion` today, so every requirement here is `claims-check` until one does. |
+| **Affects**       | `api/v2/openapi.yaml` (the `OpenWOP-Claim-Region` response header, §A.4) · `spec/v2/facets/idempotency.schema.json` (new: the decided `multiRegion` and `crossRegion` facet shapes, replacing the copies seeded from the frozen v1 schema; the `multiRegion` description is the normative home of §A–§C) · `spec/v2/declaration.json` (`idempotency.facetsFrom`) · `schemas/v2/capabilities.schema.json` (regenerated) · CHANGELOG. `spec/v2/core/idempotency.md` is not changed. No scenario. v1 is frozen and not touched. |
+| **Compatibility** | `additive` per `COMPATIBILITY.md` §2.4. It adds obligations only to a host that advertises `idempotency.multiRegion`, which no host does. Facet shapes are unchanged except the optional `multiRegion.regions` property §A.4 adds; the `OpenWOP-Claim-Region` header is an optional response header. |
 | **Supersedes**    | —                                                               |
 | **Superseded by** | —                                                               |
 
@@ -37,6 +37,7 @@ When a host advertises `idempotency.multiRegion`:
 1. The Layer-1 record claim for a record key `(authenticatedTenantId, canonicalEndpointId, callerIdempotencyKey)` MUST be decided linearizably across every region that serves the endpoint, before any region starts work under that key. A single home region per record key, or a consensus-backed store, satisfies this. A per-region insert-if-absent that replicates afterwards does not.
 2. Of two concurrent first writes for one record key received in different regions, exactly one MUST win. The other region MUST then follow `idempotency.md` §Concurrency as if both requests had reached one region: it returns the winner's final response, marked `OpenWOP-Idempotent-Replay: true`, or `409 idempotency_in_flight`. It MUST NOT start work.
 3. "The first region's response" in `idempotency.md` §Multi-region means the response recorded by the winner of this claim.
+4. Every response to a request carrying `Idempotency-Key` on an endpoint the claim covers MUST carry `OpenWOP-Claim-Region`, naming the region that decided that record key's claim. A replayed response and a `409 idempotency_in_flight` name the winner's deciding region, not the region that served the request. The value matches `^[a-z0-9][a-z0-9-]{0,62}$`, is stable for the deployment, and MUST NOT encode a hostname, address or secret. A host SHOULD list its regions, each with its public origin, in `multiRegion.regions`. *(Added 2026-12-20, settling Unresolved question 2.)*
 
 ### §B. A region that cannot see the claim fails closed
 
@@ -58,19 +59,19 @@ Negative (non-conformant). Each region inserts `k1` into its own replica, both s
 
 `additive` per `COMPATIBILITY.md` §2.4.
 
-- No schema shape changes. The `multiRegion` and `crossRegion` facets keep their properties, types and enums; the new facet file copies them and adds descriptions.
+- No existing schema shape changes. The `multiRegion` and `crossRegion` facets keep their properties, types and enums; the new facet file copies them and adds descriptions. §A.4 (2026-12-20) adds one optional property, `multiRegion.regions`, and one optional response header, `OpenWOP-Claim-Region`; both are additive under `COMPATIBILITY.md` §2.4.
 - The obligations bind only a host advertising `multiRegion`. No host does today.
 - No existing MUST is relaxed. §C.2 narrows a reading of `idempotency.md`, not its text: the text already said "collapse a duplicate effect", which a ledger satisfies, and `crossRegion` already said effects MAY be at-least-once under `reconciled-records`.
 
 ## Conformance
 
-No existing scenario drives two regions at major 2. The major-1 simulators (`multi-region-idempotency-behavior`, `cross-engine-append-behavior`) are listed in `docs/KNOWN-LIMITS.md` §"Shape-only conformance coverage". No new scenario ships: a black-box suite cannot make two regions race, and no host advertises the facet. The requirements are `claims-check`, and a host that advertises `multiRegion` states them in its `conformance.md`. Gap G2 tracks a scenario for when a host advertises the facet.
+No existing scenario drives two regions at major 2. The major-1 simulators (`multi-region-idempotency-behavior`, `cross-engine-append-behavior`) are listed in `docs/KNOWN-LIMITS.md` §"Shape-only conformance coverage". No new scenario ships yet, because no host advertises the facet. §A.4 makes §A witnessable without operator help: a planned scenario, `v2-idempotency-multi-region-claim`, gated on `multiRegion` with at least two `regions`, sends one record key's `POST /runs` to two regional origins, near-simultaneously and then sequentially. It passes on one `runId`, both responses naming one `OpenWOP-Claim-Region`, and the other response a replay or `409`. Two run ids, or two different claim regions for one key, convict a per-region insert-if-absent claim. Near-simultaneous sends at the edge still cannot force a race at the claim, so the scenario can convict but cannot prove linearizability. The requirements are `claims-check`, and a host that advertises `multiRegion` states them in its `conformance.md`. Gap G2 tracks a scenario for when a host advertises the facet.
 
 ### Falsifiability — one row per normative requirement
 
 | Requirement | Observable — what an outside party sees | Who can cause the condition | Verdict |
 | --- | --- | --- | --- |
-| §A.1–§A.2 one winner for concurrent first writes (`openwop.requirement.0261.concurrent-first-write-one-winner`) | two near-simultaneous same-key `POST /runs` sent to two regions' endpoints yield one `runId`, the other response marked replay or `409` | the suite can send to two regional origins, but cannot make the requests concurrent at the claim, only near-simultaneous at the edge | claims-check — no host advertises `multiRegion`; a scenario is planned (G2) |
+| §A.1–§A.2 one winner for concurrent first writes (`openwop.requirement.0261.concurrent-first-write-one-winner`) | two near-simultaneous same-key `POST /runs` sent to two regions' endpoints yield one `runId`, the other response marked replay or `409` | the suite can send to two regional origins, but cannot make the requests concurrent at the claim, only near-simultaneous at the edge | witnessable — gated on `multiRegion.regions` (§A.4); planned (G2): no host advertises `multiRegion` |
 | §B.1 a region that cannot see the claim answers `409` | `409 idempotency_in_flight` from the partitioned region | operator (needs a partition between regions) | claims-check — needs an operator-induced partition |
 | §C.1 a claimed effect is not performed in a second region (`openwop.requirement.0261.effect-not-performed-twice`) | one arrival at a suite-owned effect receiver for one effect identity, whichever region retried it | operator (needs a cross-region retry of one node) | claims-check — needs operator control of placement |
 | §C.2 `reconciled-records` is not described as exactly-once | the host's published claims | — | claims-check |
@@ -84,7 +85,7 @@ No existing scenario drives two regions at major 2. The major-1 simulators (`mul
 ## Unresolved questions
 
 1. Under `reconciled-records`, what happens to the losing run when a partition heals and its record is replaced: is it cancelled, left to finish, or reported? This RFC does not decide it, because §A–§B prevent the divergence for a host whose claim is linearizable.
-2. Should §A.1 name an observable home-region hint (for example a response header naming the deciding region) so a scenario can witness §A without operator help?
+2. ~~Should §A.1 name an observable home-region hint so a scenario can witness §A without operator help?~~ **Settled 2026-12-20 (maintainer decision): yes, §A.4.** The deciding region is named in `OpenWOP-Claim-Region` on every claim-covered response, and the regions in `multiRegion.regions`.
 
 ## Implementation notes (non-normative)
 
@@ -97,7 +98,7 @@ No existing scenario drives two regions at major 2. The major-1 simulators (`mul
 - [x] Normative text merged in its schema-description home (`spec/v2/facets/idempotency.schema.json`). *(2026-11-13.)*
 - [x] CHANGELOG entry. *(2026-11-13.)*
 - [ ] A host advertises `idempotency.multiRegion`, states §A–§C in its `conformance.md`, and its certified bundle records `0261.*` as `claims-check` rows with a stated reason. deferred: no host advertises the facet; this box is the `Accepted` gate. *(2026-11-16: openwop-app was asked and checked. It runs in one region, `us-central1`, so it does not advertise `multiRegion`, and no other host is multi-region. Blocked on a multi-region host.)*
-- [ ] Register sweep (`RFCS/registers/0261-*.gaps.md`, `.risks.md`).
+- [x] Register sweep (`RFCS/registers/0261-*.gaps.md`, `.risks.md`). *(2026-12-20: G4 closed by §A.4; G2 names the planned scenario; R5 added.)*
 
 ## References
 
