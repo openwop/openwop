@@ -146,6 +146,7 @@ The facet `spec/v2/facets/interrupt.schema.json` carries `tokenAlgs[]` (REQUIRED
 - **`approverRoleRefs`** binds only where `refKinds` includes `role`: as for groups, with holders.
 - **`audience`** is a notification hint, never eligibility. When omitted, the host SHOULD notify the union of the eligibility refs.
 - A host that does not advertise a ref kind MUST ignore that field.
+- A gate held for untrusted content resolves only by its bound authenticated person, never by token.
 
 Eligibility binds every writer of the suspension record. A host whose durable store is writable by a principal other than the engine MUST enforce the same eligibility at the store, or MUST NOT expose the record to that principal for write.
 

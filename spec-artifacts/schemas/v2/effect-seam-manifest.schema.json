@@ -94,6 +94,10 @@
           "note": {
             "type": "string",
             "description": "Free text. REQUIRED when `kind` is `other`, where it MUST name the mechanism."
+          },
+          "providerExecuted": {
+            "type": "boolean",
+            "description": "RFC 0256 §F. `true` marks a tool the AI provider executes inside its own call; the host suppresses it at the provider dispatch point on a `replay` fork (`replay.effectSeamsManifest`)."
           }
         },
         "if": {

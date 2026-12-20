@@ -15534,6 +15534,40 @@
       ]
     },
     {
+      "id": "openwop.gap.0256.6",
+      "rfc": "0256",
+      "local": "G6",
+      "section": "§B–§F",
+      "surface": "**Medium.** openwop-app host work before a certifying run (host map of 2026-12-20, openwop-app 8b8a90c41c): mock script kinds beyond tool calls (truncated, invalid, unknown, refusal, text, clarify, provider-tool) and the `conformance.callai.tool-loop` node; advertise `aiProviders.toolAdmission`; §C binds a lane, not the bound person, and an API-key principal skips the check (ADR 1009 P2); §D recovery and `tool_outcome_unknown` are unbuilt (ADR 1011 P2), so `toolHooks.turnReplay` waits on them; the chat node's bound-workflow loop skips the trust and permission gates; §E toggles are off.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "transferred",
+      "target": "openwop-app",
+      "sources": [
+        {
+          "file": "RFCS/registers/0256-tool-turn-contract.gaps.md",
+          "token": "G6"
+        }
+      ]
+    },
+    {
+      "id": "openwop.gap.0256.7",
+      "rfc": "0256",
+      "local": "G7",
+      "section": "§B",
+      "surface": "**Low.** The host's own gate order is stated in its `conformance.md`, not observed: the scenarios check only that completion, name and arguments precede every gate.",
+      "witness": "unclassified",
+      "requirementId": null,
+      "disposition": "closed",
+      "target": null,
+      "sources": [
+        {
+          "file": "RFCS/registers/0256-tool-turn-contract.gaps.md",
+          "token": "G7"
+        }
+      ]
+    },
+    {
       "id": "openwop.gap.0257.1",
       "rfc": "0257",
       "local": "G1",

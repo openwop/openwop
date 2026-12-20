@@ -137,7 +137,7 @@ Each scenario file records its disposition and assertion count in `<report-dir>/
 
 ## What's Covered
 
-The current suite has 240 scenario files under `src/scenarios/`. Every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)); the major-1-only files left in 2.50.0 ([`major-1-retired.json`](./major-1-retired.json)).
+The current suite has 246 scenario files under `src/scenarios/`. Every one runs against a v2 host ([`scenario-majors.json`](./scenario-majors.json)); the major-1-only files left in 2.50.0 ([`major-1-retired.json`](./major-1-retired.json)).
 
 The v2 scenarios (`src/scenarios/v2-*.test.ts`) cover, by area:
 
@@ -167,7 +167,7 @@ Three kinds of scenario share the tree:
 - **Host** checks drive a live host over HTTP.
 - **Gated** checks run only when the host advertises the family, profile or fixture they need, and otherwise record `inapplicable` or `blocked` with a reason. `--require-behavior` turns an advertised-but-unwitnessable behaviour into a failure.
 
-Current source tree: 240 scenario files. [`coverage.md`](./coverage.md) maps each spec document and every OpenAPI operation to its scenarios. [`CHANGELOG.md`](./CHANGELOG.md) records when each scenario landed.
+Current source tree: 246 scenario files. [`coverage.md`](./coverage.md) maps each spec document and every OpenAPI operation to its scenarios. [`CHANGELOG.md`](./CHANGELOG.md) records when each scenario landed.
 
 ## How the 2.x suite is built
 

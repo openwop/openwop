@@ -4955,3 +4955,69 @@ invariants:
       that the collector scan finds a planted canary.
     witness: witnessable-gated
     witnessReview: reviewed-2026-11-13
+  - id: tool-text-never-executed
+    tier: protocol
+    severity: critical
+    threat_model: SECURITY/threat-model-prompt-injection.md
+    tests:
+      - conformance/src/scenarios/v2-tool-admission-order.test.ts
+    note: |
+      RFC 0256 §A; the core sentence in host-services.md §`aiProviders` and the
+      `aiProviders.toolAdmission` description. Scenario: a `text` round
+      carrying `<tool_call>` syntax for the write tool produces no
+      `agent.toolCalled` and no arrival at the write tool's suite receiver.
+    witness: witnessable-gated
+    witnessReview: reviewed-2026-12-20
+  - id: tool-truncated-args-never-executed
+    tier: protocol
+    severity: high
+    threat_model: SECURITY/threat-model-prompt-injection.md
+    tests:
+      - conformance/src/scenarios/v2-tool-admission-order.test.ts
+    note: |
+      RFC 0256 §B. Scenario: a length-stopped write is admitted as something
+      other than executed, with no receiver arrival; an invalid write after an
+      untrusted read is `invalid`, never `held`, so arguments are checked
+      before any gate.
+    witness: witnessable-gated
+    witnessReview: reviewed-2026-12-20
+  - id: untrusted-approval-bound-principal
+    tier: protocol
+    severity: critical
+    threat_model: SECURITY/threat-model-prompt-injection.md
+    tests:
+      - conformance/src/scenarios/v2-turn-trust-approver.test.ts
+    note: |
+      RFC 0256 §C; interrupt.md §Approver enforcement and the
+      `aiProviders.toolAdmission` description. Successor, for tool turns, of the
+      retired a2ui-untrusted-blocks-approval: the gate may be presented, but only
+      the bound person resolves it. Scenario: a write after an untrusted read
+      claiming "contentTrust":"trusted" is held; a same-tenant second
+      principal's resolve and an interrupt-token resolve are refused with no
+      arrival; the run's own principal releases exactly one write.
+    witness: witnessable-gated
+    witnessReview: reviewed-2026-12-20
+  - id: tool-turn-replay-not-executed
+    tier: protocol
+    severity: high
+    threat_model: SECURITY/threat-model-replay.md
+    tests:
+      - conformance/src/scenarios/v2-tool-turn-replay.test.ts
+    note: |
+      RFC 0256 §D; the `toolHooks.turnReplay` description. Scenario: a
+      completed read-then-write turn forked with `mode: replay` lands no new
+      receiver arrival and reproduces the recorded admissions.
+    witness: witnessable-gated
+    witnessReview: reviewed-2026-12-20
+  - id: provider-tool-suppressed-on-replay
+    tier: protocol
+    severity: high
+    threat_model: SECURITY/threat-model-replay.md
+    tests:
+      - conformance/src/scenarios/v2-provider-tool-suppressed.test.ts
+    note: |
+      RFC 0256 §F; the `replay.effectSeamsManifest` description and the seam
+      row's `providerExecuted`. Scenario: a `provider-tool` round's stand-in
+      outbound call lands once on the source run and never on its replay fork.
+    witness: witnessable-gated
+    witnessReview: reviewed-2026-12-20

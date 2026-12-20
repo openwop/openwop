@@ -4,7 +4,7 @@
     "clarificationRounds": {
       "type": "integer",
       "minimum": 0,
-      "description": "Maximum total clarification rounds per task before the engine forces the model to proceed."
+      "description": "Maximum total clarification rounds per task before the engine forces the model to proceed. RFC 0256 §E: a tool loop in a run that needs human input MUST be able to raise a `clarification` interrupt through a tool, bounded by this limit; no tool name is reserved. The ask ends the turn: earlier calls in the round finish first, and a held approval escalates before the ask. A provider or model with no tool support MUST receive a typed failure, not a guess. The interrupt maps to MCP `input_required` under `mcp.mrtr`."
     },
     "maxToolRounds": {
       "type": "integer",

@@ -654,7 +654,8 @@
         "callAccounting",
         "reasoning",
         "tierOneSubsetCompliance",
-        "reliability"
+        "reliability",
+        "toolAdmission"
       ],
       "floorScenarios": [],
       "requirementIds": [],
@@ -933,7 +934,8 @@
       "facets": [
         "prePostEvents",
         "perToolAuthorization",
-        "perToolRateLimit"
+        "perToolRateLimit",
+        "turnReplay"
       ],
       "floorScenarios": [],
       "requirementIds": [],

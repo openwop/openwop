@@ -31,6 +31,12 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.0] — 2026-12-20 — The tool-turn contract (RFC 0256)
+
+- **Model text never becomes an executed tool.** `aiProviders.toolAdmission` fixes how a tool loop admits output: three channels, completion, name and arguments before any gate, and one outcome per emission. An approval fed by untrusted content resolves only by its bound person.
+- **Tool turns replay and recover.** `toolHooks.turnReplay` serves recorded tool results on a replay fork and fails an in-doubt call with the new `tool_outcome_unknown`; provider-executed tools are listed in the effect-seam manifest (`providerExecuted`) and suppressed on replay.
+- **Six gated scenarios and five invariants.** They drive the new `conformance-tool-turn` fixture through a host's production tool loop and its conformance mock.
+
 ## [2.50.5] — 2026-12-20 — A multi-region host names the deciding region
 
 - **RFC 0261 §A.4.** A host advertising `idempotency.multiRegion` sends `OpenWOP-Claim-Region` on every claim-covered response, naming the region that decided the key, and SHOULD list its regions in the new optional `multiRegion.regions`. A suite can now witness one winner without operator help.

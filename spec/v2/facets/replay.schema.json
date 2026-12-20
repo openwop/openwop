@@ -24,7 +24,8 @@
       }
     },
     "effectSeamsManifest": {
-      "const": "/host/effect-seams"
+      "const": "/host/effect-seams",
+      "description": "RFC 0256 §F: the manifest MUST list every provider-executed tool (a tool the AI provider runs inside its own call, such as a hosted web search) as a seam row with `providerExecuted: true`, and the host MUST enforce its suppression at the provider dispatch point on a `replay` fork. Its output is untrusted. A host MUST NOT delegate an MCP or A2A call to provider execution inside a run."
     },
     "llmCacheKeyRecipe": {
       "type": "string",

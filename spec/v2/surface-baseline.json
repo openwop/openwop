@@ -4,7 +4,7 @@
     "schemas/v2/**/*.json",
     "spec/v2/path-manifest.json"
   ],
-  "release": "2.50.5",
+  "release": "2.51.0",
   "kinds": {
     "union": [
       "channel",
@@ -18,7 +18,7 @@
       "type"
     ]
   },
-  "count": 9042,
+  "count": 9049,
   "surfaces": [
     "schemas/v2/a2a-task-state.schema.json#/contextId|type|string",
     "schemas/v2/a2a-task-state.schema.json#/interruptKind|enum-member|\"approval\"",
@@ -1173,6 +1173,7 @@
     "schemas/v2/capabilities.schema.json#/aiProviders/tierOneSubsetCompliance|enum-member|\"strict\"",
     "schemas/v2/capabilities.schema.json#/aiProviders/tierOneSubsetCompliance|enum-member|\"warn\"",
     "schemas/v2/capabilities.schema.json#/aiProviders/tierOneSubsetCompliance|type|string",
+    "schemas/v2/capabilities.schema.json#/aiProviders/toolAdmission|type|boolean",
     "schemas/v2/capabilities.schema.json#/aiProviders/until|type|string",
     "schemas/v2/capabilities.schema.json#/aiProviders/videoGeneration|type|boolean",
     "schemas/v2/capabilities.schema.json#/aiProviders/witness|enum-member|\"claims-check\"",
@@ -1198,6 +1199,7 @@
     "schemas/v2/capabilities.schema.json#/aiProviders|property|speechSynthesis",
     "schemas/v2/capabilities.schema.json#/aiProviders|property|status",
     "schemas/v2/capabilities.schema.json#/aiProviders|property|tierOneSubsetCompliance",
+    "schemas/v2/capabilities.schema.json#/aiProviders|property|toolAdmission",
     "schemas/v2/capabilities.schema.json#/aiProviders|property|until",
     "schemas/v2/capabilities.schema.json#/aiProviders|property|videoGeneration",
     "schemas/v2/capabilities.schema.json#/aiProviders|property|witness",
@@ -3343,6 +3345,7 @@
     "schemas/v2/capabilities.schema.json#/toolHooks/status|enum-member|\"deprecated\"",
     "schemas/v2/capabilities.schema.json#/toolHooks/status|enum-member|\"experimental\"",
     "schemas/v2/capabilities.schema.json#/toolHooks/status|enum-member|\"stable\"",
+    "schemas/v2/capabilities.schema.json#/toolHooks/turnReplay|type|boolean",
     "schemas/v2/capabilities.schema.json#/toolHooks/until|type|string",
     "schemas/v2/capabilities.schema.json#/toolHooks/witness|enum-member|\"claims-check\"",
     "schemas/v2/capabilities.schema.json#/toolHooks/witness|enum-member|\"negative-existence\"",
@@ -3355,6 +3358,7 @@
     "schemas/v2/capabilities.schema.json#/toolHooks|property|prePostEvents",
     "schemas/v2/capabilities.schema.json#/toolHooks|property|since",
     "schemas/v2/capabilities.schema.json#/toolHooks|property|status",
+    "schemas/v2/capabilities.schema.json#/toolHooks|property|turnReplay",
     "schemas/v2/capabilities.schema.json#/toolHooks|property|until",
     "schemas/v2/capabilities.schema.json#/toolHooks|property|witness",
     "schemas/v2/capabilities.schema.json#/toolHooks|required|since",
@@ -4993,6 +4997,7 @@
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]/kind|enum-member|\"webhook-fanout\"",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]/kind|type|string",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]/note|type|string",
+    "schemas/v2/effect-seam-manifest.schema.json#/seams/[]/providerExecuted|type|boolean",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]/seam|type|string",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|closed|true",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|branchReFires",
@@ -5000,6 +5005,7 @@
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|guardedBy",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|kind",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|note",
+    "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|providerExecuted",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|property|seam",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|required|guarded",
     "schemas/v2/effect-seam-manifest.schema.json#/seams/[]|required|guardedBy",
@@ -5182,6 +5188,7 @@
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"sub_chain_cycle\"",
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"sub_chain_depth_exceeded\"",
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"token_budget_exceeded\"",
+    "schemas/v2/error-envelope.schema.json#/error|enum-member|\"tool_outcome_unknown\"",
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"unauthenticated\"",
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"unsupported_media_type\"",
     "schemas/v2/error-envelope.schema.json#/error|enum-member|\"unsupported_runtime\"",

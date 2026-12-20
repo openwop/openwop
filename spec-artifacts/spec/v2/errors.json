@@ -1467,6 +1467,16 @@
       "details": null,
       "since": "2.46",
       "source": "spec/v2/facets/hostEvents.schema.json §replay; RFC 0250"
+    },
+    {
+      "code": "tool_outcome_unknown",
+      "meaning": "Recovery found a tool call that may have run but has no recorded result, and its replayPolicy forbids re-running it, so the node failed.",
+      "httpStatus": 409,
+      "statusSource": "v2 decision",
+      "retriable": false,
+      "details": null,
+      "since": "2.51",
+      "source": "RFC 0256 §D; spec/v2/facets/toolHooks.schema.json turnReplay"
     }
   ]
 }
