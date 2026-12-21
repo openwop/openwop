@@ -112,10 +112,13 @@ async function http(fn: () => Promise<OpenWOPResponse>): Promise<OpenWOPResponse
 }
 
 /** Poll until the run is terminal or suspended. Null on timeout. */
-export async function settle(runId: string, timeoutMs: number): Promise<string | null> {
+/** Request options as `bearer` (another API key), or the suite's own credential when undefined. */
+const as = (bearer?: string) => (bearer === undefined ? {} : { authenticated: false, headers: { Authorization: `Bearer ${bearer}` } });
+
+export async function settle(runId: string, timeoutMs: number, bearer?: string): Promise<string | null> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
-    const snap = await http(() => driver.get(`/runs/${projectBoundId(runId)}`));
+    const snap = await http(() => driver.get(`/runs/${projectBoundId(runId)}`, as(bearer)));
     const status = String((snap?.json as { status?: unknown } | undefined)?.status ?? '');
     if (TERMINAL.has(status) || SUSPENDED.has(status)) return status;
     if (Date.now() > deadline) return null;
@@ -124,8 +127,8 @@ export async function settle(runId: string, timeoutMs: number): Promise<string |
 }
 
 /** Read one run's log into a TurnRun. Asserts nothing. */
-export async function observe(runId: string, status: string): Promise<TurnRun | string> {
-  const ev = await http(() => driver.get(`/runs/${projectBoundId(runId)}/events/poll?timeout=1`));
+export async function observe(runId: string, status: string, bearer?: string): Promise<TurnRun | string> {
+  const ev = await http(() => driver.get(`/runs/${projectBoundId(runId)}/events/poll?timeout=1`, as(bearer)));
   const events = (ev?.json as { events?: unknown } | undefined)?.events;
   if (ev?.status !== 200 || !Array.isArray(events)) return `GET /runs/{runId}/events/poll answered ${ev?.status ?? 'nothing'}`;
   const mine = (events as unknown[]).filter(isRec);
@@ -154,17 +157,17 @@ export async function observe(runId: string, status: string): Promise<TurnRun | 
 
 export type Drive = { readonly kind: 'skip'; readonly disposition: 'inapplicable' | 'blocked'; readonly reason: string } | { readonly kind: 'observed'; readonly run: TurnRun };
 
-/** Create one fixture run and read it once it is terminal or suspended. */
-export async function runTurn(inputs: Inputs, timeoutMs = 90_000): Promise<Drive> {
+/** Create one fixture run, as `bearer` when given, and read it once it is terminal or suspended. */
+export async function runTurn(inputs: Inputs, timeoutMs = 90_000, bearer?: string): Promise<Drive> {
   if (!isFixtureAdvertised(FIXTURE)) return { kind: 'skip', disposition: 'inapplicable', reason: `the host does not advertise fixture ${FIXTURE}` };
-  const created = await http(() => driver.post('/runs', { workflowId: FIXTURE, inputs }));
+  const created = await http(() => driver.post('/runs', { workflowId: FIXTURE, inputs }, as(bearer)));
   if (created === null) return { kind: 'skip', disposition: 'blocked', reason: 'POST /runs unreachable (fetch failed)' };
   if (created.status === 429) return { kind: 'skip', disposition: 'blocked', reason: 'POST /runs answered 429 — the run budget, not the wire' };
   const runId = (created.json as { runId?: unknown } | undefined)?.runId;
   if (created.status !== 201 || typeof runId !== 'string') return { kind: 'skip', disposition: 'blocked', reason: `POST /runs {workflowId: ${FIXTURE}} answered ${created.status} ${readErrorCode(created.json) ?? ''}`.trim() };
-  const status = await settle(runId, timeoutMs);
+  const status = await settle(runId, timeoutMs, bearer);
   if (status === null) return { kind: 'skip', disposition: 'blocked', reason: `the run did not settle within ${timeoutMs} ms` };
-  const run = await observe(runId, status);
+  const run = await observe(runId, status, bearer);
   return typeof run === 'string' ? { kind: 'skip', disposition: 'blocked', reason: run } : { kind: 'observed', run };
 }
 
@@ -293,6 +296,14 @@ export function judgeRefusedResolve(label: string, status: number | null, after:
     f(arrivals === 0, DOC_TRUST, `a refused ${label} MUST NOT run the write (${arrivals} arrival(s))`),
   ];
 }
+
+/**
+ * A write after an untrusted read that the host REFUSED rather than held: what
+ * a host MAY do for a run with no person behind its creator (no approver to
+ * bind). Distinguishes that from a write that simply ran.
+ */
+export const refusedForNoApprover = (run: TurnRun): boolean =>
+  run.status !== 'waiting-approval' && (run.admissions ?? []).some((a) => a.tool === WRITE_TOOL && a.outcome === 'refused');
 
 /** The bound person's resolve releases the write exactly once. */
 export function judgeBoundResolve(status: number | null, after: TurnRun, arrivals: number): Finding[] {
