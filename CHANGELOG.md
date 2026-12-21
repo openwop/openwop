@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.2] — 2026-12-21 — Session approvers for untrusted tool turns
+
+- **A host MAY accept a held untrusted approval only from an interactive session.** The `aiProviders.toolAdmission` description says so, and the trust-approver legs take a signed-in session through new operator env vars; a refused API key on the bound-person leg records `blocked`, not a failure.
+
 ## [2.51.1] — 2026-12-20 — Tool-turn witness reads v2 event names
 
 - **The RFC 0256 scenarios read the major-2 tool events.** The tool-turn witness matched `agent.toolCalled` / `agent.toolReturned`, so on a v2 log the clarification leg could not pass and the no-call halves of two admission legs checked nothing; each leg's receiver now also closes before the next opens.

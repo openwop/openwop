@@ -993,6 +993,14 @@ For `v2-tool-catalog-annotations`' unclassified-MCP leg, a host that advertises 
 
 **Output.** The node completes with `outputs.admissions`: one `{ channel, outcome, tool }` per emission, in order, where `channel` is `tool`, `structured` or `prompted` and `outcome` is `executed`, `refused`, `held`, `suppressed-repeat`, `ended-turn` or `invalid`. Unrequested text is not an emission and has no entry. The usual `agent.toolCalled` and `agent.toolReturned` appear on the run log.
 
+**Approver credentials.** The trust-approver legs need two people of one tenant, and a host MAY accept the held approval only from an interactive session (the `aiProviders.toolAdmission` description).
+
+| Variable | Used by | Value |
+|---|---|---|
+| `OPENWOP_TEST_BOUND_APPROVER_HEADERS` | bound-person leg | A JSON object of headers for a signed-in session of the same person whose API key created the run, such as `{"Cookie": "…"}` plus any CSRF header. Unset, the suite presents its own API key; a refusal of that key records `blocked` |
+| `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS` | other-person leg | The same shape, for a different person of the same tenant. A session is the stronger proof on a session-only host |
+| `OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY` | other-person leg | Used when the headers variable is unset. With neither, the leg records `blocked` |
+
 **The crash point.** Only on a host that serves the seams profile, `crashAfterDispatch` (a 0-based index over the turn's tool calls) ends the host's process after dispatching that call and before recording its result, so recovery runs as it would after a real crash. Elsewhere the host ignores it.
 
 ## The tableStorage schema probe fixture (storage.md)

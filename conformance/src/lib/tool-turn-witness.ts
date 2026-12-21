@@ -168,9 +168,28 @@ export async function runTurn(inputs: Inputs, timeoutMs = 90_000): Promise<Drive
   return typeof run === 'string' ? { kind: 'skip', disposition: 'blocked', reason: run } : { kind: 'observed', run };
 }
 
-/** Resolve the run's open interrupt on the fixture node, as the suite's principal or, with `bearer`, as another one. */
-export async function resolveInterrupt(runId: string, resumeValue: Rec, bearer?: string): Promise<number | null> {
-  const init = bearer === undefined ? {} : { authenticated: false, headers: { Authorization: `Bearer ${bearer}` } };
+/**
+ * How a resolve authenticates. `suite`: the suite's own API key. `bearer`:
+ * another API key. `headers`: operator-supplied headers sent verbatim with no
+ * default credential, such as a signed-in session's cookie (RFC 0256 §C: a
+ * host MAY accept a held untrusted approval only from an interactive session).
+ */
+export type Approver = { readonly kind: 'suite' } | { readonly kind: 'bearer'; readonly key: string } | { readonly kind: 'headers'; readonly headers: Record<string, string> };
+
+/** Read a JSON object of string headers from `env`; undefined when unset, a string reason when malformed. */
+export function approverHeaders(raw: string | undefined, name: string): Record<string, string> | string | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined;
+  let v: unknown;
+  try { v = JSON.parse(raw); } catch { return `${name} is not JSON`; }
+  if (!isRec(v) || Object.keys(v).length === 0 || !Object.values(v).every((x) => typeof x === 'string')) return `${name} must be a non-empty JSON object of string header values`;
+  return v as Record<string, string>;
+}
+
+/** Resolve the run's open interrupt on the fixture node as `who`. */
+export async function resolveInterrupt(runId: string, resumeValue: Rec, who: Approver = { kind: 'suite' }): Promise<number | null> {
+  const init = who.kind === 'suite' ? {}
+    : who.kind === 'bearer' ? { authenticated: false, headers: { Authorization: `Bearer ${who.key}` } }
+    : { authenticated: false, headers: who.headers };
   const res = await http(() => driver.post(`/runs/${projectBoundId(runId)}/interrupts/${encodeURIComponent(NODE_ID)}`, { resumeValue }, init));
   return res?.status ?? null;
 }
