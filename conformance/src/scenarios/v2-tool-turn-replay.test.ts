@@ -20,8 +20,9 @@ import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
 import { forkDeclined } from '../lib/fork-availability.js';
-import { startEffectReceiver, waitForFirstArrival, type EffectReceiver } from '../lib/effect-receiver.js';
-import { turnReplayGate, runTurn, replayOf, judgeReplayed } from '../lib/tool-turn-witness.js';
+import { waitForFirstArrival, type EffectReceiver } from '../lib/effect-receiver.js';
+import {
+  freshReceiver, turnReplayGate, runTurn, replayOf, judgeReplayed } from '../lib/tool-turn-witness.js';
 
 const ID = 'openwop.requirement.0256.turn-replay';
 const receivers: EffectReceiver[] = [];
@@ -31,8 +32,7 @@ describe('v2 RFC 0256 §D — tool-turn replay', () => {
   it('a replay fork serves recorded tool results and executes no tool', async () => {
     const gate = turnReplayGate(await v2Discovery().catch(() => null));
     if (gate) return softSkip(...gate);
-    const rx = await startEffectReceiver();
-    receivers.push(rx);
+    const rx = await freshReceiver(receivers);
     const d = await runTurn({ readText: 'ok', readTrust: 'trusted', receiverUrl: rx.url, script: [{ kind: 'tool', tool: 'read', arguments: {} }, { kind: 'tool', tool: 'write', arguments: { note: 'once' } }, { kind: 'final', text: 'done' }] });
     if (d.kind === 'skip') return softSkip(d.disposition, d.reason);
     const before = await waitForFirstArrival(rx, 10_000);

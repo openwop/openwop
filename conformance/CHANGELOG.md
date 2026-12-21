@@ -1,3 +1,7 @@
+## [2.51.1] — 2026-12-20 — Tool-turn witness reads v2 event names
+
+- **`lib/tool-turn-witness.ts` maps event names through the major-2 profile.** A v2 run log carries `agent.tool-called` / `agent.tool-returned` (`spec/v2/event-codemap.json`); 2.51.0 matched the era-1 names. The clarification leg could not pass on a conforming host, and the "no call" halves of the inline-text and unknown-name legs passed without looking. A self-test now pins the v2 names. Each leg's effect receiver closes before the next leg opens one, so a pinned receiver port no longer hits `EADDRINUSE`. Reported by openwop-app on its phase-2a run.
+
 ## [2.51.0] — 2026-12-20 — The tool-turn contract (RFC 0256)
 
 - **Six RFC 0256 scenarios.** `v2-tool-admission-order`, `v2-turn-trust-approver`, `v2-tool-turn-replay`, `v2-tool-turn-recovery`, `v2-tool-clarification` and `v2-provider-tool-suppressed` drive the new `conformance-tool-turn` fixture. Each is gated on its facet (`aiProviders.toolAdmission`, `toolHooks.turnReplay`, `limits.clarificationRounds`, a `providerExecuted` seam) and is `inapplicable` on a host that advertises none. The judges are in `lib/tool-turn-witness.ts`.

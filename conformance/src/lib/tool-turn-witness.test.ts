@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  READ_TOOL, WRITE_TOOL,
+  READ_TOOL, WRITE_TOOL, TOOL_CALLED, TOOL_RETURNED,
   judgeAdmissionShape, judgeTruncated, judgeInlineText, judgeArgsBeforeGates, judgeUnknownName, judgeRefusalNotRetried,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve, judgeReplayed, judgeRecoveryInDoubt, judgeRecoveryRerun,
   judgeClarification, judgeClarificationBound, judgeProviderSuppressed,
@@ -103,15 +103,24 @@ describe('tool-turn replay and recovery (§D)', () => {
 
 describe('clarification (§E)', () => {
   it('the ask follows the earlier call in its round', () => {
-    const types = ['node.started', 'agent.toolCalled', 'agent.toolReturned', 'interrupt.requested'];
+    const types = ['node.started', 'agent.tool-called', 'agent.tool-returned', 'interrupt.requested'];
     expect(failed(judgeClarification(run({ status: 'waiting-input', interruptKinds: ['clarification'], types, calls: [called(READ_TOOL), returned(READ_TOOL)] })))).toEqual([]);
-    expect(failed(judgeClarification(run({ status: 'waiting-input', interruptKinds: ['clarification'], types: ['node.started', 'agent.toolCalled', 'interrupt.requested', 'agent.toolReturned'] })))).toHaveLength(1);
+    expect(failed(judgeClarification(run({ status: 'waiting-input', interruptKinds: ['clarification'], types: ['node.started', 'agent.tool-called', 'interrupt.requested', 'agent.tool-returned'] })))).toHaveLength(1);
     expect(failed(judgeClarification(run({ status: 'completed' })))).toHaveLength(2);
   });
 
   it('clarifications are bounded', () => {
     expect(failed(judgeClarificationBound(2, 2))).toEqual([]);
     expect(failed(judgeClarificationBound(3, 2))).toHaveLength(1);
+  });
+});
+
+describe('v2 event names', () => {
+  it('the witness reads the major-2 tool events, not the era-1 names', () => {
+    expect(TOOL_CALLED).toBe('agent.tool-called');
+    expect(TOOL_RETURNED).toBe('agent.tool-returned');
+    // An era-1 log would leave the ask unanchored: the judge must not read it.
+    expect(failed(judgeClarification(run({ status: 'waiting-input', interruptKinds: ['clarification'], types: ['node.started', 'agent.toolCalled', 'agent.toolReturned', 'interrupt.requested'] })))).toHaveLength(1);
   });
 });
 

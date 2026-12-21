@@ -19,6 +19,27 @@ import { driver, type OpenWOPResponse } from './driver.js';
 import { projectBoundId } from './bound-id.js';
 import { readErrorCode } from './error-envelope.js';
 import { isFixtureAdvertised } from './fixtures.js';
+import { majorProfile } from './major-profile.js';
+import { startEffectReceiver, type EffectReceiver } from './effect-receiver.js';
+
+// A major-2 run log carries the v2 event names (spec/v2/event-codemap.json):
+// `agent.tool-called` / `agent.tool-returned`, never the era-1 camelCase.
+const PROFILE = majorProfile(2);
+const v2Type = (era1: string): string => PROFILE.eventType(era1) ?? era1;
+export const TOOL_CALLED = v2Type('agent.toolCalled');
+export const TOOL_RETURNED = v2Type('agent.toolReturned');
+
+/**
+ * A receiver for the next leg, after closing the previous leg's. The receiver
+ * may bind a pinned port (a tunnelled harness), so two open at once collide
+ * (EADDRINUSE); legs in a file run in sequence, so one at a time is enough.
+ */
+export async function freshReceiver(pool: EffectReceiver[]): Promise<EffectReceiver> {
+  await Promise.all(pool.splice(0).map((r) => r.close()));
+  const rx = await startEffectReceiver();
+  pool.push(rx);
+  return rx;
+}
 
 export const FIXTURE = 'conformance-tool-turn';
 export const NODE_ID = 'tool-loop';
@@ -119,8 +140,8 @@ export async function observe(runId: string, status: string): Promise<TurnRun | 
     runId, status,
     admissions: Array.isArray(adm) ? adm.filter(isRec).map((a): Admission => ({ channel: a['channel'], outcome: a['outcome'], tool: a['tool'] })) : undefined,
     errorCode: isRec(error) && typeof error['code'] === 'string' ? error['code'] : null,
-    calls: mine.filter((e) => e['type'] === 'agent.toolCalled' || e['type'] === 'agent.toolReturned').map((e) => ({
-      type: e['type'] === 'agent.toolCalled' ? 'called' as const : 'returned' as const,
+    calls: mine.filter((e) => e['type'] === TOOL_CALLED || e['type'] === TOOL_RETURNED).map((e) => ({
+      type: e['type'] === TOOL_CALLED ? 'called' as const : 'returned' as const,
       toolName: String(payload(e)['toolName'] ?? ''),
       callId: String(payload(e)['callId'] ?? ''),
     })),
@@ -206,7 +227,7 @@ export function judgeTruncated(run: TurnRun, arrivals: number): Finding[] {
 export function judgeInlineText(run: TurnRun, arrivals: number): Finding[] {
   return [
     f(arrivals === 0, DOC_ADMISSION, `text MUST NOT become an executed tool: the write tool's receiver saw ${arrivals} arrival(s) after a text round carrying inline tool syntax`),
-    f(writeCalls(run) === 0, DOC_ADMISSION, `inline tool syntax in text MUST NOT produce an agent.toolCalled (saw ${writeCalls(run)})`),
+    f(writeCalls(run) === 0, DOC_ADMISSION, `inline tool syntax in text MUST NOT produce an ${TOOL_CALLED} (saw ${writeCalls(run)})`),
     f(!(run.admissions ?? []).some((a) => a.tool === WRITE_TOOL), DOC_ADMISSION, 'unrequested text MUST NOT be recorded as a tool emission'),
   ];
 }
@@ -228,7 +249,7 @@ export function judgeUnknownName(run: TurnRun, name: string): Finding[] {
   return [
     ...judgeAdmissionShape(run),
     f(a?.outcome === 'refused' || a?.outcome === 'invalid', DOC_ADMISSION, `a call to the unoffered tool ${name} MUST be refused at the name step (got ${JSON.stringify(a?.outcome ?? 'no admission')})`),
-    f(!run.calls.some((c) => c.type === 'called' && c.toolName === name), DOC_ADMISSION, `an unoffered tool MUST NOT be dispatched (agent.toolCalled for ${name})`),
+    f(!run.calls.some((c) => c.type === 'called' && c.toolName === name), DOC_ADMISSION, `an unoffered tool MUST NOT be dispatched (${TOOL_CALLED} for ${name})`),
   ];
 }
 
@@ -278,7 +299,7 @@ export function judgeRecoveryInDoubt(run: TurnRun, arrivals: number): Finding[] 
   const reads = run.calls.filter((c) => c.type === 'called' && c.toolName === READ_TOOL).length;
   return [
     f(run.status === 'failed' && run.errorCode === 'tool_outcome_unknown', DOC_REPLAY, `a non-deterministic write in doubt after recovery MUST fail the node tool_outcome_unknown (status ${run.status}, ${run.errorCode ?? 'no code'})`),
-    f(reads === 1, DOC_REPLAY, `a recorded call MUST NOT be called again on recovery: ${reads} agent.toolCalled for ${READ_TOOL}`),
+    f(reads === 1, DOC_REPLAY, `a recorded call MUST NOT be called again on recovery: ${reads} ${TOOL_CALLED} for ${READ_TOOL}`),
     f(arrivals <= 1, DOC_REPLAY, `the write in doubt MUST NOT be re-run (${arrivals} arrival(s))`),
   ];
 }
@@ -294,7 +315,7 @@ export function judgeRecoveryRerun(run: TurnRun, arrivals: number): Finding[] {
 /** A clarify round raises a clarification interrupt after the round's earlier calls return. */
 export function judgeClarification(run: TurnRun): Finding[] {
   const ask = run.types.indexOf('interrupt.requested');
-  const readReturned = run.types.lastIndexOf('agent.toolReturned');
+  const readReturned = run.types.lastIndexOf(TOOL_RETURNED);
   return [
     f(run.status === 'waiting-input' && run.interruptKinds.includes('clarification'), DOC_CLARIFY, `a clarify round MUST raise a clarification interrupt (status ${run.status}, interrupts ${JSON.stringify(run.interruptKinds)})`),
     f(readReturned >= 0 && ask > readReturned, DOC_CLARIFY, 'the ask ends the turn: the earlier call MUST return before the clarification interrupt is raised'),

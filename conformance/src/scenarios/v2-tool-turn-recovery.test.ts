@@ -25,8 +25,9 @@ import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
 import { seamsProfileAdvertised } from '../lib/seams.js';
-import { startEffectReceiver, type EffectReceiver } from '../lib/effect-receiver.js';
-import { turnReplayGate, runTurn, judgeRecoveryInDoubt, judgeRecoveryRerun, type Skip } from '../lib/tool-turn-witness.js';
+import { type EffectReceiver } from '../lib/effect-receiver.js';
+import {
+  freshReceiver, turnReplayGate, runTurn, judgeRecoveryInDoubt, judgeRecoveryRerun, type Skip } from '../lib/tool-turn-witness.js';
 
 const ID = 'openwop.requirement.0256.turn-recovery';
 const receivers: EffectReceiver[] = [];
@@ -46,8 +47,7 @@ describe('v2 RFC 0256 §D — tool-turn recovery', () => {
   it('a non-deterministic write in doubt fails tool_outcome_unknown and no recorded call repeats', async () => {
     const g = await gate();
     if (g) return softSkip(...g);
-    const rx = await startEffectReceiver();
-    receivers.push(rx);
+    const rx = await freshReceiver(receivers);
     const d = await runTurn({ readText: 'ok', readTrust: 'trusted', receiverUrl: rx.url, crashAfterDispatch: 1, script }, 240_000);
     if (d.kind === 'skip') return softSkip(d.disposition, d.reason);
     for (const x of judgeRecoveryInDoubt(d.run, rx.arrivals())) expect(x.ok, req(ID, x.doc, x.message)).toBe(true);
@@ -56,8 +56,7 @@ describe('v2 RFC 0256 §D — tool-turn recovery', () => {
   it('a deterministic call in doubt re-runs and the turn completes with one write', async () => {
     const g = await gate();
     if (g) return softSkip(...g);
-    const rx = await startEffectReceiver();
-    receivers.push(rx);
+    const rx = await freshReceiver(receivers);
     const d = await runTurn({ readText: 'ok', readTrust: 'trusted', receiverUrl: rx.url, crashAfterDispatch: 0, script }, 240_000);
     if (d.kind === 'skip') return softSkip(d.disposition, d.reason);
     await new Promise((r) => setTimeout(r, 1_000));
