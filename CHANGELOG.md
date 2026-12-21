@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.1] — 2026-12-20 — Tool-turn witness reads v2 event names
+
+- **The RFC 0256 scenarios read the major-2 tool events.** The tool-turn witness matched `agent.toolCalled` / `agent.toolReturned`, so on a v2 log the clarification leg could not pass and the no-call halves of two admission legs checked nothing; each leg's receiver now also closes before the next opens.
+
 ## [2.51.0] — 2026-12-20 — The tool-turn contract (RFC 0256)
 
 - **Model text never becomes an executed tool.** `aiProviders.toolAdmission` fixes how a tool loop admits output: three channels, completion, name and arguments before any gate, and one outcome per emission. An approval fed by untrusted content resolves only by its bound person.

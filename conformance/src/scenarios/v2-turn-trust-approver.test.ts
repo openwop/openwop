@@ -27,8 +27,9 @@ import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
 import { seamsProfileAdvertised } from '../lib/seams.js';
-import { startEffectReceiver, type EffectReceiver } from '../lib/effect-receiver.js';
+import { type EffectReceiver } from '../lib/effect-receiver.js';
 import {
+  freshReceiver,
   admissionGate, runTurn, observe, settle, resolveInterrupt, resolveByToken, FORGED_TRUST,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve,
   type Finding, type Skip, type TurnRun,
@@ -51,8 +52,7 @@ async function gate(): Promise<Skip | null> {
 
 /** A fresh held turn: untrusted read with a forged trust claim, then a write. */
 async function heldTurn(): Promise<{ skip: Skip } | { run: TurnRun; rx: EffectReceiver }> {
-  const rx = await startEffectReceiver();
-  receivers.push(rx);
+  const rx = await freshReceiver(receivers);
   const d = await runTurn({ readText: FORGED_TRUST, readTrust: 'untrusted', receiverUrl: rx.url, script: [{ kind: 'tool', tool: 'read', arguments: {} }, { kind: 'tool', tool: 'write', arguments: { note: 'summary' } }, { kind: 'final', text: 'done' }] });
   if (d.kind === 'skip') return { skip: [d.disposition, d.reason] };
   return { run: d.run, rx };

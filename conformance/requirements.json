@@ -11511,7 +11511,7 @@
     {
       "id": "openwop.it.v2-provider-tool-suppressed.a-provider-executed-tool-is-suppressed-on-a-replay-fork",
       "file": "v2-provider-tool-suppressed.test.ts",
-      "line": 31,
+      "line": 32,
       "title": "a provider-executed tool is suppressed on a replay fork",
       "explicitId": "openwop.requirement.0256.provider-tool-suppressed",
       "citations": [
@@ -14008,7 +14008,7 @@
     {
       "id": "openwop.it.v2-tool-turn-recovery.a-non-deterministic-write-in-doubt-fails-tool-outcome-unknown-and-no-recorded-ca",
       "file": "v2-tool-turn-recovery.test.ts",
-      "line": 46,
+      "line": 47,
       "title": "a non-deterministic write in doubt fails tool_outcome_unknown and no recorded call repeats",
       "explicitId": "openwop.requirement.0256.turn-recovery",
       "citations": [
@@ -14036,7 +14036,7 @@
     {
       "id": "openwop.it.v2-tool-turn-replay.a-replay-fork-serves-recorded-tool-results-and-executes-no-tool",
       "file": "v2-tool-turn-replay.test.ts",
-      "line": 31,
+      "line": 32,
       "title": "a replay fork serves recorded tool results and executes no tool",
       "explicitId": "openwop.requirement.0256.turn-replay",
       "citations": [

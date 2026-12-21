@@ -25,8 +25,9 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
-import { startEffectReceiver, type EffectReceiver } from '../lib/effect-receiver.js';
+import { type EffectReceiver } from '../lib/effect-receiver.js';
 import {
+  freshReceiver,
   admissionGate, runTurn, inlineToolText,
   judgeTruncated, judgeInlineText, judgeArgsBeforeGates, judgeUnknownName, judgeRefusalNotRetried,
   type Finding, type Inputs,
@@ -41,8 +42,7 @@ let disc: Promise<Record<string, unknown> | null> | undefined;
 const discovery = (): Promise<Record<string, unknown> | null> => (disc ??= v2Discovery().catch(() => null));
 
 async function drive(build: (url: string) => Omit<Inputs, 'receiverUrl'>) {
-  const rx = await startEffectReceiver();
-  receivers.push(rx);
+  const rx = await freshReceiver(receivers);
   const d = await runTurn({ ...build(rx.url), receiverUrl: rx.url });
   await new Promise((r) => setTimeout(r, 1_000));
   return { d, arrivals: rx.arrivals() };

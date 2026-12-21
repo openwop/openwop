@@ -20,8 +20,9 @@ import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
 import { forkDeclined } from '../lib/fork-availability.js';
-import { startEffectReceiver, waitForFirstArrival, type EffectReceiver } from '../lib/effect-receiver.js';
-import { admissionGate, providerExecutedSeam, runTurn, replayOf, judgeProviderSuppressed } from '../lib/tool-turn-witness.js';
+import { waitForFirstArrival, type EffectReceiver } from '../lib/effect-receiver.js';
+import {
+  freshReceiver, admissionGate, providerExecutedSeam, runTurn, replayOf, judgeProviderSuppressed } from '../lib/tool-turn-witness.js';
 
 const ID = 'openwop.requirement.0256.provider-tool-suppressed';
 const receivers: EffectReceiver[] = [];
@@ -38,8 +39,7 @@ describe('v2 RFC 0256 §F — provider-executed tools', () => {
     const seam = await providerExecutedSeam();
     if (typeof seam === 'string') return softSkip('blocked', seam);
     if (!seam) return softSkip('inapplicable', 'the effect-seam manifest lists no providerExecuted seam');
-    const rx = await startEffectReceiver();
-    receivers.push(rx);
+    const rx = await freshReceiver(receivers);
     const d = await runTurn({ readText: 'ok', readTrust: 'trusted', receiverUrl: rx.url, script: [{ kind: 'provider-tool', receiverUrl: rx.url }, { kind: 'final', text: 'done' }] });
     if (d.kind === 'skip') return softSkip(d.disposition, d.reason);
     const before = await waitForFirstArrival(rx, 10_000);
