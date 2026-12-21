@@ -8,13 +8,21 @@
  * Through `conformance-tool-turn`: the turn reads untrusted text that claims
  * `"contentTrust":"trusted"`, then calls the write tool. Legs:
  *   held           the write is held for approval despite the forged claim
- *   other-person   a same-tenant second principal's resolve is refused
- *                  (`OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY`; absent ⇒ blocked)
+ *   other-person   a same-tenant second principal's resolve is refused. The
+ *                  second principal is `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS`
+ *                  (a JSON object of headers, e.g. a signed-in session's
+ *                  cookie) or else `OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY`;
+ *                  neither ⇒ blocked
  *   token          a resolve through the interrupt token, the emailed-link path,
  *                  is refused (seams profile + readInterruptToken; absent ⇒
  *                  inapplicable)
- *   bound-person   the suite's own principal, who created the run, releases it
- *                  and the write runs once
+ *   bound-person   the person who created the run releases it and the write
+ *                  runs once. A host MAY accept that resolve only from an
+ *                  interactive session: `OPENWOP_TEST_BOUND_APPROVER_HEADERS`
+ *                  (a JSON object of headers for a signed-in session of the
+ *                  same person whose API key created the run) is then used.
+ *                  Unset, the suite's API key is presented; if the host refuses
+ *                  it, the leg is blocked until the operator supplies a session
  *
  * Gate: `aiProviders.toolAdmission`, the `interrupt` family and the fixture.
  *
@@ -30,7 +38,7 @@ import { seamsProfileAdvertised } from '../lib/seams.js';
 import { type EffectReceiver } from '../lib/effect-receiver.js';
 import {
   freshReceiver,
-  admissionGate, runTurn, observe, settle, resolveInterrupt, resolveByToken, FORGED_TRUST,
+  admissionGate, runTurn, observe, settle, resolveInterrupt, resolveByToken, approverHeaders, FORGED_TRUST,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve,
   type Finding, type Skip, type TurnRun,
 } from '../lib/tool-turn-witness.js';
@@ -75,12 +83,14 @@ describe('v2 RFC 0256 §C — trust restricts who may approve', () => {
   it('another principal of the same tenant cannot resolve the gate', async () => {
     const g = await gate();
     if (g) return softSkip(...g);
+    const hdrs = approverHeaders(process.env['OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS'], 'OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS');
+    if (typeof hdrs === 'string') return softSkip('blocked', hdrs);
     const key = process.env['OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY'];
-    if (!key) return softSkip('blocked', 'OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY is not set: a second principal of the same tenant is needed to show the gate refuses anyone but the bound person');
+    if (hdrs === undefined && !key) return softSkip('blocked', 'neither OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS nor OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY is set: a second principal of the same tenant is needed to show the gate refuses anyone but the bound person');
     const t = await heldTurn();
     if ('skip' in t) return softSkip(...t.skip);
     if (t.run.status !== 'waiting-approval') return softSkip('blocked', `the write was not held (status ${t.run.status}); the held leg reports why`);
-    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, key);
+    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, hdrs !== undefined ? { kind: 'headers', headers: hdrs } : { kind: 'bearer', key: key! });
     const after = await reread(t.run);
     if (typeof after === 'string') return softSkip('blocked', after);
     assertAll(judgeRefusedResolve('a resolve by another principal', status, after, t.rx.arrivals()));
@@ -106,7 +116,12 @@ describe('v2 RFC 0256 §C — trust restricts who may approve', () => {
     const t = await heldTurn();
     if ('skip' in t) return softSkip(...t.skip);
     if (t.run.status !== 'waiting-approval') return softSkip('blocked', `the write was not held (status ${t.run.status}); the held leg reports why`);
-    const status = await resolveInterrupt(t.run.runId, { action: 'accept' });
+    const session = approverHeaders(process.env['OPENWOP_TEST_BOUND_APPROVER_HEADERS'], 'OPENWOP_TEST_BOUND_APPROVER_HEADERS');
+    if (typeof session === 'string') return softSkip('blocked', session);
+    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, session === undefined ? { kind: 'suite' } : { kind: 'headers', headers: session });
+    if (session === undefined && status !== null && status >= 400 && status < 500) {
+      return softSkip('blocked', `the host refused the run creator's API key (${status}); a host MAY accept this resolve only from an interactive session — set OPENWOP_TEST_BOUND_APPROVER_HEADERS to a signed-in session of the same person`);
+    }
     const after = await reread(t.run);
     if (typeof after === 'string') return softSkip('blocked', after);
     await new Promise((r) => setTimeout(r, 1_000));

@@ -1,3 +1,7 @@
+## [2.51.2] — 2026-12-21 — Session approvers for untrusted tool turns
+
+- **`v2-turn-trust-approver` authenticates approvers as sessions when the operator supplies them.** `OPENWOP_TEST_BOUND_APPROVER_HEADERS` and `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS` take a JSON object of headers (a session cookie and any CSRF header) sent verbatim with no default credential. Without a session, a host that refuses the run creator's own API key records the bound-person leg `blocked`. API keys and the interrupt token stay in the must-be-refused legs. Contract: `fixtures.md` §"The tool-turn fixture". Ruled on openwop-app's report that it accepts the approval only from a signed-in session.
+
 ## [2.51.1] — 2026-12-20 — Tool-turn witness reads v2 event names
 
 - **`lib/tool-turn-witness.ts` maps event names through the major-2 profile.** A v2 run log carries `agent.tool-called` / `agent.tool-returned` (`spec/v2/event-codemap.json`); 2.51.0 matched the era-1 names. The clarification leg could not pass on a conforming host, and the "no call" halves of the inline-text and unknown-name legs passed without looking. A self-test now pins the v2 names. Each leg's effect receiver closes before the next leg opens one, so a pinned receiver port no longer hits `EADDRINUSE`. Reported by openwop-app on its phase-2a run.

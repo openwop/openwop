@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  READ_TOOL, WRITE_TOOL, TOOL_CALLED, TOOL_RETURNED,
+  READ_TOOL, WRITE_TOOL, TOOL_CALLED, TOOL_RETURNED, approverHeaders,
   judgeAdmissionShape, judgeTruncated, judgeInlineText, judgeArgsBeforeGates, judgeUnknownName, judgeRefusalNotRetried,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve, judgeReplayed, judgeRecoveryInDoubt, judgeRecoveryRerun,
   judgeClarification, judgeClarificationBound, judgeProviderSuppressed,
@@ -112,6 +112,18 @@ describe('clarification (§E)', () => {
   it('clarifications are bounded', () => {
     expect(failed(judgeClarificationBound(2, 2))).toEqual([]);
     expect(failed(judgeClarificationBound(3, 2))).toHaveLength(1);
+  });
+});
+
+describe('approver headers (§C session approvers)', () => {
+  it('reads a JSON object of string headers, and refuses anything else', () => {
+    expect(approverHeaders(undefined, 'X')).toBeUndefined();
+    expect(approverHeaders('  ', 'X')).toBeUndefined();
+    expect(approverHeaders('{"Cookie":"s=1"}', 'X')).toEqual({ Cookie: 's=1' });
+    expect(typeof approverHeaders('cookie=1', 'X')).toBe('string');
+    expect(typeof approverHeaders('{}', 'X')).toBe('string');
+    expect(typeof approverHeaders('{"Cookie":1}', 'X')).toBe('string');
+    expect(typeof approverHeaders('["a"]', 'X')).toBe('string');
   });
 });
 
