@@ -1,3 +1,7 @@
+## [2.51.4] — 2026-12-22 — OIDC bound approver for trust-approver
+
+- **`v2-turn-trust-approver` can present the bound person as an OIDC bearer.** With `OPENWOP_TEST_BOUND_OIDC_SUB` set and the host's `oidc` lane listing `OPENWOP_TEST_OIDC_ISSUER_URL`, the bound-person leg stands up the suite's harness issuer, mints an ID token (`nonce`, `auth_time`) for that subject and sends it as `Authorization`, merged with `OPENWOP_TEST_BOUND_APPROVER_HEADERS`. The issuer closes after the file, so a single-worker run never holds the port the two OIDC scenarios use. Unset, the leg behaves as in 2.51.3. Reported by openwop-app, whose conformance boot has cookies off.
+
 ## [2.51.3] — 2026-12-21 — Trust-approver runs created by a person
 
 - **`v2-turn-trust-approver` creates, reads and approves its runs as one person.** `OPENWOP_TEST_BOUND_CREATOR_API_KEY` is that person's API key (the same person as `OPENWOP_TEST_BOUND_APPROVER_HEADERS`). Created with the suite's own key, a host that refuses the write because no person stands behind the creator records the leg `blocked` with that instruction, not a failure; the rest of the suite keeps its principal. Reported by openwop-app on its phase-2b run.
