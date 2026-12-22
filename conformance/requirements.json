@@ -13980,7 +13980,7 @@
     {
       "id": "openwop.it.v2-tool-clarification.a-clarify-round-raises-a-clarification-interrupt-after-the-earlier-call-returns",
       "file": "v2-tool-clarification.test.ts",
-      "line": 34,
+      "line": 36,
       "title": "a clarify round raises a clarification interrupt after the earlier call returns",
       "explicitId": "openwop.requirement.0256.clarification",
       "citations": [
@@ -13994,7 +13994,7 @@
     {
       "id": "openwop.it.v2-tool-clarification.clarifications-are-bounded-by-limits-clarificationrounds",
       "file": "v2-tool-clarification.test.ts",
-      "line": 44,
+      "line": 46,
       "title": "clarifications are bounded by limits.clarificationRounds",
       "explicitId": "openwop.requirement.0256.clarification",
       "citations": [

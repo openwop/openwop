@@ -1,3 +1,7 @@
+## [2.51.5] — 2026-12-22 — Clarification bound leg covers limits up to 8
+
+- **The `v2-tool-clarification` bound leg drives limits up to 8.** It answers `limit + 1` clarify rounds and checks that at most `limit` clarification interrupts were raised; before this it capped at 3, so openwop-app's advertised limit of 5 recorded the leg `inapplicable`. The leg's timeout scales with the cap.
+
 ## [2.51.4] — 2026-12-22 — OIDC bound approver for trust-approver
 
 - **`v2-turn-trust-approver` can present the bound person as an OIDC bearer.** With `OPENWOP_TEST_BOUND_OIDC_SUB` set and the host's `oidc` lane listing `OPENWOP_TEST_OIDC_ISSUER_URL`, the bound-person leg stands up the suite's harness issuer, mints an ID token (`nonce`, `auth_time`) for that subject and sends it as `Authorization`, merged with `OPENWOP_TEST_BOUND_APPROVER_HEADERS`. The issuer closes after the file, so a single-worker run never holds the port the two OIDC scenarios use. Unset, the leg behaves as in 2.51.3. Reported by openwop-app, whose conformance boot has cookies off.
