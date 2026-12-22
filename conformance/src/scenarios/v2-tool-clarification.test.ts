@@ -7,7 +7,7 @@
  * Through `conformance-tool-turn`: a read, then a `clarify` round.
  *   ask     the run waits on a `clarification` interrupt raised after the
  *           read's `agent.toolReturned`
- *   bound   with an advertised limit of 3 or less, limit + 1 clarify rounds,
+ *   bound   with an advertised limit of 8 or less, limit + 1 clarify rounds,
  *           each answered, raise at most `limit` interrupts
  *
  * Gate: `aiProviders.toolAdmission`, a positive `limits.clarificationRounds`,
@@ -27,6 +27,8 @@ import {
 } from '../lib/tool-turn-witness.js';
 
 const ID = 'openwop.requirement.0256.clarification';
+/** The largest advertised limit the bound leg drives (limit + 1 rounds, each answered). */
+const MAX_BOUND = 8;
 let disc: Promise<Record<string, unknown> | null> | undefined;
 const discovery = (): Promise<Record<string, unknown> | null> => (disc ??= v2Discovery().catch(() => null));
 
@@ -47,7 +49,7 @@ describe('v2 RFC 0256 §E — clarification through a tool', () => {
     if (gate) return softSkip(...gate);
     const limit = clarificationLimit(doc);
     if (limit === undefined) return softSkip('inapplicable', 'the host does not advertise a positive limits.clarificationRounds');
-    if (limit > 3) return softSkip('inapplicable', `limits.clarificationRounds is ${limit}; the bound leg drives at most 4 rounds`);
+    if (limit > MAX_BOUND) return softSkip('inapplicable', `limits.clarificationRounds is ${limit}; the bound leg drives at most ${MAX_BOUND + 1} rounds`);
     const script: ScriptEntry[] = [...Array.from({ length: limit + 1 }, (_, i) => ({ kind: 'clarify' as const, question: `Question ${i + 1}?` })), { kind: 'final', text: 'done' }];
     const d = await runTurn({ readText: 'ok', readTrust: 'trusted', receiverUrl: 'https://invalid.example/unused', script });
     if (d.kind === 'skip') return softSkip(d.disposition, d.reason);
@@ -62,5 +64,5 @@ describe('v2 RFC 0256 §E — clarification through a tool', () => {
     }
     const asked = run.interruptKinds.filter((k) => k === 'clarification').length;
     for (const x of judgeClarificationBound(asked, limit)) expect(x.ok, req(ID, x.doc, x.message)).toBe(true);
-  }, 300_000);
+  }, 120_000 + (MAX_BOUND + 1) * 60_000);
 });

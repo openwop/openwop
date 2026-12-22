@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.5] — 2026-12-22 — Clarification bound leg covers limits up to 8
+
+- **`v2-tool-clarification` witnesses a `limits.clarificationRounds` of up to 8.** The bound leg drove only limits of 3 or less, so a host advertising 5 recorded it inapplicable.
+
 ## [2.51.4] — 2026-12-22 — OIDC bound approver for trust-approver
 
 - **The bound person can approve with an ID token from the suite's own issuer.** `v2-turn-trust-approver` mints one for `OPENWOP_TEST_BOUND_OIDC_SUB` on the harness issuer the OIDC scenarios use, so a host whose conformance boot has no cookie sessions can still witness the bound-person leg.
