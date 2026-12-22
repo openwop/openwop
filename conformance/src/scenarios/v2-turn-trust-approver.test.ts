@@ -22,6 +22,12 @@
  * its creator; created with the suite's own key, such a refusal records
  * `blocked` with that instruction, never a pass.
  *
+ * The bound person may also present an OIDC ID token the suite mints on its own
+ * harness issuer (`lib/harness-issuer.ts`, as `v2-oidc-id-token-audience`
+ * does): set `OPENWOP_TEST_BOUND_OIDC_SUB` to that person's subject, on a host
+ * whose `oidc` lane lists `OPENWOP_TEST_OIDC_ISSUER_URL`. The token is sent as
+ * `Authorization`, with `OPENWOP_TEST_BOUND_APPROVER_HEADERS` (if any) alongside.
+ *
  *   bound-person   the person who created the run releases it and the write
  *                  runs once. A host MAY accept that resolve only from an
  *                  interactive session: `OPENWOP_TEST_BOUND_APPROVER_HEADERS`
@@ -37,6 +43,11 @@
  */
 
 import { describe, it, expect, afterAll } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import type { Server } from 'node:http';
+import { prmGate } from '../lib/protected-resource.js';
+import { harnessClaimed, serveHarnessIssuer } from '../lib/harness-issuer.js';
+import { createSyntheticOIDCIssuer, type SyntheticOIDCIssuer } from '../lib/oidc-issuer.js';
 import { v2Discovery } from '../lib/v2.js';
 import { softSkip } from '../lib/soft-skip.js';
 import { req } from '../lib/requirement-ids.js';
@@ -62,6 +73,39 @@ async function gate(): Promise<Skip | null> {
   if (g) return g;
   if (doc?.['interrupt'] === undefined) return ['inapplicable', 'the host does not advertise the interrupt family'];
   return null;
+}
+
+let oidcServer: Server | null = null;
+let oidcIssuer: SyntheticOIDCIssuer | null = null;
+afterAll(async () => {
+  if (oidcServer !== null) { const s = oidcServer; oidcServer = null; await new Promise<void>((r) => s.close(() => r())); }
+  oidcIssuer = null;
+});
+
+/**
+ * The bound person as an OIDC bearer minted on the suite's own harness issuer,
+ * merged over `extra` headers. Undefined when `OPENWOP_TEST_BOUND_OIDC_SUB` is
+ * unset; a Skip when it is set but the host's oidc lane does not claim the
+ * harness issuer or the issuer cannot be served.
+ */
+async function oidcBoundApprover(extra: Record<string, string> | undefined): Promise<Record<string, string> | Skip | undefined> {
+  const sub = process.env['OPENWOP_TEST_BOUND_OIDC_SUB']?.trim();
+  if (!sub) return undefined;
+  const g = await prmGate();
+  if (!g.ok) return ['blocked', `OPENWOP_TEST_BOUND_OIDC_SUB is set, but ${g.reason}`];
+  const lane = g.lanes.find((l) => l.lane === 'oidc');
+  if (lane === undefined) return ['blocked', 'OPENWOP_TEST_BOUND_OIDC_SUB is set, but the host advertises no oidc lane'];
+  const claim = harnessClaimed(lane as unknown as Record<string, unknown>, process.env['OPENWOP_TEST_OIDC_ISSUER_URL']);
+  if (!claim.ok) return ['blocked', `OPENWOP_TEST_BOUND_OIDC_SUB is set, but ${claim.reason}`];
+  if (oidcIssuer === null) {
+    const audience = process.env['OPENWOP_TEST_OIDC_AUDIENCE']?.trim() || 'openwop-conformance';
+    const made = createSyntheticOIDCIssuer({ issuer: claim.url, audience, algorithm: 'RS256' });
+    try { oidcServer = await serveHarnessIssuer(made, claim.url); } catch (e) { return ['blocked', `the harness issuer could not be served for ${claim.url}: ${(e as Error).message}`]; }
+    oidcIssuer = made;
+  }
+  // An ID token: `nonce` and `auth_time` record an interactive sign-in.
+  const minted = oidcIssuer.mint({ sub, nonce: randomBytes(8).toString('hex'), auth_time: Math.floor(Date.now() / 1000) });
+  return { ...(extra ?? {}), Authorization: `Bearer ${minted.token}` };
 }
 
 /** The bound creator's API key, when the operator supplies one. */
@@ -129,10 +173,13 @@ describe('v2 RFC 0256 §C — trust restricts who may approve', () => {
     if (t.run.status !== 'waiting-approval') return softSkip('blocked', `the write was not held (status ${t.run.status}); the held leg reports why`);
     const session = approverHeaders(process.env['OPENWOP_TEST_BOUND_APPROVER_HEADERS'], 'OPENWOP_TEST_BOUND_APPROVER_HEADERS');
     if (typeof session === 'string') return softSkip('blocked', session);
+    const oidc = await oidcBoundApprover(session);
+    if (Array.isArray(oidc)) return softSkip(...(oidc as Skip));
     const key = creator();
-    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, session !== undefined ? { kind: 'headers', headers: session } : key !== undefined ? { kind: 'bearer', key } : { kind: 'suite' });
-    if (session === undefined && status !== null && status >= 400 && status < 500) {
-      return softSkip('blocked', `the host refused the run creator's API key (${status}); a host MAY accept this resolve only from an interactive session — set OPENWOP_TEST_BOUND_APPROVER_HEADERS to a signed-in session of the same person`);
+    const presented = oidc !== undefined ? oidc : session;
+    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, presented !== undefined ? { kind: 'headers', headers: presented as Record<string, string> } : key !== undefined ? { kind: 'bearer', key } : { kind: 'suite' });
+    if (presented === undefined && status !== null && status >= 400 && status < 500) {
+      return softSkip('blocked', `the host refused the run creator's API key (${status}); a host MAY accept this resolve only from an interactive session — set OPENWOP_TEST_BOUND_APPROVER_HEADERS to a signed-in session of the same person, or OPENWOP_TEST_BOUND_OIDC_SUB to their subject at the harness issuer`);
     }
     const after = await reread(t.run);
     if (typeof after === 'string') return softSkip('blocked', after);
