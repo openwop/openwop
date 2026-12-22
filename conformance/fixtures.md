@@ -1003,7 +1003,11 @@ For `v2-tool-catalog-annotations`' unclassified-MCP leg, a host that advertises 
 | `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS` | other-person leg | The same shape, for a different person of the same tenant. A session is the stronger proof on a session-only host |
 | `OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY` | other-person leg | Used when the headers variable is unset. With neither, the leg records `blocked` |
 
-**The crash point.** Only on a host that serves the seams profile, `crashAfterDispatch` (a 0-based index over the turn's tool calls) ends the host's process after dispatching that call and before recording its result, so recovery runs as it would after a real crash. Elsewhere the host ignores it.
+**The crash point.** Only on a host that serves the seams profile, `crashAfterDispatch` (a 0-based index over the turn's tool calls) ends the node's execution as a crash would, after dispatching that call and before recording its result. The host then recovers the run through the same path it takes for an execution whose worker died. Elsewhere the host ignores it. Ending the process is one way to do this; a host MAY simulate the crash in-process, provided that:
+
+- nothing carries over: the abandoned execution's in-memory state (the tool-loop transcript, pending results, caches) is discarded, and the recovering execution reads only what was durably recorded before the crash point;
+- the abandoned execution stops dead: no further event, no late tool result and no terminal event;
+- recovery runs through the host's ordinary reclaim path, never a branch that only the seam reaches, and the call at the index really was dispatched (for `conformance_write`, its POST went out) with its result unrecorded.
 
 ## The tableStorage schema probe fixture (storage.md)
 

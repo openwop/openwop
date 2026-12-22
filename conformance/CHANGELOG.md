@@ -1,3 +1,7 @@
+## [2.51.6] — 2026-12-22 — Tool-turn crash point may be simulated
+
+- **`crashAfterDispatch` is defined by what recovery sees, not by a process exit.** `fixtures.md` §"The tool-turn fixture" lets a host end the node's execution in-process on three conditions: the abandoned execution's in-memory state is discarded and recovery reads only the durable record; the abandoned execution emits nothing further; and recovery runs through the host's ordinary dead-worker reclaim path with the indexed call really dispatched. No scenario behaviour changes. Ruled on openwop-app's question.
+
 ## [2.51.5] — 2026-12-22 — Clarification bound leg covers limits up to 8
 
 - **The `v2-tool-clarification` bound leg drives limits up to 8.** It answers `limit + 1` clarify rounds and checks that at most `limit` clarification interrupts were raised; before this it capped at 3, so openwop-app's advertised limit of 5 recorded the leg `inapplicable`. The leg's timeout scales with the cap.

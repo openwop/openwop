@@ -14008,7 +14008,7 @@
     {
       "id": "openwop.it.v2-tool-turn-recovery.a-non-deterministic-write-in-doubt-fails-tool-outcome-unknown-and-no-recorded-ca",
       "file": "v2-tool-turn-recovery.test.ts",
-      "line": 47,
+      "line": 49,
       "title": "a non-deterministic write in doubt fails tool_outcome_unknown and no recorded call repeats",
       "explicitId": "openwop.requirement.0256.turn-recovery",
       "citations": [
@@ -14022,7 +14022,7 @@
     {
       "id": "openwop.it.v2-tool-turn-recovery.a-deterministic-call-in-doubt-re-runs-and-the-turn-completes-with-one-write",
       "file": "v2-tool-turn-recovery.test.ts",
-      "line": 56,
+      "line": 58,
       "title": "a deterministic call in doubt re-runs and the turn completes with one write",
       "explicitId": "openwop.requirement.0256.turn-recovery",
       "citations": [

@@ -5,9 +5,11 @@
  * `spec/v2/facets/toolHooks.schema.json`).
  *
  * The crash is caused through a seam: the fixture's `crashAfterDispatch` input
- * asks a host serving the seams profile to end its process after dispatching
- * that tool call and before recording its result. What the suite judges is on
- * the wire: the run's log and the write receiver.
+ * asks a host serving the seams profile to end the node's execution as a crash
+ * would, after dispatching that tool call and before recording its result, and
+ * to recover through the path it takes for a dead worker (fixtures.md §"The
+ * tool-turn fixture": an in-process simulation is allowed on three conditions).
+ * What the suite judges is on the wire: the run's log and the write receiver.
  *   in-doubt   crash after the write (non-deterministic) → the node fails
  *              `tool_outcome_unknown`, the recorded read is not called again,
  *              and the write does not run twice
