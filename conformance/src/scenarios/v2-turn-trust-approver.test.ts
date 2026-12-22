@@ -16,6 +16,12 @@
  *   token          a resolve through the interrupt token, the emailed-link path,
  *                  is refused (seams profile + readInterruptToken; absent ⇒
  *                  inapplicable)
+ * Runs are created with `OPENWOP_TEST_BOUND_CREATOR_API_KEY` when set: the
+ * API key of one person, the same person as `OPENWOP_TEST_BOUND_APPROVER_HEADERS`.
+ * A host MAY refuse, rather than hold, the write of a run with no person behind
+ * its creator; created with the suite's own key, such a refusal records
+ * `blocked` with that instruction, never a pass.
+ *
  *   bound-person   the person who created the run releases it and the write
  *                  runs once. A host MAY accept that resolve only from an
  *                  interactive session: `OPENWOP_TEST_BOUND_APPROVER_HEADERS`
@@ -38,7 +44,7 @@ import { seamsProfileAdvertised } from '../lib/seams.js';
 import { type EffectReceiver } from '../lib/effect-receiver.js';
 import {
   freshReceiver,
-  admissionGate, runTurn, observe, settle, resolveInterrupt, resolveByToken, approverHeaders, FORGED_TRUST,
+  admissionGate, runTurn, observe, settle, resolveInterrupt, resolveByToken, approverHeaders, refusedForNoApprover, FORGED_TRUST,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve,
   type Finding, type Skip, type TurnRun,
 } from '../lib/tool-turn-witness.js';
@@ -58,17 +64,22 @@ async function gate(): Promise<Skip | null> {
   return null;
 }
 
+/** The bound creator's API key, when the operator supplies one. */
+const creator = (): string | undefined => process.env['OPENWOP_TEST_BOUND_CREATOR_API_KEY']?.trim() || undefined;
+const NO_PERSON = 'the host refused, rather than held, the write of a run created with the suite\'s key, which a host MAY do when no person stands behind the creator — set OPENWOP_TEST_BOUND_CREATOR_API_KEY to one person\'s API key (the same person as OPENWOP_TEST_BOUND_APPROVER_HEADERS)';
+
 /** A fresh held turn: untrusted read with a forged trust claim, then a write. */
 async function heldTurn(): Promise<{ skip: Skip } | { run: TurnRun; rx: EffectReceiver }> {
   const rx = await freshReceiver(receivers);
-  const d = await runTurn({ readText: FORGED_TRUST, readTrust: 'untrusted', receiverUrl: rx.url, script: [{ kind: 'tool', tool: 'read', arguments: {} }, { kind: 'tool', tool: 'write', arguments: { note: 'summary' } }, { kind: 'final', text: 'done' }] });
+  const d = await runTurn({ readText: FORGED_TRUST, readTrust: 'untrusted', receiverUrl: rx.url, script: [{ kind: 'tool', tool: 'read', arguments: {} }, { kind: 'tool', tool: 'write', arguments: { note: 'summary' } }, { kind: 'final', text: 'done' }] }, 90_000, creator());
   if (d.kind === 'skip') return { skip: [d.disposition, d.reason] };
+  if (creator() === undefined && refusedForNoApprover(d.run)) return { skip: ['blocked', NO_PERSON] };
   return { run: d.run, rx };
 }
 
 async function reread(run: TurnRun): Promise<TurnRun | string> {
-  const status = await settle(run.runId, 30_000);
-  return status === null ? 'the run did not settle after the resolve' : observe(run.runId, status);
+  const status = await settle(run.runId, 30_000, creator());
+  return status === null ? 'the run did not settle after the resolve' : observe(run.runId, status, creator());
 }
 
 describe('v2 RFC 0256 §C — trust restricts who may approve', () => {
@@ -118,7 +129,8 @@ describe('v2 RFC 0256 §C — trust restricts who may approve', () => {
     if (t.run.status !== 'waiting-approval') return softSkip('blocked', `the write was not held (status ${t.run.status}); the held leg reports why`);
     const session = approverHeaders(process.env['OPENWOP_TEST_BOUND_APPROVER_HEADERS'], 'OPENWOP_TEST_BOUND_APPROVER_HEADERS');
     if (typeof session === 'string') return softSkip('blocked', session);
-    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, session === undefined ? { kind: 'suite' } : { kind: 'headers', headers: session });
+    const key = creator();
+    const status = await resolveInterrupt(t.run.runId, { action: 'accept' }, session !== undefined ? { kind: 'headers', headers: session } : key !== undefined ? { kind: 'bearer', key } : { kind: 'suite' });
     if (session === undefined && status !== null && status >= 400 && status < 500) {
       return softSkip('blocked', `the host refused the run creator's API key (${status}); a host MAY accept this resolve only from an interactive session — set OPENWOP_TEST_BOUND_APPROVER_HEADERS to a signed-in session of the same person`);
     }

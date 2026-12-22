@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.3] — 2026-12-21 — Trust-approver runs created by a person
+
+- **A held untrusted call with no person behind its creator is refused, never executed.** The `aiProviders.toolAdmission` description says so; `v2-turn-trust-approver` creates its runs with `OPENWOP_TEST_BOUND_CREATOR_API_KEY` when set, and records such a refusal `blocked` when not.
+
 ## [2.51.2] — 2026-12-21 — Session approvers for untrusted tool turns
 
 - **A host MAY accept a held untrusted approval only from an interactive session.** The `aiProviders.toolAdmission` description says so, and the trust-approver legs take a signed-in session through new operator env vars; a refused API key on the bound-person leg records `blocked`, not a failure.

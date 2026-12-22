@@ -14189,7 +14189,7 @@
     {
       "id": "openwop.it.v2-turn-trust-approver.a-write-after-an-untrusted-read-is-held-and-a-forged-trust-claim-does-not-lift-i",
       "file": "v2-turn-trust-approver.test.ts",
-      "line": 75,
+      "line": 86,
       "title": "a write after an untrusted read is held, and a forged trust claim does not lift it",
       "explicitId": null,
       "citations": []
@@ -14197,7 +14197,7 @@
     {
       "id": "openwop.it.v2-turn-trust-approver.another-principal-of-the-same-tenant-cannot-resolve-the-gate",
       "file": "v2-turn-trust-approver.test.ts",
-      "line": 83,
+      "line": 94,
       "title": "another principal of the same tenant cannot resolve the gate",
       "explicitId": null,
       "citations": []
@@ -14205,7 +14205,7 @@
     {
       "id": "openwop.it.v2-turn-trust-approver.the-interrupt-token-the-emailed-link-path-cannot-resolve-the-gate",
       "file": "v2-turn-trust-approver.test.ts",
-      "line": 99,
+      "line": 110,
       "title": "the interrupt token, the emailed-link path, cannot resolve the gate",
       "explicitId": null,
       "citations": []
@@ -14213,7 +14213,7 @@
     {
       "id": "openwop.it.v2-turn-trust-approver.the-bound-authenticated-person-releases-the-write-which-runs-once",
       "file": "v2-turn-trust-approver.test.ts",
-      "line": 113,
+      "line": 124,
       "title": "the bound authenticated person releases the write, which runs once",
       "explicitId": null,
       "citations": []

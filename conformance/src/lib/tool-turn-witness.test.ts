@@ -11,7 +11,7 @@
 
 import { describe, it, expect } from 'vitest';
 import {
-  READ_TOOL, WRITE_TOOL, TOOL_CALLED, TOOL_RETURNED, approverHeaders,
+  READ_TOOL, WRITE_TOOL, TOOL_CALLED, TOOL_RETURNED, approverHeaders, refusedForNoApprover,
   judgeAdmissionShape, judgeTruncated, judgeInlineText, judgeArgsBeforeGates, judgeUnknownName, judgeRefusalNotRetried,
   judgeHeld, judgeRefusedResolve, judgeBoundResolve, judgeReplayed, judgeRecoveryInDoubt, judgeRecoveryRerun,
   judgeClarification, judgeClarificationBound, judgeProviderSuppressed,
@@ -124,6 +124,14 @@ describe('approver headers (§C session approvers)', () => {
     expect(typeof approverHeaders('{}', 'X')).toBe('string');
     expect(typeof approverHeaders('{"Cookie":1}', 'X')).toBe('string');
     expect(typeof approverHeaders('["a"]', 'X')).toBe('string');
+  });
+});
+
+describe('refused for no approver (§C)', () => {
+  it('names a refused write, not a held or executed one', () => {
+    expect(refusedForNoApprover(run({ admissions: [{ channel: 'tool', outcome: 'executed', tool: READ_TOOL }, { channel: 'tool', outcome: 'refused', tool: WRITE_TOOL }] }))).toBe(true);
+    expect(refusedForNoApprover(run({ admissions: [{ channel: 'tool', outcome: 'executed', tool: WRITE_TOOL }] }))).toBe(false);
+    expect(refusedForNoApprover(run({ status: 'waiting-approval', admissions: [{ channel: 'tool', outcome: 'refused', tool: WRITE_TOOL }] }))).toBe(false);
   });
 });
 

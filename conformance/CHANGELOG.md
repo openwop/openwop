@@ -1,3 +1,7 @@
+## [2.51.3] — 2026-12-21 — Trust-approver runs created by a person
+
+- **`v2-turn-trust-approver` creates, reads and approves its runs as one person.** `OPENWOP_TEST_BOUND_CREATOR_API_KEY` is that person's API key (the same person as `OPENWOP_TEST_BOUND_APPROVER_HEADERS`). Created with the suite's own key, a host that refuses the write because no person stands behind the creator records the leg `blocked` with that instruction, not a failure; the rest of the suite keeps its principal. Reported by openwop-app on its phase-2b run.
+
 ## [2.51.2] — 2026-12-21 — Session approvers for untrusted tool turns
 
 - **`v2-turn-trust-approver` authenticates approvers as sessions when the operator supplies them.** `OPENWOP_TEST_BOUND_APPROVER_HEADERS` and `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS` take a JSON object of headers (a session cookie and any CSRF header) sent verbatim with no default credential. Without a session, a host that refuses the run creator's own API key records the bound-person leg `blocked`. API keys and the interrupt token stay in the must-be-refused legs. Contract: `fixtures.md` §"The tool-turn fixture". Ruled on openwop-app's report that it accepts the approval only from a signed-in session.

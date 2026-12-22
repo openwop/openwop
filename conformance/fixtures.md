@@ -997,7 +997,8 @@ For `v2-tool-catalog-annotations`' unclassified-MCP leg, a host that advertises 
 
 | Variable | Used by | Value |
 |---|---|---|
-| `OPENWOP_TEST_BOUND_APPROVER_HEADERS` | bound-person leg | A JSON object of headers for a signed-in session of the same person whose API key created the run, such as `{"Cookie": "…"}` plus any CSRF header. Unset, the suite presents its own API key; a refusal of that key records `blocked` |
+| `OPENWOP_TEST_BOUND_CREATOR_API_KEY` | every trust-approver leg | One person's API key; the legs create and read their runs with it. A host MAY refuse, rather than hold, the write of a run with no person behind its creator; with this unset, such a refusal records `blocked` |
+| `OPENWOP_TEST_BOUND_APPROVER_HEADERS` | bound-person leg | A JSON object of headers for a signed-in session of the same person whose API key created the run, such as `{"Cookie": "…"}` plus any CSRF header. Unset, the suite presents the creator's API key; a refusal of that key records `blocked` |
 | `OPENWOP_TEST_SECOND_PRINCIPAL_HEADERS` | other-person leg | The same shape, for a different person of the same tenant. A session is the stronger proof on a session-only host |
 | `OPENWOP_TEST_SECOND_PRINCIPAL_API_KEY` | other-person leg | Used when the headers variable is unset. With neither, the leg records `blocked` |
 
