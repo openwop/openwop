@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.6] — 2026-12-22 — Tool-turn crash point may be simulated
+
+- **A host MAY simulate the tool-turn crash point in-process.** The `conformance-tool-turn` contract now says what `crashAfterDispatch` must preserve: no in-memory carry-over, a dead stop, and recovery through the host's ordinary reclaim path.
+
 ## [2.51.5] — 2026-12-22 — Clarification bound leg covers limits up to 8
 
 - **`v2-tool-clarification` witnesses a `limits.clarificationRounds` of up to 8.** The bound leg drove only limits of 3 or less, so a host advertising 5 recorded it inapplicable.
