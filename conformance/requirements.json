@@ -3,10 +3,10 @@
   "generatedFrom": "src/scenarios/*.test.ts",
   "counts": {
     "files": 331,
-    "tests": 1281,
-    "withStableId": 1281,
+    "tests": 1285,
+    "withStableId": 1285,
     "interpolatedTitles": 0,
-    "explicitIds": 1245
+    "explicitIds": 1249
   },
   "records": [
     {
@@ -17868,6 +17868,60 @@
       ]
     },
     {
+      "id": "openwop.it.frontend-plugin-schemas.a-signed-frontend-plugin-version-manifest-validates-kind-uiplugins-no-runtime",
+      "file": "frontend-plugin-schemas.test.ts",
+      "line": 231,
+      "title": "a signed frontend-plugin version manifest validates (kind + uiPlugins, no runtime)",
+      "explicitId": "openwop.it.frontend-plugin-schemas.a-signed-frontend-plugin-version-manifest-validates-kind-uiplugins-no-runtime",
+      "citations": [
+        {
+          "section": "packs.md §Front-end plugin packs",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.frontend-plugin-schemas.a-frontend-plugin-version-manifest-carrying-runtime-is-rejected",
+      "file": "frontend-plugin-schemas.test.ts",
+      "line": 239,
+      "title": "a frontend-plugin version manifest carrying `runtime` is rejected",
+      "explicitId": "openwop.it.frontend-plugin-schemas.a-frontend-plugin-version-manifest-carrying-runtime-is-rejected",
+      "citations": [
+        {
+          "section": "registry-version-manifest.schema.json §allOf",
+          "requirement": "frontend-plugin is a declarative kind: a version manifest MUST NOT carry runtime"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.frontend-plugin-schemas.a-version-manifest-uiplugins-entry-is-held-to-the-bare-manifest-shape",
+      "file": "frontend-plugin-schemas.test.ts",
+      "line": 248,
+      "title": "a version manifest uiPlugins[] entry is held to the bare manifest shape",
+      "explicitId": "openwop.it.frontend-plugin-schemas.a-version-manifest-uiplugins-entry-is-held-to-the-bare-manifest-shape",
+      "citations": [
+        {
+          "section": "registry-version-manifest.schema.json §uiPlugins",
+          "requirement": "uiPlugins on a version manifest references the bare manifest: a hostApi outside the allowlist or a traversing entry MUST NOT validate"
+        }
+      ]
+    },
+    {
+      "id": "openwop.it.frontend-plugin-schemas.a-signed-bare-frontend-plugin-manifest-validates-signing-seat-as-on-every-bare-m",
+      "file": "frontend-plugin-schemas.test.ts",
+      "line": 258,
+      "title": "a signed bare frontend-plugin manifest validates (signing seat, as on every bare manifest kind)",
+      "explicitId": "openwop.it.frontend-plugin-schemas.a-signed-bare-frontend-plugin-manifest-validates-signing-seat-as-on-every-bare-m",
+      "citations": [
+        {
+          "section": "packs.md §Signing",
+          "requirement": null,
+          "interpolated": true
+        }
+      ]
+    },
+    {
       "id": "openwop.it.locale-key-grammar.extended-bcp-47-keys-validate-at-every-locale-site-v1-and-v2",
       "file": "locale-key-grammar.test.ts",
       "line": 147,
@@ -22299,7 +22353,7 @@
     {
       "id": "openwop.it.v2-one-signing-scheme.fragmentnode-config-is-open-exactly-as-the-workflownode-config-it-expands-into-a",
       "file": "v2-one-signing-scheme.test.ts",
-      "line": 90,
+      "line": 91,
       "title": "FragmentNode.config is open exactly as the WorkflowNode.config it expands into, and keeps its documented subChainRef key",
       "explicitId": "openwop.requirement.0177.chain-fragment-config-open",
       "citations": [

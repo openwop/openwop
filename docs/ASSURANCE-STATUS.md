@@ -41,7 +41,7 @@ Source: `INTEROP-MATRIX.md`. A host from a different organization publishes vali
 
 ## Versions
 
-Source: `conformance/package.json, CHANGELOG.md`. Conformance suite **2.51.6**; corpus release **2.51.6** (2026-12-22).
+Source: `conformance/package.json, CHANGELOG.md`. Conformance suite **2.51.7**; corpus release **2.51.7** (2026-12-29).
 
 ## Open Critical / High program risks
 

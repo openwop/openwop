@@ -4,7 +4,7 @@
     "schemas/v2/**/*.json",
     "spec/v2/path-manifest.json"
   ],
-  "release": "2.51.6",
+  "release": "2.51.7",
   "kinds": {
     "union": [
       "channel",
@@ -18,7 +18,7 @@
       "type"
     ]
   },
-  "count": 9049,
+  "count": 9059,
   "surfaces": [
     "schemas/v2/a2a-task-state.schema.json#/contextId|type|string",
     "schemas/v2/a2a-task-state.schema.json#/interruptKind|enum-member|\"approval\"",
@@ -5533,6 +5533,13 @@
     "schemas/v2/frontend-plugin-manifest.schema.json#/kind|type|string",
     "schemas/v2/frontend-plugin-manifest.schema.json#/license|type|string",
     "schemas/v2/frontend-plugin-manifest.schema.json#/name|type|string",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing/scheme|enum-member|\"ed25519-canonical-json\"",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|closed|true",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|property|keyId",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|property|scheme",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|required|keyId",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|required|scheme",
+    "schemas/v2/frontend-plugin-manifest.schema.json#/signing|type|object",
     "schemas/v2/frontend-plugin-manifest.schema.json#/uiPlugins/[]/canvasTypes/[]|type|string",
     "schemas/v2/frontend-plugin-manifest.schema.json#/uiPlugins/[]/canvasTypes|type|array",
     "schemas/v2/frontend-plugin-manifest.schema.json#/uiPlugins/[]/connectSrc/[]|type|string",
@@ -5573,6 +5580,7 @@
     "schemas/v2/frontend-plugin-manifest.schema.json#|property|license",
     "schemas/v2/frontend-plugin-manifest.schema.json#|property|name",
     "schemas/v2/frontend-plugin-manifest.schema.json#|property|runtime",
+    "schemas/v2/frontend-plugin-manifest.schema.json#|property|signing",
     "schemas/v2/frontend-plugin-manifest.schema.json#|property|uiPlugins",
     "schemas/v2/frontend-plugin-manifest.schema.json#|property|version",
     "schemas/v2/frontend-plugin-manifest.schema.json#|required|engines",
@@ -7041,6 +7049,7 @@
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"card\"",
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"connection\"",
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"form-content\"",
+    "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"frontend-plugin\"",
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"node\"",
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"prompt\"",
     "schemas/v2/registry-version-manifest.schema.json#/kind|enum-member|\"workflow-chain\"",
@@ -7106,6 +7115,7 @@
     "schemas/v2/registry-version-manifest.schema.json#|property|supersededBy",
     "schemas/v2/registry-version-manifest.schema.json#|property|tarballUrl",
     "schemas/v2/registry-version-manifest.schema.json#|property|templates",
+    "schemas/v2/registry-version-manifest.schema.json#|property|uiPlugins",
     "schemas/v2/registry-version-manifest.schema.json#|property|version",
     "schemas/v2/registry-version-manifest.schema.json#|property|versionDeprecated",
     "schemas/v2/registry-version-manifest.schema.json#|property|yanked",
