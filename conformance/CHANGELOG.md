@@ -1,3 +1,7 @@
+## [2.51.7] — 2026-12-29 — Registries can publish front-end plugin packs
+
+- **Four corpus legs for the front-end plugin version manifest.** `frontend-plugin-schemas` checks that a signed `frontend-plugin` version manifest validates, that one carrying `runtime` or a non-conforming `uiPlugins[]` entry does not, and that a signed bare manifest validates; `v2-one-signing-scheme` now covers `frontend-plugin-manifest` too. No host scenario changes.
+
 ## [2.51.6] — 2026-12-22 — Tool-turn crash point may be simulated
 
 - **`crashAfterDispatch` is defined by what recovery sees, not by a process exit.** `fixtures.md` §"The tool-turn fixture" lets a host end the node's execution in-process on three conditions: the abandoned execution's in-memory state is discarded and recovery reads only the durable record; the abandoned execution emits nothing further; and recovery runs through the host's ordinary dead-worker reclaim path with the indexed call really dispatched. No scenario behaviour changes. Ruled on openwop-app's question.

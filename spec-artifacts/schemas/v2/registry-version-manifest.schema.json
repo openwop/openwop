@@ -13,7 +13,7 @@
   ],
   "allOf": [
     {
-      "$comment": "RFC 0107 — runtime is required for EXECUTABLE kinds (node, or kind absent) and MUST be absent for DECLARATIVE kinds (artifact-type, connection, workflow-chain, prompt, card, form-content). NOTE: the chat-card-pack kind string is `card` per RFC 0071 (corrected 2026-06-23; an earlier RFC 0107 draft said `chat-card`). `form-content` added by RFC 0137.",
+      "$comment": "RFC 0107 — runtime is required for EXECUTABLE kinds (node, or kind absent) and MUST be absent for DECLARATIVE kinds (artifact-type, connection, workflow-chain, prompt, card, form-content, frontend-plugin). NOTE: the chat-card-pack kind string is `card` per RFC 0071 (corrected 2026-06-23; an earlier RFC 0107 draft said `chat-card`). `form-content` added by RFC 0137. `frontend-plugin` (RFC 0117) added 2026-12-29: its bare manifest already forbade `runtime`.",
       "if": {
         "properties": {
           "kind": {
@@ -23,7 +23,8 @@
               "workflow-chain",
               "prompt",
               "card",
-              "form-content"
+              "form-content",
+              "frontend-plugin"
             ]
           }
         },
@@ -107,10 +108,11 @@
         "workflow-chain",
         "prompt",
         "card",
-        "form-content"
+        "form-content",
+        "frontend-plugin"
       ],
       "default": "node",
-      "description": "Pack-kind discriminator (RFC 0107). ABSENT ≡ `node` (the original, executable kind — backward compatible). Executable kinds (`node`) carry `runtime` + `nodes[]`/`agents[]`. DECLARATIVE kinds carry their own payload and NO `runtime`: `artifact-type` → `artifactTypes[]` (RFC 0075); `connection` → `provider` (RFC 0095); `workflow-chain` → `chains[]` (RFC 0013); `prompt` → `prompts[]`; `card` → `cards[]` (the chat-card pack, RFC 0071 — kind string is `card`, NOT `chat-card`; an earlier RFC 0107 draft used `chat-card`, corrected 2026-06-23); `form-content` → `templates[]` (RFC 0137). A manifest MUST declare the content of exactly one kind; mixing is rejected with `pack_kind_invalid`. The registry's runtime-support check on `runtime.language` applies to executable kinds only and MUST be skipped for declarative kinds (re-homed from v1 `node-packs.md` §\"Manifest format\" and `registry-operations.md` §\"Validation flow\" check 7 by RFC 0266)."
+      "description": "Pack-kind discriminator (RFC 0107). ABSENT ≡ `node` (the original, executable kind — backward compatible). Executable kinds (`node`) carry `runtime` + `nodes[]`/`agents[]`. DECLARATIVE kinds carry their own payload and NO `runtime`: `artifact-type` → `artifactTypes[]` (RFC 0075); `connection` → `provider` (RFC 0095); `workflow-chain` → `chains[]` (RFC 0013); `prompt` → `prompts[]`; `card` → `cards[]` (the chat-card pack, RFC 0071 — kind string is `card`, NOT `chat-card`; an earlier RFC 0107 draft used `chat-card`, corrected 2026-06-23); `form-content` → `templates[]` (RFC 0137); `frontend-plugin` → `uiPlugins[]` (RFC 0117). A manifest MUST declare the content of exactly one kind; mixing is rejected with `pack_kind_invalid`. The registry's runtime-support check on `runtime.language` applies to executable kinds only and MUST be skipped for declarative kinds (re-homed from v1 `node-packs.md` §\"Manifest format\" and `registry-operations.md` §\"Validation flow\" check 7 by RFC 0266)."
     },
     "artifactTypes": {
       "type": "array",
@@ -156,6 +158,10 @@
         "type": "object",
         "additionalProperties": true
       }
+    },
+    "uiPlugins": {
+      "$ref": "frontend-plugin-manifest.schema.json#/properties/uiPlugins",
+      "description": "Present iff `kind == \"frontend-plugin\"` (RFC 0117). The plugin entries the pack supplies, byte-for-byte the bare manifest's `uiPlugins[]` (`pluginId`, `surface`, `entry`, `hostApi`, optional `canvasTypes` and `connectSrc`). Referenced, not carried loosely: `hostApi` and `connectSrc` are what a registry reviews before publication, and a host reads them to build each plugin's allowlist and egress policy (`spec/v2/core/packs.md` §\"Front-end plugin packs\")."
     },
     "runtime": {
       "$ref": "node-pack-manifest.schema.json#/$defs/Runtime",

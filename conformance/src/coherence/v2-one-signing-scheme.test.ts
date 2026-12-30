@@ -62,7 +62,8 @@ describe('v2-one-signing-scheme (RFC 0177 §C.3)', () => {
   it('every bare *-pack-manifest carries the same closed { keyId, scheme } signing block, and none keeps the v1 one', () => {
     if (V1_DIR === null) return softSkip('inapplicable', 'not a spec checkout');
     const dir = join(SCHEMAS_DIR, 'v2');
-    const files = readdirSync(dir).filter((f) => f.endsWith('-pack-manifest.schema.json'));
+    // frontend-plugin-manifest is a bare manifest too; its name lacks the `-pack-` infix.
+    const files = readdirSync(dir).filter((f) => f.endsWith('-pack-manifest.schema.json') || f === 'frontend-plugin-manifest.schema.json');
     expect(files.length, req(BARE_ID, SECTION, 'schemas/v2/ MUST hold the bare pack-manifest schemas this rule covers')).toBeGreaterThanOrEqual(7);
     for (const f of files) {
       const schema = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { properties?: { signing?: SigningSchema & { $ref?: string } }; $defs?: Record<string, SigningSchema>; required?: string[] };

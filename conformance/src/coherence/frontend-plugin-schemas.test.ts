@@ -15,11 +15,11 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { SCHEMAS_DIR, V1_DIR } from '../lib/paths.js';
+import { SCHEMAS_DIR, SCHEMAS_V2_DIR, V1_DIR } from '../lib/paths.js';
 import { req } from '../lib/requirement-ids.js';
 import { softSkip } from '../lib/soft-skip.js';
 
@@ -187,5 +187,79 @@ describe('ui-plugin/1 message: schema layer (always-on, server-free)', () => {
         req('openwop.it.frontend-plugin-schemas.no-credential-bearing-field-is-admitted-on-the-envelope-frontend-plugin-no-byok', 'frontend-plugin-packs.md', `frontend-plugin-no-byok — a credential-named envelope field ("${leak}") MUST NOT validate (additionalProperties:false)`),
       ).toBe(false);
     }
+  });
+});
+
+/**
+ * The v2 serving contract admits the kind (RFC 0117 + `packs.md` §"Front-end
+ * plugin packs"). Until 2.51.7 `registry-version-manifest` had no
+ * `frontend-plugin` in its `kind` enum and no `uiPlugins` property, so a
+ * signed front-end plugin pack validated as a bare manifest and was then
+ * refused at publication. And `frontend-plugin-manifest` had no `signing`
+ * seat, so the signed `pack.json` inside the tarball failed its own schema.
+ */
+describe('frontend-plugin version manifest: v2 registry schema layer (always-on, server-free)', () => {
+  /** Every v2 schema registered by `$id`, so the cross-file `$ref`s resolve. */
+  function v2Validator(id: string): () => ValidateFunction {
+    let fn: ValidateFunction | undefined;
+    return () => {
+      if (fn === undefined) {
+        const ajv = new Ajv2020({ allErrors: true, strict: false });
+        addFormats(ajv);
+        for (const f of readdirSync(SCHEMAS_V2_DIR).filter((x) => x.endsWith('.schema.json')).sort()) {
+          const s = JSON.parse(readFileSync(join(SCHEMAS_V2_DIR, f), 'utf8')) as { $id?: string };
+          ajv.addSchema(s, s.$id ?? f);
+        }
+        fn = ajv.getSchema(`https://openwop.dev/spec/v2/${id}.schema.json`);
+        if (fn === undefined) throw new Error(`schemas/v2/${id}.schema.json did not compile`);
+      }
+      return fn;
+    };
+  }
+  const versionManifest = v2Validator('registry-version-manifest');
+  const bareManifest = v2Validator('frontend-plugin-manifest');
+  const signing = { keyId: 'openwop-team-1', scheme: 'ed25519-canonical-json' };
+  function servedManifest(): Record<string, unknown> {
+    return {
+      ...validManifest(),
+      engines: { openwop: '>=1.1.0 <3.0.0' },
+      signing,
+      integrity: 'sha256-AAAA',
+    };
+  }
+
+  it('a signed frontend-plugin version manifest validates (kind + uiPlugins, no runtime)', () => {
+    if (V1_DIR === null) return softSkip('inapplicable', NOT_A_CHECKOUT);
+    expect(
+      versionManifest()(servedManifest()),
+      req('openwop.it.frontend-plugin-schemas.a-signed-frontend-plugin-version-manifest-validates-kind-uiplugins-no-runtime', 'packs.md §Front-end plugin packs', `registry-version-manifest MUST admit kind "frontend-plugin" with uiPlugins[] (RFC 0117). Errors: ${JSON.stringify(versionManifest().errors)}`),
+    ).toBe(true);
+  });
+
+  it('a frontend-plugin version manifest carrying `runtime` is rejected', () => {
+    if (V1_DIR === null) return softSkip('inapplicable', NOT_A_CHECKOUT);
+    const m = { ...servedManifest(), runtime: { language: 'javascript', entry: 'index.mjs' } };
+    expect(
+      versionManifest()(m),
+      req('openwop.it.frontend-plugin-schemas.a-frontend-plugin-version-manifest-carrying-runtime-is-rejected', 'registry-version-manifest.schema.json §allOf', 'frontend-plugin is a declarative kind: a version manifest MUST NOT carry runtime'),
+    ).toBe(false);
+  });
+
+  it('a version manifest uiPlugins[] entry is held to the bare manifest shape', () => {
+    if (V1_DIR === null) return softSkip('inapplicable', NOT_A_CHECKOUT);
+    const outside = { ...servedManifest(), uiPlugins: [{ pluginId: 'p', surface: 'artifact-viewer', entry: 'ui/p.mjs', hostApi: ['secrets.read'] }] };
+    const traversal = { ...servedManifest(), uiPlugins: [{ pluginId: 'p', surface: 'artifact-viewer', entry: '../p.mjs', hostApi: ['artifact.read'] }] };
+    expect(
+      versionManifest()(outside) || versionManifest()(traversal),
+      req('openwop.it.frontend-plugin-schemas.a-version-manifest-uiplugins-entry-is-held-to-the-bare-manifest-shape', 'registry-version-manifest.schema.json §uiPlugins', 'uiPlugins on a version manifest references the bare manifest: a hostApi outside the allowlist or a traversing entry MUST NOT validate'),
+    ).toBe(false);
+  });
+
+  it('a signed bare frontend-plugin manifest validates (signing seat, as on every bare manifest kind)', () => {
+    if (V1_DIR === null) return softSkip('inapplicable', NOT_A_CHECKOUT);
+    expect(
+      bareManifest()({ ...validManifest(), signing }),
+      req('openwop.it.frontend-plugin-schemas.a-signed-bare-frontend-plugin-manifest-validates-signing-seat-as-on-every-bare-m', 'packs.md §Signing', `the pack.json inside a signed tarball carries signing { keyId, scheme }; it MUST validate. Errors: ${JSON.stringify(bareManifest().errors)}`),
+    ).toBe(true);
   });
 });

@@ -1,12 +1,12 @@
 {
   "_comment": "Provenance of @openwop/spec-artifacts (RFC 0168 §D.2). files: SHA-256 per file; the conformance suite compares the installed peer against dist/spec-artifacts.lock.json at start.",
   "package": "@openwop/spec-artifacts",
-  "version": "2.51.6",
-  "corpusTag": "v2.51.6",
+  "version": "2.51.7",
+  "corpusTag": "v2.51.7",
   "files": {
-    "api/seams-v2.yaml": "c78e0456a56c7108686f2c70434e72ecb86daeb9a9549fffd9b7168f8ed5b430",
-    "api/v2/asyncapi.yaml": "7a888ec6cee64b288aa03c120605411b3b140b98328133b0cede45309427956d",
-    "api/v2/openapi.yaml": "b658881563f461d76166990087be961ebc58693d3b35c9779aa3be6f21b6bcdf",
+    "api/seams-v2.yaml": "efe24cf9c1d0943d1ed3ad6460562ad37c812c92ecc2569998e3c1b62285f3dd",
+    "api/v2/asyncapi.yaml": "4d42ec06fd21041ad45e216f3cded7e69dc7c44a459e8ea2971fa5925dba5e2d",
+    "api/v2/openapi.yaml": "4ae0f3b41a2a423f845812e34af6c01eecaea4b11dcfa654121a1369f61c72c6",
     "api/v2/redocly.yaml": "1e66b60e6118ad11a823bb620678be464d99dfe50a40e3e6f93ec9429b88b34c",
     "schemas/v2/a2a-task-state.schema.json": "bf8629f9bdd888ff47c68688f33c45afb501d7422314d4d0190a275afc0095bd",
     "schemas/v2/agent-deployment-transition.schema.json": "fe2d56f9d8ccb5503c94f1f4dff8af5a7286cc304802b089d42d665ddefcf111",
@@ -47,7 +47,7 @@
     "schemas/v2/eval-summary.schema.json": "d07f4d116c5410997a81d0bc5387545fb61933a6333c360a26ab8a71c749336b",
     "schemas/v2/export-bundle.schema.json": "a9c210f2ef1586785a7ffa7fbc5a0e51662556709e8388a04958b80b31ca1d9a",
     "schemas/v2/form-content-pack-manifest.schema.json": "20ccd3c95d6c6180556e16f468f5d5c933f09a3f9bad8ab915de17231eddec2f",
-    "schemas/v2/frontend-plugin-manifest.schema.json": "20355330e26484c5175509e87c1b481346db563473625387206c36f612a98315",
+    "schemas/v2/frontend-plugin-manifest.schema.json": "73f45310f222c3a094e5ba25ed60ca75388710f899d0fca032b14b41ebce4725",
     "schemas/v2/goal.schema.json": "ce25cf5a591d7f4dc3f22002957c916b0a28983494abcdd83b4f821e303d2b97",
     "schemas/v2/heartbeat-evaluated.schema.json": "e2fa7ce5bcd8eb5e7dcb95b158da47b791ef95de14b9164feb1ef62b3ba9433e",
     "schemas/v2/heartbeat-state-changed.schema.json": "c6ccb787a4b3080237282c39027f99c74e78de455c6c46adae26d643cbcd927c",
@@ -74,7 +74,7 @@
     "schemas/v2/proposal-revise.schema.json": "065e75cccd01fcc619e63c25f2a1775adcc24b0467689dca42462ace6bfa1146",
     "schemas/v2/proposal-submit.schema.json": "00fb91a4a76ebcee530295f5262b8b369ed024055cd29a47aa520db03a7fc6c9",
     "schemas/v2/proposal.schema.json": "b820928a6a2acb09a6d5044acd6b217268e23bbd045ee0b7f2d6c1184a3b2dc5",
-    "schemas/v2/registry-version-manifest.schema.json": "d145132a6d0ebd7cf7f3837cb64bb5cb0284c7928ffe7a6c69f3fd00f302da98",
+    "schemas/v2/registry-version-manifest.schema.json": "165580cdea2ed4f6ec31f66aa9d934ba2666b30966b02b4485d24bc3a663a77f",
     "schemas/v2/residency.schema.json": "4b8b9ac0465fd449ed1485445ef176f28ef70426c85ffa476c51063ecbbfcca6",
     "schemas/v2/run-ancestry-response.schema.json": "5e4ccf069b0d1914dc3326062af06ed80c1c7518056e1b6809aa3246ebf81add",
     "schemas/v2/run-diff-response.schema.json": "e3413491a97bde1833775674f7c1c4708f9da12e6f97ac4a806252261c1d3f4f",
@@ -239,7 +239,7 @@
     "spec/v2/facets/webhooks.schema.json": "54b576f1d150e28e1642693d846ce471c118e9c521bdf3924185305fbd1d0de4",
     "spec/v2/facets/workflowChainPacks.schema.json": "ea625ce818fbeb746478f00f31f96ee9613d538e4409c258c1bfb517acdeaba9",
     "spec/v2/facets/workspace.schema.json": "0ae6a23b16bed2c1e179d5299b866e5c76f588b3caffa12c9d5bb50392b749cf",
-    "spec/v2/gaps.json": "a8aada6cd09a94a3739fd6109486a6ebb3c368a13b5261bcd8a292cbdf995dcb",
+    "spec/v2/gaps.json": "4ddf4334d9b7ca3804e5558c0dc7caed2f10c0a025918b083095c725b1060a53",
     "spec/v2/gaps.schema.json": "c4e01ba7124a66ef45dbde8fb6ece0b0efd707e2c9b167351c15260415a87465",
     "spec/v2/generated/error-codes.md": "a956934eefd41a604118186dba7c1ab50eeab8952009d463eb1324f7bddf9b81",
     "spec/v2/harness-trust-anchors.json": "6007b92eae16a070fbc3777424efb0abfe865fda89d096963109b96282b91205",
@@ -254,11 +254,11 @@
     "spec/v2/path-manifest.json": "3720e502614f301efc7556e0bfcbfa7b7ad8a37c579256ba6bca82417a2728f1",
     "spec/v2/peer-dependency-aliases.json": "cbf62f551f9295b0ac7ba6cc0466abb153563354a57b0622f3ec6e6689cba47e",
     "spec/v2/profiles.json": "b382b261c7844798575f7c1b37c934f0da19846016a2337d883d4f5ef6e05479",
-    "spec/v2/release.json": "1f7cbf1f39405fa9e8ca4cd84309d060da1562ce960dfdec54689db8272fee7f",
+    "spec/v2/release.json": "bc7751ed811060311884364ebf94e974eceda996742338b07aa74d3a7b017591",
     "spec/v2/retention-floors.json": "c175787d44961a151e106ee5e7a849d7752d060c66af333da0e2da30fa06d9ff",
     "spec/v2/spec-gaps.json": "034a18d5c0be9d4de34f484cbb0ab501b3e1e3b65460557f763e237eb4816ab1",
     "spec/v2/spec-gaps.schema.json": "5de25f5e7fa90d8c3aa1b5dc9ef93fbde92c599a9efc70f9385bfedad8b6ff42",
-    "spec/v2/surface-baseline.json": "ef0a9c6780cd62e98bbc95a919c08f6da5b49e98d9d27ce0754508aec99ca953"
+    "spec/v2/surface-baseline.json": "b456b48a119e50c8ddd358bcc959c675173a111afa4017ba1cbd6dc4276bb923"
   },
-  "corpusCommit": "1ae485d752132b8e93117bac2c4797573356050e"
+  "corpusCommit": "69572693aa62ef2faa8fd51486d920a8875ffdb8"
 }

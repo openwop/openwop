@@ -31,6 +31,11 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.7] — 2026-12-29 — Registries can publish front-end plugin packs
+
+- **`registry-version-manifest` admits `kind: "frontend-plugin"`.** The RFC 0117 kind joins the `kind` enum as a declarative kind with no `runtime`, and the new `uiPlugins` property references the bare manifest's `uiPlugins[]`. Additive: every manifest that validated before still validates.
+- **`frontend-plugin-manifest` gets the `signing` seat.** The optional closed `{ keyId, scheme }` block every other bare manifest carries, as `packs.md` §Signing requires, so the signed `pack.json` inside a published tarball validates against its own schema.
+
 ## [2.51.6] — 2026-12-22 — Tool-turn crash point may be simulated
 
 - **A host MAY simulate the tool-turn crash point in-process.** The `conformance-tool-turn` contract now says what `crashAfterDispatch` must preserve: no in-memory carry-over, a dead stop, and recovery through the host's ordinary reclaim path.
