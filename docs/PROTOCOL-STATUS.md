@@ -21,9 +21,9 @@
 | Artifact | Version | Source | Cadence |
 |---|---|---|---|
 | Spec corpus (root) | 2.0.0 | `package.json` | names the corpus major (RFC 0266 sectionC.2); changes only at a new major |
-| Conformance suite `@openwop/openwop-conformance` | 2.51.7 | `conformance/package.json` | minor on scenario add/remove |
-| OpenAPI `info.version` | 2.51.7 | `api/v2/openapi.yaml` | the corpus tag (`spec/v2/release.json`, RFC 0172 sectionB #14) |
-| AsyncAPI `info.version` | 2.51.7 | `api/v2/asyncapi.yaml` | as above |
+| Conformance suite `@openwop/openwop-conformance` | 2.51.8 | `conformance/package.json` | minor on scenario add/remove |
+| OpenAPI `info.version` | 2.51.8 | `api/v2/openapi.yaml` | the corpus tag (`spec/v2/release.json`, RFC 0172 sectionB #14) |
+| AsyncAPI `info.version` | 2.51.8 | `api/v2/asyncapi.yaml` | as above |
 | TypeScript SDK `@openwop/openwop` (2.x, current) | 2.10.0 | openwop-sdks `sdk/typescript-v2/package.json` (via `evidence/cross-repo-manifests.json`) | v2-only; npm `latest` |
 | Python SDK `openwop-client` (2.x, current) | 2.10.0 | openwop-sdks `sdk/python-v2/pyproject.toml` | v2-only; `openwop-client>=2,<3` |
 | Go SDK `github.com/openwop/openwop-sdks/go/v2` (2.x, current) | 2.10.0 | openwop-sdks `go/v2/CHANGELOG.md` head (tag-versioned `go/v2.Y.Z`; no version file) | v2-only |
@@ -71,8 +71,8 @@
 
 | Status | Count |
 |---|---:|
-| Accepted | 255 |
-| Active | 3 |
+| Accepted | 256 |
+| Active | 2 |
 | Draft | 1 |
 | Superseded | 3 |
 
@@ -329,7 +329,7 @@
 | RFC 0253 | One v2 read that serves an installed pack's `pack.json`, so an applied `workflow-chain-pack` or `agent-pack` proposal can be byte-compared | Accepted |
 | RFC 0254 | The agent deployment transition contract at v2 | Accepted |
 | RFC 0255 | Delete the AI Envelope from v2, and license steward deletions through `corrections.json` while no outside host exists | Accepted |
-| RFC 0256 | How a host admits model output: three channels, one admission order, trust that restricts approvers, tool-turn recovery and replay, and declared provider-executed tools | Active |
+| RFC 0256 | How a host admits model output: three channels, one admission order, trust that restricts approvers, tool-turn recovery and replay, and declared provider-executed tools | Accepted |
 | RFC 0257 | A run in which no node failed and every terminal node was skipped ends `completed`, and says so on `run.completed` | Accepted |
 | RFC 0258 | Bounded refine loopback for approval gates | Accepted |
 | RFC 0259 | `interrupt.resolved` records the instrument of a token resolution (`resolvedVia`) beside who authenticated (`resolvedBy`) | Accepted |
@@ -364,7 +364,7 @@ The pack registry now lives in the [`openwop-registry`](https://github.com/openw
 ## Active Follow-Ups
 
 - 1 RFC still `Draft` (RFC 0038) — advance with schema/conformance proof or defer.
-- 3 RFCs `Active` (RFC 0121, RFC 0256, RFC 0261) — wire-shape MAY shift compatibly within v1.x until promotion to `Accepted`.
+- 2 RFCs `Active` (RFC 0121, RFC 0261) — wire-shape MAY shift compatibly within v1.x until promotion to `Accepted`.
 - External audit, non-steward host recruitment, and non-steward maintainer recruitment remain external-action gates.
 - Multi-region idempotency and some optional-profile behavior checks remain lower-confidence than the core wire contract.
 

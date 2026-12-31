@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.8] — 2026-12-31 — RFC 0256 Accepted
+
+- **RFC 0256 Accepted.** openwop-app's certified 2.51.6 cut (657/0/0) passes all six `0256.*` legs on a side revision of the image production served until 12-31 16:12Z. The revision adds only the conformance mock and seams env. G6 closes.
+
 ## [2.51.7] — 2026-12-29 — Registries can publish front-end plugin packs
 
 - **`registry-version-manifest` admits `kind: "frontend-plugin"`.** The RFC 0117 kind joins the `kind` enum as a declarative kind with no `runtime`, and the new `uiPlugins` property references the bare manifest's `uiPlugins[]`. Additive: every manifest that validated before still validates.

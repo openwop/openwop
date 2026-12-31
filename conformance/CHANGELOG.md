@@ -1,3 +1,7 @@
+## [2.51.8] — 2026-12-31 — RFC 0256 Accepted
+
+- **RFC 0256 is Accepted.** openwop-app's certified 2.51.6 side-revision cut is the witness. No scenario changes.
+
 ## [2.51.7] — 2026-12-29 — Registries can publish front-end plugin packs
 
 - **Four corpus legs for the front-end plugin version manifest.** `frontend-plugin-schemas` checks that a signed `frontend-plugin` version manifest validates, that one carrying `runtime` or a non-conforming `uiPlugins[]` entry does not, and that a signed bare manifest validates; `v2-one-signing-scheme` now covers `frontend-plugin-manifest` too. No host scenario changes.

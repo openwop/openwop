@@ -1,7 +1,7 @@
 {
   "$schema": "./gaps.schema.json",
   "version": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "witnessClasses": [
     "witnessable-unaided",
     "witnessable-gated",
