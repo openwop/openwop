@@ -31,6 +31,10 @@ Entries before this file was condensed carried full development detail. That tex
 
 ### Security
 
+## [2.51.9] — 2027-01-01 — openwop-app witnesses triggerBridge again
+
+- **triggerBridge has its witness back.** openwop-app's certified 2.51.8 production cut (595/0/0) passes every inbound trigger-delivery leg that failed at 2.50.3, so the family's core-adoption keep row is dropped and its adoption is derived from the bundle again.
+
 ## [2.51.8] — 2026-12-31 — RFC 0256 Accepted
 
 - **RFC 0256 Accepted.** openwop-app's certified 2.51.6 cut (657/0/0) passes all six `0256.*` legs on a side revision of the image production served until 12-31 16:12Z. The revision adds only the conformance mock and seams env. G6 closes.
