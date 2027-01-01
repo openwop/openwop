@@ -1,3 +1,7 @@
+## [2.51.9] — 2027-01-01 — openwop-app witnesses triggerBridge again
+
+- **No suite change.** openwop-app's certified 2.51.8 production cut is checked in and restores the triggerBridge witness.
+
 ## [2.51.8] — 2026-12-31 — RFC 0256 Accepted
 
 - **RFC 0256 is Accepted.** openwop-app's certified 2.51.6 side-revision cut is the witness. No scenario changes.

@@ -84,13 +84,6 @@
       "decision": "keep",
       "reason": "Re-checked 2026-12-20 against openwop-app's certified 2.50.3 cut (99682a61f), the newest bundle: openwop-app still advertises packs with its gating scenarios inapplicable.",
       "plan": "Reconcile: the reference host advertises packs, or the scenarios' gate is corrected; then re-cut."
-    },
-    {
-      "family": "triggerBridge",
-      "reviewBy": "2.51",
-      "decision": "keep",
-      "reason": "openwop-app's certified 2.50.3 cut (99682a61f) fails the five inbound trigger-delivery legs: a freshly created subscription answers 409 subscription_not_active on ingest. The same host passed them at 2.49.7 (2640fa782) and the suite files that judge them are unchanged, so this is a host regression, not a dead family.",
-      "plan": "openwop-app fixes the subscription state on create and re-cuts; the next certified cut restores the single witness."
     }
   ]
 }
