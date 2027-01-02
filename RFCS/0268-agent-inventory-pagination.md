@@ -7,7 +7,7 @@
 | **Status**        | `Draft`                                                         |
 | **Author(s)**     | David Tufts (@davidscotttufts)                                  |
 | **Created**       | 2027-01-01                                                      |
-| **Updated**       | 2027-01-01. Filed as `Draft`. This PR carries the RFC only; the proposed schema, facet and OpenAPI edits are shown inline as diffs and land with the scenario in the `Draft → Active` PR. The 7-day normative-addition window applies. |
+| **Updated**       | 2027-01-01. Filed as `Draft`. This PR carries the RFC only; the proposed schema, facet and OpenAPI edits are shown inline as diffs and land with the scenario in the `Draft → Active` PR. The 7-day normative-addition window applies. 2027-01-01 — architect review: the tenant-B cursor leg (Conformance step 6, `0268.cursor-scope-bound`) and the `agent-inventory-cursor-scope-bound` invariant are added; §C.2 fixes the order as Unicode code point (byte) order, and the falsifiability table no longer spells the inventory size with `|` characters, which split its cells. |
 | **Affects**       | `api/v2/openapi.yaml` `listAgents` (two optional query parameters, a `400` response, description) · `schemas/v2/agent-inventory-response.schema.json` (new optional `nextCursor`; `total` description) · `spec/v2/facets/agents.schema.json` `manifestRuntime` (new optional `inventoryPaging` facet) and the generated `schemas/v2/capabilities.schema.json` · `spec/v2/path-manifest.json` (derived) · conformance: new scenario `v2-agent-inventory-paging` |
 | **Compatibility** | `additive` per `COMPATIBILITY.md` §2.1 and §2.4: two optional request parameters, one optional response property, one optional facet. An unpaged request is unchanged. |
 | **Supersedes**    | —                                                               |
@@ -59,7 +59,7 @@ On an unpaged request a host MUST return the caller's whole inventory, as today,
 A host advertising `inventoryPaging` serves a paged request as follows:
 
 1. **Ceiling.** A page MUST NOT hold more than `inventoryPaging.maxPageSize` entries. A host MUST honour `limit` up to that ceiling and clamps a larger `limit` to it. With `cursor` and no `limit`, the page size is the host's choice, up to the ceiling.
-2. **Order.** Entries are in the order the unpaged list already uses: ascending `agentId`. Each page continues strictly after the last entry of the page whose `nextCursor` it was given.
+2. **Order.** Entries are in the order the unpaged list already uses, ascending `agentId`, and this RFC fixes what that means: ascending by Unicode code point, which for the ASCII `agentId` grammar is byte order. It is not a locale or case-insensitive collation: `agentId` allows mixed case and `._~:-`, and a database collation and an in-memory sort disagree on both, so a host that merges sources sorted differently repeats or skips agents across pages. The same order binds the unpaged list. Each page continues strictly after the last entry of the page whose `nextCursor` it was given.
 3. **End of list.** `nextCursor` is present when more entries may follow and absent on the last page. A client stops at the first response without `nextCursor`. A page MAY be empty only if it is the last page.
 4. **Walk.** An agent in the caller's inventory for the whole walk appears exactly once across the pages. An agent installed or removed during the walk may or may not appear. When the inventory does not change during a walk, the concatenated pages equal the unpaged list.
 5. **Scope.** The cursor does not widen what a caller may see. Every page holds only agents in the authenticated caller's inventory under `installScope` (RFC 0074), whatever cursor it presents.
@@ -105,6 +105,11 @@ A host that does not advertise `inventoryPaging` takes on no new obligation. A c
 Response schema (`schemas/v2/agent-inventory-response.schema.json`):
 
 ```diff
+     "agents": {
+       …
+-      "description": "Installed manifest agents, in a stable (agentId-sorted) order."
++      "description": "Installed manifest agents, in ascending `agentId` order by Unicode code point (byte order for the ASCII agentId grammar), never a locale or case-insensitive collation. A paged response (RFC 0268) holds the next run of entries in that order."
+     },
      "total": {
        "type": "integer",
        "minimum": 0,
@@ -187,12 +192,15 @@ v1 is frozen and untouched.
 **New scenario `v2-agent-inventory-paging`** (target major 2; gated on `agents.manifestRuntime.inventoryPaging`, otherwise `inapplicable`):
 
 1. Unpaged `GET /agents`: the body validates, carries no `nextCursor`, and `total == agents.length`. Call the list `U`.
-2. Walk with `limit = 1`: each page holds at most one entry and validates; `agentId`s strictly ascend across pages; no id repeats; the walk ends on a response without `nextCursor` within `|U| + 1` requests; the ids collected equal `U`'s. Needs `|U| ≥ 2` to say anything about continuation; with fewer it records `skipped` with the count, never a pass.
+2. Walk with `limit = 1`: each page holds at most one entry and validates; `agentId`s strictly ascend by code point across pages; no id repeats; the walk ends on a response without `nextCursor` within one more request than `U` has entries; the ids collected equal `U`'s. Needs at least two agents in `U` to say anything about continuation; with fewer it records `skipped` with the count, never a pass.
 3. `limit = maxPageSize + 1`: the page holds at most `maxPageSize` entries.
 4. `cursor=<garbage>` and `limit=0`: each `400 validation_error`.
 5. A cursor from step 2 with one character changed: `400 validation_error` or a valid page of `U`'s entries (a host may not detect every alteration, but it may not serve outside the inventory).
+6. Cross-tenant cursor, with the suite's tenant-B credential (`OPENWOP_TEST_TENANT_B_API_KEY`, which other scenarios already use) on an `installScope: "tenant"` host: tenant B walks its own inventory with `limit = 1` and keeps a `nextCursor`. Tenant A presents that cursor and MUST get `400 validation_error`, answered the same way as step 4's garbage cursor. No page of A's walk in step 2 holds an `agentId` that only B's inventory holds (with `OPENWOP_TEST_TENANT_B_AGENT_ID` when set). Without the tenant-B credential the leg records `blocked`, never a pass. On an `installScope: "host"` host it records `inapplicable`: there is one inventory, so there is no foreign scope.
 
 The suite assumes the inventory does not change during the scenario, as `v2-run-list` assumes about runs it did not create.
+
+**Security invariant.** §C.5 and §C.6 add a cross-tenant boundary: a cursor is a value one caller can hand another. The `Draft → Active` PR adds a protocol-tier row to `SECURITY/invariants.yaml`, `agent-inventory-cursor-scope-bound`: a host MUST NOT serve, for a cursor minted under another tenant's or workspace's scope, anything but the refusal it gives a cursor it never minted. Its test is step 6, witness class `witnessable`. The sabotage for the sabotage ledger: a reference host that decodes the cursor's last `agentId` without checking its scope binding serves A a page after B's position, and step 6 fails. `SECURITY/threat-model-secret-leakage.md` gains no row, since entries carry no secrets (SR-1); the tenant-isolation reading belongs with the invariant.
 
 ### Falsifiability — one row per normative requirement
 
@@ -201,9 +209,9 @@ The suite assumes the inventory does not change during the scenario, as `v2-run-
 | §B unpaged response unchanged, no `nextCursor` | `openwop.requirement.0268.unpaged-unchanged`: the unpaged body has no `nextCursor` and equals the concatenated walk | the suite, unaided | witnessable, unaided |
 | §B an advertising host does not truncate an unpaged response | an unpaged body shorter than the walk | needs an inventory larger than `maxPageSize`; the suite cannot install that many agents unaided | seam-gated (an operator fixture of more than `maxPageSize` agents, or a host advertising a small ceiling). Recorded here so it is not read as witnessed by step 1. |
 | §C.1 page ceiling and `limit` honoured | `openwop.requirement.0268.page-ceiling`: row counts in steps 2 and 3 | the suite, unaided | witnessable, gated on `inventoryPaging` |
-| §C.2–§C.4 order, continuation, exactly-once walk | `openwop.requirement.0268.walk-exact`: ascending ids, no repeats, union equals `U` | the suite, unaided, when `|U| ≥ 2` | witnessable, gated; vacuous below two agents, recorded `skipped` |
+| §C.2–§C.4 order, continuation, exactly-once walk | `openwop.requirement.0268.walk-exact`: ids ascending by code point, no repeats, union equals `U` | the suite, unaided, when the inventory holds at least two agents | witnessable, gated; vacuous below two agents, recorded `skipped` |
 | §C.4 behaviour under a concurrent install or removal | — | the suite cannot change another tenant's inventory mid-walk; it could install a pack mid-walk only where `packs` install is advertised | unwitnessable here; the rule is a MAY with a floor (exactly once for stable agents), and the floor is what step 2 checks |
-| §C.5 no entry outside the caller's inventory | an entry the unpaged list does not hold | a host defect; with one credential the suite cannot plant a foreign cursor | witnessable in the negative only (every page's ids are checked against `U`); a cross-tenant cursor needs a second credential, as `listRuns` §A.2 |
+| §C.5 no entry outside the caller's inventory; a cursor never widens scope | `openwop.requirement.0268.cursor-scope-bound`: tenant B's cursor presented by tenant A is `400 validation_error`, and no page of A's walk holds a B-only agent | the suite, with its existing tenant-B credential | witnessable, gated on `inventoryPaging` and `installScope: "tenant"`; `blocked` without the tenant-B key |
 | §C.6 foreign cursor and bad `limit` refused | `openwop.requirement.0268.cursor-refused`: `400 validation_error` | the suite, unaided | witnessable, gated |
 | §C.7 `total == agents.length` | the body | the suite, unaided | witnessable, unaided (already a schema-description invariant) |
 | §D an unadvertised host is unaffected | the existing `listAgents` scenarios on such a host | any host | witnessable, unaided |
@@ -239,6 +247,7 @@ The suite assumes the inventory does not change during the scenario, as `v2-run-
 - `routes/agents.ts` `GET /agents`: keep the unpaged path byte-for-byte. Add the paged path: parse and validate `limit` and `cursor`, refuse with `400 validation_error`, and answer `{ agents, total, nextCursor? }`.
 - The inventory is merged from three sources: the tenant's `user_agents` rows, pack agents in the in-process registry, and the tenant's installed packs. A paged read needs a keyset read of `user_agents` by `(tenant_id, agent_id)` after the cursor's `agentId` (an index and a migration; today's read is `ORDER BY created_at DESC` over the whole tenant), merged in `agentId` order with the in-memory sources, and revision heads read only for the page's rows.
 - The cursor: opaque and host-minted, bound to the caller's scope (a keyed MAC over a version, the scope and the last `agentId`), so a foreign or altered cursor is refused. The `tenantId=*` admin path needs a decision.
+- Discovery, now and independent of this RFC: openwop-app scopes its inventory per tenant, but its advertised `manifestRuntime` record carries no `installScope`, which means the default `"host"` (one inventory for every tenant). It MUST advertise `installScope: "tenant"`, or §C.5 and the existing `listAgents` scope rule judge the wrong contract. The `Draft → Active` PR files the gap and risk registers: this advertisement (blocks `Accepted`), the `agentRuntime`-only placement of `inventoryPaging`, whether a non-advertising host MAY ignore the parameters, the roster and org-chart lists (Unresolved question 1), and the collation and cross-scope cursor risks.
 - Discovery: advertise `agents.manifestRuntime.inventoryPaging: { maxPageSize: 100 }` (the value `runList` uses) only once the paged path is deployed and passes the scenario.
 - Callers: the SPA agents page, the CLI and the host-extension alias `/host/openwop-app/agents` move to paged walks.
 - Sync the vendored schemas, bump the conformance pin, run the new scenario, and re-run the QUA-5 load run with a paged `agents` call to show whether its ratio passes. Record the host decision in an ADR.
@@ -249,9 +258,10 @@ The suite assumes the inventory does not change during the scenario, as `v2-run-
 
 - [ ] Spec text merged (the `listAgents` OpenAPI description carries §B–§D).
 - [ ] Schema / OpenAPI updated: `nextCursor`, `inventoryPaging`, the two parameters and the `400`.
-- [ ] `v2-agent-inventory-paging` scenario in `@openwop/openwop-conformance`.
+- [ ] `v2-agent-inventory-paging` scenario in `@openwop/openwop-conformance`, including the tenant-B cursor leg (step 6).
+- [ ] `SECURITY/invariants.yaml` row `agent-inventory-cursor-scope-bound` (protocol tier, witnessed by step 6) and its sabotage-ledger row.
 - [ ] CHANGELOG entry under the appropriate version.
-- [ ] The reference host (openwop-app) advertises `inventoryPaging` and passes `v2-agent-inventory-paging` non-vacuously (an inventory of at least two agents), or a tier-2 host does.
+- [ ] The reference host (openwop-app) advertises `installScope: "tenant"` and `inventoryPaging` and passes `v2-agent-inventory-paging` non-vacuously (an inventory of at least two agents), or a tier-2 host does.
 
 ## References
 
